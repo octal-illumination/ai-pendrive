@@ -71,3 +71,8 @@ Read `logs/SESSION_STATE.md` and `PROJECT_CONTEXT.md`. Run `git status --short` 
 ## Update 2026-12-27T22:42:58+05:30
 - Assemble run 52142906758 validated assets and joined core bundle, then failed: missing xorriso. Added Install ISO assembly tools step (apt-get install xorriso) to assemble-release.yml.
 - Next: commit/push, force-move tag assemble-release-0.1.0-core, monitor run, verify v0.1.0-core draft release assets.
+
+## Update 2026-12-27T22:47:50+05:30
+- Assembly run 52143231217 SUCCESS: draft release 499801474 tag v0.1.0-core has manifest.json (623 B), SHA256SUMS (188 B), ai-pendrive-0.1.0-core-amd64.iso.part.000 (963,864,576 B).
+- Noted xorriso warnings for volume label length/dots; patched assemble-iso.sh to use VOLID=AI_PEND_<sanitized uppercase version truncated 16> (AI_PEND_0_1_0 for 0.1.0).
+- Next: commit/push, force-move assemble tag to re-run, verify zero warnings and download/check final assets.

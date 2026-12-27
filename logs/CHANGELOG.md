@@ -101,3 +101,7 @@
 ## 2026-12-27T22:42:58+05:30 — Install xorriso for GitHub ISO assembly
 - Assemble run 52142906758 verified downloaded checksums and joined core bundle, then failed at `assemble-iso.sh`: missing required command `xorriso` on ubuntu-24.04 runner.
 - Added an `Install ISO assembly tools` step to `assemble-release.yml` (`apt-get install xorriso`) before download/assemble.
+
+## 2026-12-27T22:47:50+05:30 — Fix xorriso volume label warnings
+- Assembly run 52143231217 succeeded and uploaded draft `v0.1.0-core` (ISO 963,864,576 B + manifest + SHA256SUMS), but xorriso warned `-volid` exceeded 16 chars for Joliet and contained non-ISO9660 characters (dots in version).
+- Changed `assemble-iso.sh` volume ID to `AI_PEND_<sanitized version>`, uppercased and truncated to 16 chars (`AI_PEND_0_1_0` for 0.1.0). Re-running assembly to confirm zero xorriso warnings and replace assets.

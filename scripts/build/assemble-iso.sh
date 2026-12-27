@@ -36,6 +36,7 @@ cp -a -- "$CORE_DIR/boot/." "$STAGE/"
 cp -- "$PROFILE_DIR/rootfs.squashfs" "$STAGE/live/filesystem.squashfs"
 
 ISO_NAME="ai-pendrive-${VERSION}-${PROFILE}-amd64.iso"
+VOLID="$(printf 'AI_PEND_%s' "${VERSION//[^A-Za-z0-9]/_}" | tr '[:lower:]' '[:upper:]' | cut -c1-16)"
 mkdir -p "$OUT_DIR"
 ISO_PATH="$OUT_DIR/$ISO_NAME"
 [[ ! -e "$ISO_PATH" ]] || die "refusing to overwrite existing ISO: $ISO_PATH"
@@ -47,7 +48,7 @@ else
   XORRISO_BOOT=()
 fi
 xorriso -as mkisofs -iso-level 3 -full-iso9660-filenames -R -J \
-  -V "AI_PENDRIVE_${VERSION}" "${XORRISO_BOOT[@]}" \
+  -V "$VOLID" "${XORRISO_BOOT[@]}" \
   -o "$ISO_PATH" "$STAGE"
 rm -rf -- "$WORK_DIR"
 log "assembled ISO: $ISO_PATH"

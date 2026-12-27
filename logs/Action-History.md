@@ -152,3 +152,10 @@ now continue with the building over github process you were interupted to sovle 
 
 #### Verbatim Output Response
 Assembly run c6c3bde downloaded core bundle successfully, validated SHA256SUMS, joined core.tar.zst, then failed because xorriso was missing on ubuntu-24.04. Added an apt install step for xorriso in assemble-release.yml and linted workflows. Next: push and re-trigger assembly.
+
+## 2026-12-27T22:47:50+05:30
+#### User Request
+now continue with the building over github process you were interupted to sovle this.
+
+#### Verbatim Output Response
+ISO assembly succeeded: draft release `v0.1.0-core` has manifest.json, SHA256SUMS, and a single 963,864,576-byte ISO chunk. xorriso emitted two warnings about the 17-char dotted volume label, so fixed assemble-iso.sh to use a 16-char ISO9660-safe label `AI_PEND_<version>`. Re-running assembly to confirm warning-free build and refresh uploaded assets.

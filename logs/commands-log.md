@@ -120,3 +120,6 @@
 
 - **Command:** `python3 edit .github/workflows/assemble-release.yml; yamllint .github/workflows/*.yml`
   **Reason:** Add missing xorriso dependency installation for hosted ISO assembly runner.
+
+- **Command:** `edit scripts/build/assemble-iso.sh; shellcheck -x; repush assemble tag`
+  **Reason:** Produce ISO volume label valid for ISO9660/Joliet to eliminate xorriso warnings and rebuild release assets.
