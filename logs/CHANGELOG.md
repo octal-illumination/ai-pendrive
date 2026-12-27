@@ -148,3 +148,8 @@
 ## 2026-12-28T04:59:24+05:30 — Enable repository_dispatch fallback for QEMU smoke
 - Verified `~/.keys/github` authenticates as `octal-illumination`, but `workflow_dispatch` returns HTTP 403 because the fine-grained token lacks `actions:write`.
 - Added `repository_dispatch` event type `qemu-smoke` to `.github/workflows/qemu-smoke.yml` with client payload defaults and mode validation, preserving manual `workflow_dispatch` inputs.
+
+## 2026-12-28T05:23:50+05:30 — Fix UEFI QEMU smoke harness boot and screenshot race
+- Run 52188555024 failed after direct checks passed: UEFI stayed at the Debian boot menu and screenshots were left as `uefi-*.ppm` because `screendump` file creation was checked immediately after the monitor prompt.
+- `testbed/qemu_uefi_smoke.py`: send Enter to the firmware boot menu during startup, poll for complete PPM writes before converting to PNG, and remove PPM only after successful conversion.
+- `.github/workflows/qemu-smoke.yml`: OCR accepts PNG or PPM frames, fails when no screenshots exist, and uses strict boot markers (`login:`, `linux version`, `systemd`) that the boot menu cannot satisfy.

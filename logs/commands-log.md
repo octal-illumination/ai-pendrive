@@ -245,3 +245,21 @@
 
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git diff -- .github/workflows/qemu-smoke.yml && yamllint -d relaxed .github/workflows/qemu-smoke.yml`
   **Reason:** Review workflow trigger/default changes and validate YAML syntax before committing (2026-12-28T04:59:24+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && TOKEN="$(tr -d '\r\n' < ~/.keys/github)" && curl ... /dispatches -d '{"event_type":"qemu-smoke",...}' && GH_TOKEN="$TOKEN" gh run list ...`
+  **Reason:** Dispatch QEMU smoke via repository_dispatch and identify the created run (2026-12-28T05:23:50+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && TOKEN="$(tr -d '\r\n' < ~/.keys/github)" && for i in ...; do GH_TOKEN="$TOKEN" gh run view 52188555024 ...; done`
+  **Reason:** Monitor QEMU smoke run until completion; run failed (2026-12-28T05:23:50+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && TOKEN="$(tr -d '\r\n' < ~/.keys/github)" && GH_TOKEN="$TOKEN" gh run view 52188555024 --log-failed > /tmp/qemu-failure.log`
+  **Reason:** Fetch failed-step logs to identify the UEFI/OCR failure cause (2026-12-28T05:23:50+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && TOKEN="$(tr -d '\r\n' < ~/.keys/github)" && GH_TOKEN="$TOKEN" gh api .../artifacts ... && gh run download 52188555024 -D /tmp/qemu-artifact`
+  **Reason:** Download QEMU smoke artifacts to inspect screenshots and logs (2026-12-28T05:23:50+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n '1,260p' testbed/run-qemu-smoke.py; sed -n '1,260p' testbed/qemu_uefi_smoke.py; sed -n '1,180p' testbed/qemu_serial_smoke.py`
+  **Reason:** Review smoke harness code to diagnose screenshot handling and UEFI boot path (2026-12-28T05:23:50+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 -m py_compile testbed/qemu_uefi_smoke.py testbed/run-qemu-smoke.py && wc -l testbed/qemu_uefi_smoke.py && yamllint -d relaxed .github/workflows/qemu-smoke.yml`
+  **Reason:** Verify Python syntax and workflow YAML after the UEFI harness fix (2026-12-28T05:23:50+05:30).

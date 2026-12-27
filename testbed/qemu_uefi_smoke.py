@@ -8,6 +8,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from PIL import Image
+
 from qemu_serial_smoke import QEMU, choose_accel, qemu_cpu, stop
 
 OVMF_PAIRS = [
@@ -49,9 +51,31 @@ def monitor(sock, command):
             break
 
 
+def capture_screenshot(sock, run_dir, second):
+    """Request a screendump, wait for QEMU to finish writing it, then save PNG."""
+    ppm = run_dir / f"uefi-{second:03d}.ppm"
+    ppm.unlink(missing_ok=True)
+    monitor(sock, f"screendump {ppm}")
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        if ppm.exists() and ppm.stat().st_size > 0:
+            try:
+                img = Image.open(ppm)
+                img.load()
+            except (OSError, ValueError):
+                time.sleep(0.1)
+                continue
+            png = ppm.with_suffix(".png")
+            img.save(png)
+            lo, hi = img.convert("L").getextrema()
+            ppm.unlink(missing_ok=True)
+            return {"file": png.name, "nonblank": hi - lo > 20}
+        time.sleep(0.1)
+    return None
+
+
 def uefi(args, run_dir):
     """Boot the ISO through OVMF and capture screenshots at 60s intervals."""
-    from PIL import Image
     ovmf_code, ovmf_vars_src = find_ovmf()
     accel = choose_accel(getattr(args, "accel", "auto"))
     cpu = qemu_cpu(accel)
@@ -83,19 +107,16 @@ def uefi(args, run_dir):
             time.sleep(0.2)
         else:
             raise RuntimeError("QEMU monitor socket did not appear")
+        for _ in range(6):
+            time.sleep(5)
+            monitor(sock, "sendkey ret")
         for second in range(60, args.uefi_wait + 1, 60):
             time.sleep(60)
             if proc.poll() is not None:
                 break
-            ppm = run_dir / f"uefi-{second:03d}.ppm"
-            monitor(sock, f"screendump {ppm}")
-            if ppm.exists():
-                img = Image.open(ppm)
-                png = ppm.with_suffix(".png")
-                img.save(png)
-                lo, hi = img.convert("L").getextrema()
-                shots.append({"file": png.name, "nonblank": hi - lo > 20})
-                ppm.unlink()
+            shot = capture_screenshot(sock, run_dir, second)
+            if shot is not None:
+                shots.append(shot)
         alive_before_quit = proc.poll() is None
         monitor(sock, "quit")
         stop(proc)

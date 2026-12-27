@@ -82,3 +82,8 @@
 ## 2026-12-28T04:59:24+05:30 — GitHub token and dispatch audit
 - Confirmed `~/.keys/github` is a valid fine-grained PAT for `octal-illumination`; `workflow_dispatch` endpoint accepted permission requirement `actions=write` but token lacks it (HTTP 403).
 - Confirmed `repository_dispatch` endpoint succeeds (HTTP 204) with existing token; no token values were printed or written to tracked files.
+
+## 2026-12-28T05:23:50+05:30 — QEMU smoke failure audit
+- Run 52188555024: `direct` passed all checks; `uefi` returned `alive_before_quit=True` with `screenshots=[]`; `uefi-*.ppm` files were captured but never converted due to a file-existence race.
+- Screenshot 420s showed the Debian boot menu, not the live system, so the test needed to send Enter and the OCR markers needed tightening to prevent a false-positive pass from menu text.
+- No credentials were exposed in logs or artifacts; artifacts contain only QEMU/smoke output.

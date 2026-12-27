@@ -113,10 +113,16 @@ jobs:
           runs = sorted(pathlib.Path("logs/run").glob("qemu-smoke-*"))
           if not runs:
               raise SystemExit("no qemu-smoke run directory found")
+          frames = sorted(
+              p for p in runs[-1].glob("uefi-*")
+              if p.suffix in {".png", ".ppm"}
+          )
+          if not frames:
+              raise SystemExit("no UEFI screenshots found")
           report = []
-          for png in sorted(runs[-1].glob("uefi-*.png")):
-              img = Image.open(png).convert("L")
-              up = png.with_suffix(".ocr.png")
+          for frame in frames:
+              img = Image.open(frame).convert("L")
+              up = frame.with_suffix(".ocr.png")
               img.resize((img.width * 3, img.height * 3)).save(up)
               try:
                   text = subprocess.run(
@@ -124,12 +130,11 @@ jobs:
                       capture_output=True, text=True, check=False).stdout
               finally:
                   up.unlink(missing_ok=True)
-              report.append(f"=== {png.name} ===\n{text}")
+              report.append(f"=== {frame.name} ===\n{text}")
           out = pathlib.Path("logs/run/uefi-ocr.txt")
           out.write_text("\n".join(report))
           print(out.read_text())
-          markers = ("login:", "debian gnu/linux", "linux version",
-                     "systemd", "trixie", "ai-pendrive")
+          markers = ("login:", "linux version", "systemd")
           if not any(m in out.read_text().lower() for m in markers):
               raise SystemExit("OCR did not detect Debian live boot/login text")
           PY
