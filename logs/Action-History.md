@@ -131,3 +131,10 @@ now continue with the building over github process you were interupted to sovle 
 
 #### Verbatim Output Response
 Core build completed successfully on GitHub, but verification found draft release assets were missing: the helper used the tags endpoint, which cannot see draft releases, so each upload created a new empty draft. Fixed `github-release.sh` to list releases and select drafts by tag, verified two test assets upload to one release, fixed the build-core skip guard similarly, and recorded the fix. Next: recreate repository with clean history, push fixed commits, re-run core build, then trigger ISO assembly.
+
+## 2026-12-27T22:23:54+05:30
+#### User Request
+now continue with the building over github process you were interupted to sovle this.
+
+#### Verbatim Output Response
+Recreated public repository with clean three-commit history (old history purged). First clean core run built rootfs successfully but upload failed because GitHub release list was not immediately consistent after draft creation. Patched `ensure_release` to return the id from the creation response; verified two fresh test assets attach correctly. Next: push fix, re-trigger tag build, verify core assets, then trigger ISO assembly.

@@ -57,3 +57,8 @@ Read `logs/SESSION_STATE.md` and `PROJECT_CONTEXT.md`. Run `git status --short` 
 - Fixed `scripts/ci/github-release.sh`: select newest matching release by listing `/releases?per_page=100` (drafts included); fail if release ID empty. Verified two test assets attach to one release then deleted test release.
 - Fixed `build-core.yml` skip guard to use `gh release view <tag>` (draft-aware).
 - Repo is currently PRIVATE; previous delete attempts returned HTTP 409 while workflow runs were active. All runs are now completed. Next: commit fix, delete/recreate public repo from clean two/three-commit history (no old objects), push main + tag, monitor build, verify assets, trigger assemble-release tag.
+
+## Update 2026-12-27T22:23:54+05:30
+- Repository recreated public clean (3 commits; old objects gone). First clean core run 52139456953 built rootfs successfully but upload failed: after draft creation, immediate releases-list read was eventually consistent and lacked the new draft. Existing draft 499775470 (empty) remains for build-core-0.1.0-core.
+- Fixed `ensure_release` to return creation response id immediately; verified fresh two-file draft upload works then deleted test release.
+- Next: commit/push fix, force-move local tag build-core-0.1.0 to new commit and push to trigger build; monitor run; verify assets on draft 499775470; trigger assemble via tag.

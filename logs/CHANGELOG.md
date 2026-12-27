@@ -89,3 +89,7 @@
 - Changed `release_json()` to list `/releases?per_page=100` and select the newest matching `tag_name` (drafts included); added non-empty release ID guard. Verified with two test assets on one draft release, then deleted the test release.
 - Fixed `build-core.yml` existing-release guard to use `gh release view <tag>` (works for drafts) instead of the tags API endpoint.
 - Recreated the public repository from clean two-commit history after an amended commit's old objects remained reachable by SHA; forced local history rewrite removed accidental personal author metadata and absolute-path log line.
+
+## 2026-12-27T22:23:54+05:30 — Fix immediate release ID resolution after draft creation
+- First clean run failed because the releases-list endpoint is eventually consistent right after a draft is created, so the second lookup returned no id even though $GITHUB_TOKEN had just created the draft.
+- `ensure_release()` now emits the id directly from the create response (or from the existing release), and `upload_asset()` uses that id for asset inspection/deletion/upload. Verified with a fresh two-file draft release: both assets attached to the same release; test release deleted.

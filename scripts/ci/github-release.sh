@@ -28,30 +28,32 @@ release_field() {
 }
 
 ensure_release() {
-  local tag="$1" title="$2" body
+  local tag="$1" title="$2" body id payload
   body="$(release_json "$tag")"
-  if python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if "id" in d else 1)' <<<"$body"; then
+  id="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("id",""))' <<<"$body")"
+  if [[ -n "$id" ]]; then
+    printf '%s\n' "$id"
     return 0
   fi
-  PAYLOAD="$(python3 - "$tag" "$title" <<'PY'
+  payload="$(python3 - "$tag" "$title" <<'PY'
 import json, sys
 print(json.dumps({"tag_name": sys.argv[1], "name": sys.argv[2], "draft": True,
                   "body": "Automated chunked build. Signing is local-only."}))
 PY
 )"
-  curl -fsS -X POST "${AUTH[@]}" -H "Content-Type: application/json" \
-    -d "$PAYLOAD" "$API/releases" >/dev/null
+  id="$(curl -fsS -X POST "${AUTH[@]}" -H "Content-Type: application/json" \
+    -d "$payload" "$API/releases" | release_field id)"
+  [[ -n "$id" ]] || die "could not create release $tag"
+  printf '%s\n' "$id"
 }
 
 upload_asset() {
   local tag="$1" title="$2" file="$3" name encoded release_id existing_id
   require_file "$file"
-  ensure_release "$tag" "$title"
+  release_id="$(ensure_release "$tag" "$title")"
   name="$(basename "$file")"
   encoded="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$name")"
-  release_id="$(release_json "$tag" | release_field id)"
-  [[ -n "$release_id" ]] || die "could not resolve release id for $tag"
-  existing_id="$(release_json "$tag" | python3 -c '
+  existing_id="$(curl -sS "${AUTH[@]}" "$API/releases/$release_id" | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
 for a in d.get("assets", []):
@@ -94,7 +96,7 @@ PY
 ACTION="${1:?usage: github-release.sh ensure|upload|download ...}"
 shift
 case "$ACTION" in
-  ensure) [[ $# -ge 2 ]] || die "ensure <tag> <title>"; ensure_release "$1" "$2" ;;
+  ensure) [[ $# -ge 2 ]] || die "ensure <tag> <title>"; ensure_release "$1" "$2" >/dev/null ;;
   upload) [[ $# -ge 3 ]] || die "upload <tag> <title> <file>..."; tag="$1"; title="$2"; shift 2
           for f in "$@"; do upload_asset "$tag" "$title" "$f"; done ;;
   download) [[ $# -ge 2 ]] || die "download <tag> <dir> [pattern...]"; download_release "$@" ;;

@@ -111,3 +111,6 @@
 
 - **Command:** `gh repo delete/recreate attempts; force-push main/tag; audits`
   **Reason:** Purge old commits with personal author metadata/path from public history; deletion hit 409 while runs were active and repo remains private until clean recreation.
+
+- **Command:** `GITHUB_REPOSITORY=... bash scripts/ci/github-release.sh upload test-dummy-fresh ...; verify API assets; delete test release`
+  **Reason:** Verify fixed immediate post-create release id handling with a freshly created draft release.
