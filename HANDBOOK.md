@@ -7,10 +7,12 @@
 
 This handbook describes the current and planned user/developer interface. The
 architecture, specification, roadmap, scaffold, chooser assets, backup tooling,
-signing-key tooling, and chunked GitHub-release pipeline exist. The actual
-live-build image configuration and runtime tools are **not implemented yet**.
-Commands marked **(planned)** are the intended interface and will be implemented
-in later roadmap phases.
+signing-key tooling, minimal `live-build` core configuration, and chunked
+GitHub-release pipeline exist. The minimal core image has been built on hosted
+GitHub runners, assembled, signed locally, and published as `v0.1.0-core`
+(runtime tools, signed UEFI boot, dm-verity, LUKS2 partitioning, and boot modes
+remain **not implemented yet**). Commands marked **(planned)** are the intended
+interface and will be implemented in later roadmap phases.
 
 ## Build and Write the Image (Developer)
 

@@ -281,30 +281,42 @@ disks and wallpapers/user content live in persistence or user-mounted
 external media.</p>
 <h2 id="build-state">5. Build State</h2>
 <ul>
-<li>Current image build: <strong>none</strong> — live-build
-implementation still planned.</li>
+<li>Current image build: <strong>minimal core 0.1.0 built on GitHub
+Actions</strong> from the <code>live-build</code> core skeleton; full
+runtime/security layers and other profiles remain pending.</li>
+<li>Published release: <code>v0.1.0-core</code> at
+https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core
+— <code>ai-pendrive-0.1.0-core-amd64.iso.part.000</code> (963,864,576 B,
+SHA256
+<code>e3e89acae1ad7907093a171f014caf4c3225c19ebc12fa1cd594f5df4b8e5f04</code>),
+<code>manifest.json</code>, <code>SHA256SUMS</code>, and
+<code>SHA256SUMS.sig</code> (Ed25519 signature verified locally).</li>
+<li>Component draft release: <code>build-0.1.0-core</code> contains one
+core bundle chunk (<code>component-core.tar.zst.part.000</code>,
+940,568,877 B) + manifest/SHA256SUMS.</li>
 <li>Release artifacts: chunked <code>&lt;1.9 GiB</code> ISO chunks +
 <code>manifest.json</code>, <code>SHA256SUMS</code>,
 <code>SHA256SUMS.sig</code>; streaming fetch writes verified final
 ISO.</li>
 <li>Artifact directories/out/ are gitignored; hosted GitHub runners
-assemble unsigned chunks (draft release), local trusted host signs
-metadata, optional gdrive-crypt mirror via
-<code>scripts/ci/sync-gdrive-release.sh</code>.</li>
+build unsigned components and assemble chunks, local trusted host signs
+metadata (done for <code>v0.1.0-core</code>), optional gdrive-crypt
+mirror via <code>scripts/ci/sync-gdrive-release.sh</code> (not done for
+this release).</li>
 <li>Signing keys generated locally: RSA-4096 MOK cert in
 <code>config/signing/</code>, Ed25519 release pubkey; private
 keys/passphrases in gitignored <code>secrets/</code>, backed up to
 <code>gdrive-crypt:ai-pendrive/credentials/</code> (remote already
 encrypted).</li>
-<li>No image, partition image, VM image, or USB write has been
-created.</li>
+<li>No partition image, VM image, or USB write has been created; no
+physical target attached or written.</li>
 <li>Build-host feasibility checked 2026-12-27: current Fedora 42 Qubes
 AppVM (<code>Qubes dev AppVM</code>, 4 vCPU, 9 GiB RAM, no
 <code>/dev/kvm</code>) has 17G free persistent <code>/home</code>, 72G
 volatile <code>/</code>, rootful podman 5.8.2 with no Debian 13 image,
 and no <code>swtpm</code>; full Phases 1–6 build/KVM gates are not
-feasible here. Minimal Phase 1 is potentially buildable in a container;
-build not started, awaiting explicit approval.</li>
+feasible here. Minimal core build was completed on GitHub hosted runners
+instead.</li>
 </ul>
 <h2 id="active-features">6. Active Features</h2>
 <ul>
@@ -332,9 +344,11 @@ raw sha256 pass); detached watcher runs <code>finalize.py</code> after
 paths/usernames scrubbed from docs/logs/history; runtime and secret
 paths ignored via <code>.gitignore</code>.</li>
 <li>Local signing keys generated and backed up to gdrive-crypt; release
-pipeline workflows, chunker/assembler scaffold, streaming verified
-fetch, and gdrive release mirror scripts present. No live-build runtime
-image implementation yet.</li>
+pipeline workflows, chunker/assembler, streaming verified fetch, and
+gdrive release mirror scripts present; minimal core live-build succeeds
+in CI and published <code>v0.1.0-core</code> as a verified, signed
+public release. Full runtime image implementation and other profiles
+remain pending.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <p>Ordered work is in <code>ROADMAP.md</code>:</p>
@@ -343,8 +357,9 @@ image implementation yet.</li>
 <code>gdrive-crypt:ai-pendrive/credentials/</code> (done at pipeline
 setup; rerun after key rotation).</li>
 <li>Phase 1 — isolated build/signing pipeline and boot foundation
-(workflows/signing/fetch scaffold done; live-build implementation
-pending).</li>
+(workflows/signing/fetch and minimal core live-build done; signed UEFI
+boot chain, dm-verity, LUKS2 partitioning, boot modes, full image
+implementation pending).</li>
 <li>Phase 2 — vault, storage mount behavior, fish/bash shells.</li>
 <li>Phase 3 — egress namespaces/providers (both Tor/VPN dirs), DNS
 policy, Tailscale manual.</li>
@@ -357,8 +372,10 @@ dev/Android/Linux/BSD/distro toolchains.</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
-<li>No implementation exists yet; all commands in
-<code>HANDBOOK.md</code> are planned.</li>
+<li>Only the minimal core live-build skeleton is implemented;
+runtime/security tools and most build commands in
+<code>HANDBOOK.md</code> remain planned. Published
+<code>v0.1.0-core</code> is minimal and not yet hardware-validated.</li>
 <li>Open decisions tracked in <code>SPECIFICATION.md</code> §2.4: final
 desktop/theme and chooser defaults, MOK enrollment UX, RiseupVPN and
 VPN-over-Tor QEMU validation, fish profile tweaks, Android emulator
@@ -388,7 +405,7 @@ the workspace VM (TCG only; no KVM); no target configured yet.</li>
 <li>Remote Mac for Apple builds: none configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-27T20:18:00+05:30 — build agent (backup progress recovery,
-resumable gdrive verification, continuation watcher)</p>
+<p>2026-12-27T23:04:24+05:30 — build agent (GitHub core build, ISO
+assembly, local signing, v0.1.0-core published)</p>
 </body>
 </html>

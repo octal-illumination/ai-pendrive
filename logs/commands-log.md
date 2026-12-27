@@ -123,3 +123,14 @@
 
 - **Command:** `edit scripts/build/assemble-iso.sh; shellcheck -x; repush assemble tag`
   **Reason:** Produce ISO volume label valid for ISO9660/Joliet to eliminate xorriso warnings and rebuild release assets.
+
+- **Command:** `bash scripts/ci/sign-published-release.sh v0.1.0-core --publish; bash scripts/verify-release.sh --dir "$META" --meta-only`
+  **Reason:** Sign published release metadata locally with the project Ed25519 key, publish the verified draft, and confirm signature verification with the public key.
+- **Command:** `bash ~/Projects/scripts/generate-docs-html.sh HANDBOOK.md PROJECT_CONTEXT.md SPECIFICATION.md ROADMAP.md; bash ~/Projects/scripts/generate-docs-html.sh --check .`
+  **Reason:** Regenerate HTML siblings for updated core docs and audit pointer/sheet generation compliance.
+- **Command:** `bash scripts/keys/audit-secrets.sh --tracked`
+  **Reason:** Ensure updated docs/logs and staged source contain no secrets or personal paths before committing.
+- **Command:** `bash ~/Projects/scripts/generate-docs-html.sh HANDBOOK.md PROJECT_CONTEXT.md SPECIFICATION.md ROADMAP.md; bash ~/Projects/scripts/generate-docs-html.sh --check .`
+  **Reason:** Regenerate all updated core-doc HTML siblings and verify doc-zone pointer compliance.
+- **Command:** `bash -n scripts/ci/sign-published-release.sh scripts/verify-release.sh scripts/keys/audit-secrets.sh; shellcheck -S warning -x ...; python3 -m py_compile scripts/*.py scripts/backup/*.py; yamllint -d relaxed .github/workflows/*.yml; bash scripts/keys/audit-secrets.sh --tracked`
+  **Reason:** Run post-modification syntax, lint, secret/path audit, and compilation checks before committing release documentation.

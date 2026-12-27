@@ -422,6 +422,13 @@ Every modification must pass the workspace pre-commit checklist:
 - **LL-022 — Stream final images, do not stage chunks.** Chunk streaming with
   per-chunk and whole-image hash verification plus signed metadata avoids
   doubling local storage and writes a verified ISO directly to the destination.
+- **LL-023 — Hosted assembly needs explicit tools, draft-aware API handling, and
+  ISO9660-safe labels.** `ubuntu-24.04` lacks `xorriso`; install assembly
+  packages explicitly in workflows. Draft releases are invisible to the
+  `/releases/tags/<tag>` endpoint (list `/releases` instead), and binary asset
+  downloads must send `Accept: application/octet-stream` without an earlier
+  JSON Accept header. Keep ISO/Joliet volume IDs <=16 `[A-Z0-9_]` characters to
+  avoid xorriso warnings.
 
 ## 9. Official References
 

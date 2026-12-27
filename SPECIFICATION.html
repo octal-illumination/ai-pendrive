@@ -852,6 +852,15 @@ no second encryption layer, and it has no compute for assembly.</li>
 Chunk streaming with per-chunk and whole-image hash verification plus
 signed metadata avoids doubling local storage and writes a verified ISO
 directly to the destination.</li>
+<li><strong>LL-023 — Hosted assembly needs explicit tools, draft-aware
+API handling, and ISO9660-safe labels.</strong>
+<code>ubuntu-24.04</code> lacks <code>xorriso</code>; install assembly
+packages explicitly in workflows. Draft releases are invisible to the
+<code>/releases/tags/&lt;tag&gt;</code> endpoint (list
+<code>/releases</code> instead), and binary asset downloads must send
+<code>Accept: application/octet-stream</code> without an earlier JSON
+Accept header. Keep ISO/Joliet volume IDs &lt;=16 <code>[A-Z0-9_]</code>
+characters to avoid xorriso warnings.</li>
 </ul>
 <h2 id="official-references">9. Official References</h2>
 <ul>

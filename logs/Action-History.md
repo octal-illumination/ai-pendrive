@@ -159,3 +159,10 @@ now continue with the building over github process you were interupted to sovle 
 
 #### Verbatim Output Response
 ISO assembly succeeded: draft release `v0.1.0-core` has manifest.json, SHA256SUMS, and a single 963,864,576-byte ISO chunk. xorriso emitted two warnings about the 17-char dotted volume label, so fixed assemble-iso.sh to use a 16-char ISO9660-safe label `AI_PEND_<version>`. Re-running assembly to confirm warning-free build and refresh uploaded assets.
+
+## 2026-12-27T23:04:24+05:30
+#### User Request
+now continue with the building over github process you were interupted to sovle this.
+
+#### Verbatim Output Response
+Completed the GitHub build pipeline end-to-end. Final assembly run 52143831597 succeeded with zero warnings; draft v0.1.0-core had one 963,864,576-byte ISO chunk (SHA256 e3e89acae1ad7907093a171f014caf4c3225c19ebc12fa1cd594f5df4b8e5f04), manifest.json, and SHA256SUMS. Verified full asset checksums locally and ISO probe (AI_PEND_0_1_0 bootable ISO 9660). Signed metadata locally with the project Ed25519 key, uploaded SHA256SUMS.sig, published v0.1.0-core, and verified signature. Updated HANDBOOK/PROJECT_CONTEXT/SPECIFICATION/ROADMAP docs and regenerated HTML siblings; final validation passed (secret/path audit, docs check, bash -n, shellcheck, py_compile, relaxed yamllint) and changes committed/pushed to main.

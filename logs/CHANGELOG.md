@@ -105,3 +105,9 @@
 ## 2026-12-27T22:47:50+05:30 — Fix xorriso volume label warnings
 - Assembly run 52143231217 succeeded and uploaded draft `v0.1.0-core` (ISO 963,864,576 B + manifest + SHA256SUMS), but xorriso warned `-volid` exceeded 16 chars for Joliet and contained non-ISO9660 characters (dots in version).
 - Changed `assemble-iso.sh` volume ID to `AI_PEND_<sanitized version>`, uppercased and truncated to 16 chars (`AI_PEND_0_1_0` for 0.1.0). Re-running assembly to confirm zero xorriso warnings and replace assets.
+
+## 2026-12-27T23:04:24+05:30 — Published and signed v0.1.0-core release
+- Re-ran hosted ISO assembly on commit `0a20d63`; GitHub run `52143831597` succeeded with zero xorriso warnings and refreshed draft `v0.1.0-core`.
+- Downloaded all draft assets to persistent local storage and verified `sha256sum -c SHA256SUMS` (manifest.json and ISO chunk both OK); `file` reports ISO 9660 bootable volume `AI_PEND_0_1_0`.
+- Signed `SHA256SUMS` locally with the Ed25519 release key via `scripts/ci/sign-published-release.sh v0.1.0-core --publish`, uploaded `SHA256SUMS.sig`, and published `v0.1.0-core`; verified the signature locally with `scripts/verify-release.sh --meta-only`.
+- Updated `HANDBOOK.md` status, `PROJECT_CONTEXT.md` build state/features, `SPECIFICATION.md` LL-023, and `ROADMAP.md` minimal live-build checkbox; regenerated HTML siblings.

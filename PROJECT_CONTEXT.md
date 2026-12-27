@@ -78,22 +78,33 @@ content live in persistence or user-mounted external media.
 
 ## 5. Build State
 
-- Current image build: **none** — live-build implementation still planned.
+- Current image build: **minimal core 0.1.0 built on GitHub Actions** from the
+  `live-build` core skeleton; full runtime/security layers and other profiles
+  remain pending.
+- Published release: `v0.1.0-core` at
+  https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core —
+  `ai-pendrive-0.1.0-core-amd64.iso.part.000` (963,864,576 B, SHA256
+  `e3e89acae1ad7907093a171f014caf4c3225c19ebc12fa1cd594f5df4b8e5f04`),
+  `manifest.json`, `SHA256SUMS`, and `SHA256SUMS.sig` (Ed25519 signature
+  verified locally).
+- Component draft release: `build-0.1.0-core` contains one core bundle chunk
+  (`component-core.tar.zst.part.000`, 940,568,877 B) + manifest/SHA256SUMS.
 - Release artifacts: chunked `<1.9 GiB` ISO chunks + `manifest.json`,
   `SHA256SUMS`, `SHA256SUMS.sig`; streaming fetch writes verified final ISO.
-- Artifact directories/out/ are gitignored; hosted GitHub runners assemble
-  unsigned chunks (draft release), local trusted host signs metadata, optional
-  gdrive-crypt mirror via `scripts/ci/sync-gdrive-release.sh`.
+- Artifact directories/out/ are gitignored; hosted GitHub runners build
+  unsigned components and assemble chunks, local trusted host signs metadata
+  (done for `v0.1.0-core`), optional gdrive-crypt mirror via
+  `scripts/ci/sync-gdrive-release.sh` (not done for this release).
 - Signing keys generated locally: RSA-4096 MOK cert in `config/signing/`,
   Ed25519 release pubkey; private keys/passphrases in gitignored `secrets/`,
   backed up to `gdrive-crypt:ai-pendrive/credentials/` (remote already encrypted).
-- No image, partition image, VM image, or USB write has been created.
+- No partition image, VM image, or USB write has been created; no physical
+  target attached or written.
 - Build-host feasibility checked 2026-12-27: current Fedora 42 Qubes AppVM
   (`Qubes dev AppVM`, 4 vCPU, 9 GiB RAM, no `/dev/kvm`) has 17G free persistent
   `/home`, 72G volatile `/`, rootful podman 5.8.2 with no Debian 13 image, and
   no `swtpm`; full Phases 1–6 build/KVM gates are not feasible here. Minimal
-  Phase 1 is potentially buildable in a container; build not started, awaiting
-  explicit approval.
+  core build was completed on GitHub hosted runners instead.
 
 ## 6. Active Features
 
@@ -110,15 +121,17 @@ content live in persistence or user-mounted external media.
   `origin`); personal paths/usernames scrubbed from docs/logs/history; runtime
   and secret paths ignored via `.gitignore`.
 - Local signing keys generated and backed up to gdrive-crypt; release pipeline
-  workflows, chunker/assembler scaffold, streaming verified fetch, and gdrive
-  release mirror scripts present. No live-build runtime image implementation yet.
+  workflows, chunker/assembler, streaming verified fetch, and gdrive release
+  mirror scripts present; minimal core live-build succeeds in CI and published
+  `v0.1.0-core` as a verified, signed public release. Full runtime image
+  implementation and other profiles remain pending.
 
 ## 7. Pending / In-Progress
 
 Ordered work is in `ROADMAP.md`:
 
 0. Back up local signing material to `gdrive-crypt:ai-pendrive/credentials/` (done at pipeline setup; rerun after key rotation).
-1. Phase 1 — isolated build/signing pipeline and boot foundation (workflows/signing/fetch scaffold done; live-build implementation pending).
+1. Phase 1 — isolated build/signing pipeline and boot foundation (workflows/signing/fetch and minimal core live-build done; signed UEFI boot chain, dm-verity, LUKS2 partitioning, boot modes, full image implementation pending).
 2. Phase 2 — vault, storage mount behavior, fish/bash shells.
 3. Phase 3 — egress namespaces/providers (both Tor/VPN dirs), DNS policy, Tailscale manual.
 4. Phase 4 — desktops/window modes, GUI control/context menus, chooser/wallpapers, browsers, comms/docs/media, sharing/remote desktop, AI runtime, app manager.
@@ -127,7 +140,9 @@ Ordered work is in `ROADMAP.md`:
 
 ## 8. Known Issues
 
-- No implementation exists yet; all commands in `HANDBOOK.md` are planned.
+- Only the minimal core live-build skeleton is implemented; runtime/security
+  tools and most build commands in `HANDBOOK.md` remain planned. Published
+  `v0.1.0-core` is minimal and not yet hardware-validated.
 - Open decisions tracked in `SPECIFICATION.md` §2.4: final desktop/theme and
   chooser defaults, MOK enrollment UX, RiseupVPN and VPN-over-Tor QEMU
   validation, fish profile tweaks, Android emulator acceleration, additional
@@ -155,4 +170,4 @@ Ordered work is in `ROADMAP.md`:
 
 ## 10. Last Updated
 
-2026-12-27T20:18:00+05:30 — build agent (backup progress recovery, resumable gdrive verification, continuation watcher)
+2026-12-27T23:04:24+05:30 — build agent (GitHub core build, ISO assembly, local signing, v0.1.0-core published)

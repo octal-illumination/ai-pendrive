@@ -45,3 +45,8 @@
 - Force-pushing the orphan commit did **not** immediately make the old private commit `e49d5ee` inaccessible on GitHub (commit-by-SHA API still returned 200 while the repo was public).
 - Mitigation: set repository private immediately, deleted it, recreated it fresh public, and pushed only the clean orphan `main` (`9f690c2`). Verified old SHA now returns `422 No commit found`; `scripts/keys/audit-secrets.sh --history` passes locally; CI on `9f690c2` passed.
 - Noted PAT permissions: contents push works, Actions workflow dispatch returns 403; tag pushes are used to trigger builds.
+
+## 2026-12-27T23:04:24+05:30 — Release signing and publication audit
+- Signed only release metadata (`SHA256SUMS`) locally with the project Ed25519 release key from gitignored `secrets/signing/`; private key and passphrase were never printed, committed, or sent to hosted CI.
+- Uploaded `SHA256SUMS.sig` (64 B) to release `v0.1.0-core` and published the release only after locally verifying manifest/chunk SHA256 checksums and signature with tracked public key `config/signing/release-signing.pub`.
+- Confirmed published release assets: manifest.json, SHA256SUMS, SHA256SUMS.sig, and one 963,864,576-byte ISO chunk; no private material in repo or logs.

@@ -76,11 +76,14 @@ purely AI-generated.</p>
 <h2 id="status">Status</h2>
 <p>This handbook describes the current and planned user/developer
 interface. The architecture, specification, roadmap, scaffold, chooser
-assets, backup tooling, signing-key tooling, and chunked GitHub-release
-pipeline exist. The actual live-build image configuration and runtime
-tools are <strong>not implemented yet</strong>. Commands marked
-<strong>(planned)</strong> are the intended interface and will be
-implemented in later roadmap phases.</p>
+assets, backup tooling, signing-key tooling, minimal
+<code>live-build</code> core configuration, and chunked GitHub-release
+pipeline exist. The minimal core image has been built on hosted GitHub
+runners, assembled, signed locally, and published as
+<code>v0.1.0-core</code> (runtime tools, signed UEFI boot, dm-verity,
+LUKS2 partitioning, and boot modes remain <strong>not implemented
+yet</strong>). Commands marked <strong>(planned)</strong> are the
+intended interface and will be implemented in later roadmap phases.</p>
 <h2 id="build-and-write-the-image-developer">Build and Write the Image
 (Developer)</h2>
 <h3 id="prerequisites">Prerequisites</h3>
