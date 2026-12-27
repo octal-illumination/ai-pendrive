@@ -126,3 +126,17 @@
 - Verified the new draft assets: single direct ISO `ai-pendrive-0.1.0-core-amd64.iso` (963,864,576 B, SHA256 `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`), `manifest.json` (`delivery: direct`), and `SHA256SUMS`; downloaded full ISO and confirmed `sha256sum -c` plus bootable ISO 9660 `AI_PEND_0_1_0`.
 - Signed metadata locally, uploaded `SHA256SUMS.sig`, republished `v0.1.0-core`, and verified signature with `scripts/verify-release.sh --dir ... --meta-only`.
 - Corrected `HANDBOOK.md` verify command syntax and updated `PROJECT_CONTEXT.md`, session state, and ledgers; regenerated HTML siblings.
+
+## 2026-12-28T03:36:00+05:30 — Add hosted GitHub Actions QEMU smoke workflow
+- Added `.github/workflows/qemu-smoke.yml` (manual `workflow_dispatch`): validates inputs, installs QEMU/OVMF/Pillow/OCR tools, enables `/dev/kvm` when available, downloads/verifies the published release via `fetch-image.sh --stream`, runs `testbed/run-qemu-smoke.py` in direct/UEFI/all mode, OCRs UEFI screenshots for Debian live boot markers, and uploads artifacts for 7 days with read-only permissions and no signing secrets.
+- Added modular QEMU smoke harness in `testbed/` (`run-qemu-smoke.py`, `qemu_serial_smoke.py`, `qemu_uefi_smoke.py`), each under 150 lines.
+- Updated `HANDBOOK.md`, `SPECIFICATION.md` (LL-025), `PROJECT_CONTEXT.md`, and session state; regenerated HTML siblings via the workspace docs generator.
+- Verified `bash -n`, `shellcheck`, relaxed `yamllint` (new workflow clean), Python compile and harness `--help`, and docs `--check`; fixed a trailing-whitespace issue in `logs/commands-log.md`.
+
+## 2026-12-28T03:39:30+05:30 — Commit and push QEMU smoke workflow
+- Committed the hosted QEMU workflow, testbed harness, docs/HTML, and logs as `c8c8ed6` ("Add hosted GitHub Actions QEMU smoke test"); pushed `main` to `origin/main` (`9681236..c8c8ed6`).
+- Updated session state and ledgers to record the pushed commit and pending manual workflow dispatch.
+
+## 2026-12-28T03:57:18+05:30 — Fix CI personal-path audit failure
+- Sanitized absolute workspace paths in `logs/commands-log.md` to `~/Projects/`; tracked audit now passes.
+- Rewriting local commits so history contains no flagged paths, then force-pushing `main` with lease and monitoring GitHub Actions CI.

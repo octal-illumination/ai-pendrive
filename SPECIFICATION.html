@@ -691,6 +691,13 @@ up to <code>gdrive-crypt:ai-pendrive/credentials/</code> without extra
 encryption; public MOK cert/release key live in
 <code>config/signing/</code>. Private keys never enter hosted CI, the
 image, repository, or logs.</li>
+<li>Hosted QEMU smoke testing
+(<code>.github/workflows/qemu-smoke.yml</code>) is read-only, downloads
+and verifies the signed release, runs
+<code>testbed/run-qemu-smoke.py</code> in direct/UEFI/all modes on
+<code>ubuntu-24.04</code>, prefers accessible <code>/dev/kvm</code> with
+TCG fallback, and uploads screenshots/OCR/log artifacts; hosted CI never
+receives signing keys or mutates releases.</li>
 <li>Profiles select package lists/assets layered on the
 <code>core</code> image; browser, AI, dev, Android, and desktop layers
 are independent optional profiles.</li>
@@ -870,6 +877,14 @@ packages explicitly in workflows. Draft releases are invisible to the
 <code>Accept: application/octet-stream</code> without an earlier JSON
 Accept header. Keep ISO/Joliet volume IDs &lt;=16 <code>[A-Z0-9_]</code>
 characters to avoid xorriso warnings.</li>
+<li><strong>LL-025 — Hosted QEMU smoke needs firmware discovery, OCR,
+and honest acceleration.</strong> Ubuntu ships OVMF under
+<code>/usr/share/OVMF/OVMF_CODE_4M.fd</code> while Fedora uses edk2
+paths; discover matching code/vars pairs, use <code>-cpu host</code>
+only with KVM and <code>-cpu max</code> for TCG, and OCR upscaled UEFI
+screenshots to assert boot text rather than nonblank pixels. Hosted
+smoke complements, but cannot replace, physical hardware
+certification.</li>
 </ul>
 <h2 id="official-references">9. Official References</h2>
 <ul>

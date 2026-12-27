@@ -9,46 +9,36 @@ Portable AI workstation on a signed, encrypted Debian 13 live USB. Target is a
 secure-by-default bootable environment with encrypted Btrfs persistence,
 per-egress network isolation, GUI-first control with TUI fallback, universal
 storage, Pi/OpenCode AI runtimes, browsers, development toolchains, portable
-VMs, Windows compatibility, and Android development. Platform: Debian GNU/Linux
-x86_64; project repository is standalone and public on GitHub.
+VMs, Windows compatibility, and Android development. Platform: Debian GNU/Linux x86_64; standalone public GitHub repository.
 
 ## 2. Key File Map
 
 | Path | Responsibility | Approx lines |
 |---|---|---:|
 | `ARCHITECTURE.md` | Design: components, boot/signing, release pipeline, storage, egress/DNS, runtime, apps, VMs | 1010 |
-| `SPECIFICATION.md` | Requirements, decisions, upstream rules, standards, gates, lessons | 475 |
-| `HANDBOOK.md` | Current/planned user/developer interface, build/release/storage guidance | 380 |
+| `SPECIFICATION.md` | Requirements, decisions, upstream rules, standards, gates, lessons | 500 |
+| `HANDBOOK.md` | Current/planned user/developer interface, build/release/storage guidance | 391 |
+| `TOOLS-AND-APPLICATIONS.md` | Categorized planned GUI/TUI app and tool catalog (Markdown-readable) | 221 |
+| `PROJECT_CONTEXT.md` | This state snapshot | ~150 |
+| `ROADMAP.md` | Implementation phases, completion criteria, acceptance gates | 172 |
 | `config/signing/` | Public MOK cert, Ed25519 release pubkey, signing manifest + README | 4 files |
 | `secrets/` | Gitignored local private keys and generated passphrases | local only |
-| `TOOLS-AND-APPLICATIONS.md` | Categorized planned GUI/TUI app and tool catalog (Markdown-readable) | 221 |
-| `PROJECT_CONTEXT.md` | This state snapshot | 128 |
-| `ROADMAP.md` | Implementation phases, completion criteria, acceptance gates | 172 |
-| `config/chooser/applications.html` | Interactive catalog/chooser (categories, links, custom app fields) | generated |
-| `config/chooser/applications.csv` | Machine-readable catalog for chooser sync | generated |
-| `config/chooser/applications.xlsx` | Spreadsheet chooser for manual editing/review | generated |
+| `config/chooser/applications.{html,csv,xlsx}` | Interactive catalog and machine/spreadsheet chooser assets | generated |
+| `scripts/generate-chooser-*` | Regenerate chooser HTML/CSV/XLSX from catalog | 3 files |
+| `scripts/backup/` | Chunked external-volume copy/verify, resumable gdrive upload/verify, restore, ETA dashboard | 11 scripts |
+| `.github/workflows/` | CI, core/profile component builds, release assembly, hosted QEMU smoke test | 5 workflows |
+| `testbed/run-qemu-smoke.py` | QEMU smoke coordinator: direct/UEFI/all modes, acceleration selection, run directory | 47 |
+| `testbed/qemu_serial_smoke.py` | Direct-kernel serial boot and core-tool smoke test | 117 |
+| `testbed/qemu_uefi_smoke.py` | OVMF/UEFI boot, firmware discovery, screenshot capture | 106 |
+| `scripts/keys/`, `scripts/ci/` | Local key generation/secret audit/backup; runner cleanup, release API/signing/mirror helpers | 11 scripts |
+| `scripts/fetch-image.sh`, `scripts/fetch-stream-repo.sh` | Fetch/verify/reassemble or stream-verify GitHub release assets | 220 |
 | `assets/wallpapers/` | Shared wallpaper folder consumed by all desktop/WM profiles | README |
-| `scripts/generate-chooser-assets.sh` | Regenerates HTML/CSV/XLSX chooser assets | 7 |
-| `scripts/generate-chooser-html.py` | Renders chooser HTML from CSV catalog | 147 |
-| `scripts/generate-chooser-xlsx.py` | Renders XLSX chooser from CSV catalog | 92 |
-| `scripts/backup/` | Chunked external volume copy/verify, resumable gdrive upload/verify, restore templates, progress dashboard | 11 scripts |
-| `.github/workflows/` | CI, core/profile component builds, release assembly (direct or chunked) | 4 workflows |
-| `scripts/keys/` | Local key generation, secret audit, credentials backup/restore | 4 scripts |
-| `scripts/ci/` | Runner cleanup, release API, asset selection, local signing, gdrive mirror | 7 scripts |
-| `scripts/fetch-image.sh` | Fetch/verify/reassemble or stream-verify release to destination | 129 lines |
-| `scripts/fetch-stream-repo.sh` | Stream GitHub release assets (direct ISO or chunks) directly into verified ISO | 91 lines |
-| `logs/CHANGELOG.md` | Project change history | live |
-| `logs/Audit-CHANGELOG.md` | Project security/architecture audit log | live |
-| `logs/Action-History.md` | Request/response audit log | live |
-| `logs/commands-log.md` | Project command log | live |
-| `logs/output-history.md` | Internal rationale ledger | live |
-| `logs/researched-ideas.md` | Research findings ledger | live |
-| `logs/SESSION_STATE.md` | Session handoff snapshot | live |
+| `logs/` | CHANGELOG, Audit, Action-History, commands-log, output/research, SESSION_STATE ledgers | live |
 
 Remaining directories `auto/`, `config/package-lists/`, `config/includes.chroot/`,
-`config/hooks/`, `config/scripts/`, `runtime/`, `providers/`, `profiles/`,
-`testbed/`, and `docs/research/` are scaffolded; live-build image/runtime source
-files are still planned. Release/signing/fetch pipeline scripts exist.
+`config/hooks/`, `config/scripts/`, `runtime/`, `providers/`, `profiles/`, and
+`docs/research/` are scaffolded; `testbed/` contains the QEMU smoke harness.
+live-build image/runtime source files are still planned.
 
 ## 3. Architecture Summary
 
@@ -81,97 +71,79 @@ content live in persistence or user-mounted external media.
 - Current image build: **minimal core 0.1.0 built on GitHub Actions** from the
   `live-build` core skeleton; full runtime/security layers and other profiles
   remain pending.
-- Published release: `v0.1.0-core` at
-  https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core —
-  direct asset `ai-pendrive-0.1.0-core-amd64.iso` (963,864,576 B, SHA256
-  `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`),
-  `manifest.json`, `SHA256SUMS`, and `SHA256SUMS.sig` (Ed25519 signature
-  verified locally). Rebuilt by hosted assembly run `52154907010` and
-  republished `2026-12-27T18:56:23Z` in direct mode.
-- Component draft release: `build-0.1.0-core` contains one core bundle chunk
-  (`component-core.tar.zst.part.000`, 940,568,877 B) + manifest/SHA256SUMS.
-- Release artifacts: direct ISO when <=1900 MiB, otherwise `<1.9 GiB` chunks,
-  plus `manifest.json`, `SHA256SUMS`, `SHA256SUMS.sig`; streaming fetch writes
-  verified final ISO for either delivery mode. `v0.1.0-core` is now published
-  as a single direct ISO asset; future builds use conditional direct/chunked
-  publishing automatically.
-- Artifact directories/out/ are gitignored; hosted GitHub runners build
-  unsigned components and assemble chunks, local trusted host signs metadata
-  (done for `v0.1.0-core`), optional gdrive-crypt mirror via
-  `scripts/ci/sync-gdrive-release.sh` (not done for this release).
-- Signing keys generated locally: RSA-4096 MOK cert in `config/signing/`,
-  Ed25519 release pubkey; private keys/passphrases in gitignored `secrets/`,
-  backed up to `gdrive-crypt:ai-pendrive/credentials/` (remote already encrypted).
-- No partition image, VM image, or USB write has been created; no physical
-  target attached or written.
-- Build-host feasibility checked 2026-12-27: current Fedora 42 Qubes AppVM
-  (`Qubes dev AppVM`, 4 vCPU, 9 GiB RAM, no `/dev/kvm`) has 17G free persistent
-  `/home`, 72G volatile `/`, rootful podman 5.8.2 with no Debian 13 image, and
-  no `swtpm`; full Phases 1–6 build/KVM gates are not feasible here. Minimal
-  core build was completed on GitHub hosted runners instead.
+- Published release `v0.1.0-core` (https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core):
+  direct ISO `ai-pendrive-0.1.0-core-amd64.iso` (963,864,576 B, SHA256
+  `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`), signed
+  metadata verified locally; assembly run `52154907010`, republished
+  `2026-12-27T18:56:23Z`. Component draft `build-0.1.0-core` holds one core chunk.
+- Release assets publish direct when <=1900 MiB, otherwise `<1.9 GiB` chunks;
+  signing stays local, keys are in gitignored `secrets/` backed up to encrypted
+  `gdrive-crypt:ai-pendrive/credentials/`. No partition/VM image or USB write
+  exists; no physical target attached or written.
+- Local build-host feasibility (2026-12-27): Fedora 42 Qubes AppVM, 4 vCPU,
+  9 GiB RAM, no `/dev/kvm`, 17G free persistent `/home`, 72G volatile `/`,
+  rootful podman, no `swtpm`; full phases 1–6 are not feasible locally.
 
 ## 6. Active Features
 
-- Architecture/spec/handbook/roadmap/context approved and updated with all
-  requirements (DNS, VPN/Tor both directions, GUI-first, remote desktop,
-  sharing, VMs/compat, communication/docs/image/media/TUI catalogs, editors,
-  visible user-mounted storage, chooser/wallpapers, window modes).
-- Complete core documentation set with HTML siblings; tools catalog and
-  HTML/CSV/XLSX chooser assets generated.
-- Project directory scaffold, wallpaper folder, scripts, and logs ledgers exist.
-- Chunked backup tooling exists under `scripts/backup/`: external volume copy/verify, resumable gdrive upload/verify, restore scripts, path auto-discovery (`resolve-paths.sh`), and `progress.py` dashboard with auto-start of pending verification, per-chunk/overall upload ETA, and overall verification ETA.
-- Active SanDisk 64GB backup: Passport copy + verify complete, gdrive upload complete (115/115 chunks), gdrive verification running (global raw sha256 pass); detached watcher runs `finalize.py` after `VERIFY OK`.
-- Standalone public GitHub repository at project root (`main` branch, remote
-  `origin`); personal paths/usernames scrubbed from docs/logs/history; runtime
-  and secret paths ignored via `.gitignore`.
-- Local signing keys generated and backed up to gdrive-crypt; release pipeline
-  workflows, conditional direct/chunked publisher, streaming verified fetch,
-  and gdrive release mirror scripts present; minimal core live-build succeeds in CI and published
-  `v0.1.0-core` as a verified, signed public release. Full runtime image
-  implementation and other profiles remain pending.
+- Requirements, core docs/HTML siblings, tools catalog, and chooser assets
+  (HTML/CSV/XLSX) complete; scaffold and wallpaper folder exist.
+- Backup tooling exists under `scripts/backup/` with resumable gdrive
+  verification and ETA dashboard. Active SanDisk 64GB backup: Passport copy +
+  verify complete, gdrive upload complete (115/115 chunks), global raw sha256
+  verification running; watcher runs `finalize.py` after `VERIFY OK`.
+- Standalone public GitHub repo (`main`, origin); personal paths/usernames
+  scrubbed; runtime and secret paths ignored. Release pipeline workflows,
+  conditional direct/chunked publisher, streaming verified fetch, and gdrive
+  release mirror scripts exist; minimal core live-build succeeds in CI and
+  published `v0.1.0-core` as a verified, signed public release.
+- QEMU smoke harness (`testbed/`) supports direct-kernel serial and OVMF/UEFI
+  screenshot runs with firmware discovery and automatic KVM/TCG selection.
+  Read-only hosted workflow `.github/workflows/qemu-smoke.yml` downloads and
+  verifies the release, runs direct/UEFI/all modes, OCRs UEFI screenshots, and
+  uploads artifacts. Local direct serial smoke passed on `v0.1.0-core`; local
+  UEFI boot was interrupted; hosted workflow has not yet been dispatched.
 
 ## 7. Pending / In-Progress
 
 Ordered work is in `ROADMAP.md`:
 
-0. Back up local signing material to `gdrive-crypt:ai-pendrive/credentials/` (done at pipeline setup; rerun after key rotation).
-1. Phase 1 — isolated build/signing pipeline and boot foundation (workflows/signing/fetch and minimal core live-build done; signed UEFI boot chain, dm-verity, LUKS2 partitioning, boot modes, full image implementation pending).
+0. Back up local signing material to `gdrive-crypt:ai-pendrive/credentials/` (done at setup; rerun after key rotation).
+1. Phase 1 — build/signing pipeline and boot foundation (workflows/signing/fetch/minimal core build done; signed UEFI chain, dm-verity, LUKS2 partitioning, boot modes, full image pending).
 2. Phase 2 — vault, storage mount behavior, fish/bash shells.
 3. Phase 3 — egress namespaces/providers (both Tor/VPN dirs), DNS policy, Tailscale manual.
 4. Phase 4 — desktops/window modes, GUI control/context menus, chooser/wallpapers, browsers, comms/docs/media, sharing/remote desktop, AI runtime, app manager.
 5. Phase 5 — QEMU/KVM VMs, Wine/Proton compatibility, dev/Android/Linux/BSD/distro toolchains.
-6. Phase 6 — QEMU and physical hardware verification gates.
+6. Phase 6 — QEMU and physical hardware verification gates; hosted QEMU smoke workflow ready for manual dispatch, local UEFI screenshot run incomplete.
 
 ## 8. Known Issues
 
 - Only the minimal core live-build skeleton is implemented; runtime/security
-  tools and most build commands in `HANDBOOK.md` remain planned. Published
-  `v0.1.0-core` is minimal and not yet hardware-validated.
-- Open decisions tracked in `SPECIFICATION.md` §2.4: final desktop/theme and
-  chooser defaults, MOK enrollment UX, RiseupVPN and VPN-over-Tor QEMU
-  validation, fish profile tweaks, Android emulator acceleration, additional
-  providers/harnesses, VM/Hackintosh validation.
-- VSCodium and VS Code side-by-side packaging must be verified where upstream
-  packaging/repos conflict.
-- VPN-over-Tor needs a TCP-capable transport (WireGuard UDP cannot traverse
-  Tor directly); unsupported configs fail closed.
-- Hackintosh/macOS guests depend on compatible hardware, KVM, and Apple
-  licensing; no OS media is supplied.
-- Current fish profile suggestions (conditional Node heap, vault key hook) are
-  not yet implemented.
+  tools and most `HANDBOOK.md` build commands remain planned. Published
+  `v0.1.0-core` is minimal and not hardware-validated.
+- Open decisions (`SPECIFICATION.md` §2.4): desktop/theme and chooser defaults,
+  MOK enrollment UX, RiseupVPN and VPN-over-Tor QEMU validation, fish profile
+  tweaks, Android emulator acceleration, additional providers/harnesses,
+  VM/Hackintosh validation. VSCodium + VS Code side-by-side packaging needs
+  upstream conflict verification.
+- VPN-over-Tor needs a TCP-capable transport (WireGuard UDP cannot traverse Tor
+  directly); unsupported configs fail closed. Hackintosh/macOS guests depend on
+  compatible hardware, KVM, and Apple licensing; no OS media supplied.
+- Fish profile suggestions (conditional Node heap, vault key hook) are not yet implemented.
+- Hosted QEMU smoke newly added but not yet run; first run must confirm KVM
+  availability (or TCG timing) and UEFI screenshot OCR reliability. OCR is a
+  boot-text heuristic, not a full graphical-session or hardware test.
 
 ## 9. Connected Targets
 
 - Build host: Debian 13 (planned isolated VM/container), not connected. Local
-  development environment: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no
-  `/dev/kvm`; rootful podman; ~17G free persistent home, ~72G free volatile
-  root; `swtpm` absent. No stateful mount/assembly executed on host. Re-run
-  ephemeral `df -h` if storage numbers are needed for a build decision.
-- Emulator/test: QEMU 9.2.4 and `edk2-ovmf` installed in the workspace VM
-  (TCG only; no KVM); no target configured yet.
-- Physical USB/device: none attached or written.
-- Remote Mac for Apple builds: none configured.
+  development: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no `/dev/kvm`, rootful
+  podman, ~17G free home, ~72G volatile root, `swtpm` absent.
+- Emulator/test: QEMU 9.2.4 + `edk2-ovmf` in workspace VM (TCG only; no KVM).
+  Hosted QEMU smoke configured for `ubuntu-24.04` Actions runners (KVM when
+  accessible, TCG fallback; not yet dispatched).
+- Physical USB/device: none attached or written. Remote Mac for Apple builds: none configured.
 
 ## 10. Last Updated
 
-2026-12-28T00:08:52+05:30 — build agent (conditional direct/chunked release publishing)
+2026-12-28T03:30:00+05:30 — build agent (hosted QEMU smoke workflow and harness)

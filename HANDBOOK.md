@@ -90,6 +90,30 @@ The release pipeline separates building, assembly, signing, and distribution:
   restore with `scripts/keys/restore-credentials.sh`. Private keys never leave
   the trusted local environment or enter GitHub-hosted CI.
 
+### Automated QEMU smoke test (GitHub Actions)
+
+`.github/workflows/qemu-smoke.yml` runs a hosted QEMU smoke test on demand
+(Actions -> QEMU smoke test -> Run workflow):
+
+- Downloads the published release via `scripts/fetch-image.sh --stream`, so
+  signed metadata, per-chunk hashes, and the full ISO are verified before boot.
+- Runs direct-kernel serial smoke (`direct`), OVMF/UEFI boot with screenshots
+  (`uefi`), or both (`all`, default).
+- Prefers usable `/dev/kvm` and falls back to TCG; installs `qemu-system-x86`,
+  OVMF, `libarchive-tools`, Pillow, and OCR tools.
+- OCRs UEFI screenshots for Debian live boot/login markers and uploads
+  screenshots, serial/QEMU logs, and `logs/run/uefi-ocr.txt` as artifacts for
+  7 days.
+
+The workflow is read-only (`contents: read`), needs no signing secrets, and
+tests only the published release; it does not cover physical USB firmware or
+hardware. The same harness can run locally against any ISO:
+
+```bash
+python3 testbed/run-qemu-smoke.py --iso out/ai-pendrive-0.1.0-core-amd64.iso \
+  --mode all --accel auto
+```
+
 ### Planned write workflow
 
 ```bash

@@ -1,0 +1,142 @@
+# Note: This code is purely AI-generated.
+name: QEMU smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version label (tag is v<version>-<profile>)
+        required: true
+        default: "0.1.0"
+        type: string
+      profile:
+        description: Release profile
+        required: true
+        default: core
+        type: choice
+        options:
+          - core
+          - ai
+          - android
+          - browser
+          - desktop-hyprland
+          - desktop-kde
+          - desktop-sway
+          - desktop-xfce
+          - dev
+      mode:
+        description: Smoke-test mode
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - direct
+          - uefi
+      uefi_wait:
+        description: UEFI screenshot window seconds (60-3600)
+        required: true
+        default: "420"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qemu-smoke-${{ inputs.version }}-${{ inputs.profile }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      VERSION: ${{ inputs.version }}
+      PROFILE: ${{ inputs.profile }}
+      MODE: ${{ inputs.mode }}
+      UEFI_WAIT: ${{ inputs.uefi_wait }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate inputs
+        run: |
+          valid() {
+            [[ "$1" =~ $2 ]] || { echo "invalid $3" >&2; exit 1; }
+          }
+          valid "$VERSION" '^[A-Za-z0-9._-]+$' version
+          valid "$PROFILE" '^[a-z0-9-]+$' profile
+          valid "$UEFI_WAIT" '^[0-9]+$' uefi_wait
+          (( UEFI_WAIT >= 60 && UEFI_WAIT <= 3600 )) ||
+            { echo "uefi_wait out of range" >&2; exit 1; }
+      - name: Install QEMU, OVMF, and OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 ovmf libarchive-tools python3-pil \
+            tesseract-ocr tesseract-ocr-eng
+          compgen -G '/usr/share/OVMF/OVMF_CODE*.fd' >/dev/null || {
+            echo "OVMF firmware missing" >&2; exit 1; }
+      - name: Enable KVM if available
+        run: |
+          if [[ -e /dev/kvm ]]; then
+            sudo chmod 666 /dev/kvm || true
+          fi
+          if [[ -r /dev/kvm && -w /dev/kvm ]]; then
+            echo "Runner KVM available"
+          else
+            echo "Runner KVM unavailable; harness will use TCG"
+          fi
+      - name: Download verified release ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p logs/run tmp/qemu-iso
+          bash scripts/fetch-image.sh --repo "${{ github.repository }}" \
+            --tag "v${VERSION}-${PROFILE}" --stream --dest-dir tmp/qemu-iso
+          find tmp/qemu-iso -maxdepth 1 -name '*.iso' -ls
+      - name: Run QEMU smoke test
+        run: |
+          set -euo pipefail
+          ISO=$(find tmp/qemu-iso -maxdepth 1 -name '*.iso' -print -quit)
+          test -n "$ISO"
+          python3 testbed/run-qemu-smoke.py --iso "$ISO" \
+            --mode "$MODE" --boot-timeout 420 --uefi-wait "$UEFI_WAIT"
+      - name: OCR UEFI screenshots
+        if: always() && inputs.mode != 'direct'
+        run: |
+          python3 - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          runs = sorted(pathlib.Path("logs/run").glob("qemu-smoke-*"))
+          if not runs:
+              raise SystemExit("no qemu-smoke run directory found")
+          report = []
+          for png in sorted(runs[-1].glob("uefi-*.png")):
+              img = Image.open(png).convert("L")
+              up = png.with_suffix(".ocr.png")
+              img.resize((img.width * 3, img.height * 3)).save(up)
+              try:
+                  text = subprocess.run(
+                      ["tesseract", str(up), "stdout", "--psm", "6"],
+                      capture_output=True, text=True, check=False).stdout
+              finally:
+                  up.unlink(missing_ok=True)
+              report.append(f"=== {png.name} ===\n{text}")
+          out = pathlib.Path("logs/run/uefi-ocr.txt")
+          out.write_text("\n".join(report))
+          print(out.read_text())
+          markers = ("login:", "debian gnu/linux", "linux version",
+                     "systemd", "trixie", "ai-pendrive")
+          if not any(m in out.read_text().lower() for m in markers):
+              raise SystemExit("OCR did not detect Debian live boot/login text")
+          PY
+      - name: Upload QEMU smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            logs/run/qemu-smoke-*/
+            logs/run/uefi-ocr.txt
+          if-no-files-found: warn
+          retention-days: 7

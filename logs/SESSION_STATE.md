@@ -1,40 +1,43 @@
-# Session State — 2026-12-28T00:30:19+05:30
+# Session State — 2026-12-28T03:36:00+05:30
 
 ## Timestamp
-2026-12-28T00:30:19+05:30
+2026-12-28T03:36:00+05:30
 
 ## Current Objective
-Finalize commit/push and direct full-ISO republish of `v0.1.0-core` using conditional direct/chunked release publishing.
+QEMU smoke workflow implementation committed and pushed; awaiting manual GitHub Actions dispatch and artifact review.
 
 ## Discovered Facts
-- GitHub release assets are limited to 2 GiB; default direct threshold is `AI_PENDRIVE_CHUNK_MIB=1900`.
-- Published `v0.1.0-core` was recreated with hosted assembly run `52154907010` from commit `05d05ce`.
-- Published direct asset: `ai-pendrive-0.1.0-core-amd64.iso`, 963,864,576 B, SHA256 `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`; published `2026-12-27T18:56:23Z`.
-- Release manifest is `delivery: direct` with one chunk entry naming the ISO; release has `manifest.json`, `SHA256SUMS`, `SHA256SUMS.sig`, and the ISO only.
+- `.github/workflows/qemu-smoke.yml` is manual `workflow_dispatch` only with inputs `version`, `profile`, `mode`, `uefi_wait`; read-only `contents: read`; 40-minute timeout; no signing secrets.
+- Workflow installs `qemu-system-x86`, `ovmf`, `libarchive-tools`, `python3-pil`, `tesseract-ocr`, and English OCR data on `ubuntu-24.04`; enables world access to `/dev/kvm` only when present.
+- Downloads the published release with `scripts/fetch-image.sh --stream` (verifies signed metadata/chunks/ISO), runs `testbed/run-qemu-smoke.py` in `direct`, `uefi`, or `all` mode, OCRs UEFI screenshots for Debian live boot/login markers, and uploads screenshots/logs/OCR artifacts for 7 days.
+- Harness modules: `testbed/run-qemu-smoke.py` (47 lines), `testbed/qemu_serial_smoke.py` (117), `testbed/qemu_uefi_smoke.py` (106); the workflow is 142 lines and `PROJECT_CONTEXT.md` is 149 lines.
+- Existing repository workflows use `actions/checkout@v7`; the new workflow matches.
+- Verified locally: `bash -n`, `shellcheck`, `py_compile`, all harness `--help` calls, relaxed `yamllint` (new workflow clean; only pre-existing line-length warnings in other workflows), and docs `--check`.
 
 ## File Changes
-- Commit `05d05ce` pushed to `main`: conditional direct/chunked publishing across split/join/upload/mirror scripts, workflows, docs, and logs.
-- `HANDBOOK.md`: corrected `verify-release.sh` usage to `--dir <release-dir> --iso <iso-file>`.
-- `PROJECT_CONTEXT.md`: updated published release asset name/hash and direct delivery state.
-- `logs/CHANGELOG.md`, `logs/Action-History.md`, `logs/Audit-CHANGELOG.md`, `logs/commands-log.md`, `logs/SESSION_STATE.md`: recorded commit, CI, assembly, verification, signing, and publication.
+- `.github/workflows/qemu-smoke.yml`: new manual hosted QEMU smoke workflow.
+- `testbed/run-qemu-smoke.py`, `testbed/qemu_serial_smoke.py`, `testbed/qemu_uefi_smoke.py`: new modular QEMU smoke harness.
+- `HANDBOOK.md`, `SPECIFICATION.md`, `PROJECT_CONTEXT.md`: documented workflow, harness, and hosted test state; regenerated HTML siblings via workspace generator.
+- `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, `logs/Action-History.md`, `logs/commands-log.md`, `logs/SESSION_STATE.md`: recorded implementation, audit, commands, and handoff.
+- Commit `c8c8ed6` ("Add hosted GitHub Actions QEMU smoke test") pushed to `origin/main`; post-push ledger update committed separately.
 
 ## Decisions & Rationale
-- Deleted the old `v0.1.0-core` release and tags before rerunning assembly so no obsolete `.part.000` asset or stale signature remained.
-- Used a fresh `assemble-release-0.1.0-core` tag at HEAD because tag-push triggers work with the available PAT (workflow dispatch returns 403).
-- Downloaded the 919 MiB ISO to `/var/tmp` (root filesystem has space) because `/tmp` is a 1 GiB tmpfs.
+- Use manual `workflow_dispatch`, not automatic push/release triggers, so testing stays explicit and avoids burning minutes; public-repo standard runners are free.
+- Keep workflow read-only and secret-free; it only downloads/verifies the public release and never mutates releases or receives signing keys.
+- Prefer KVM when the hosted runner exposes `/dev/kvm`, with TCG fallback; OCR boot markers rather than nonblank pixels because screenshots can be blobs.
+- Default `--boot-timeout 420` and `--uefi-wait 420`, matching prior local QEMU timing.
 
 ## Active Blockers
-- None; final docs/log updates pending commit/push.
+- None. Workflow is pushed to `origin/main`; it has not yet been dispatched on GitHub.
 
 ## Pending Work
-- Commit and push final release-state documentation/log updates if required.
-- Future hosted builds will automatically publish direct ISO when <=1900 MiB.
+- Dispatch **Actions -> QEMU smoke test -> Run workflow** (`version=0.1.0`, `profile=core`, `mode=all`, `uefi_wait=420`), inspect artifacts, and confirm first-run KVM availability and OCR reliability.
 
 ## Full Context Dump
-- CI run `52154812773` on `05d05ce` passed.
-- Assembly run `52154907010` passed in 2m10s; new direct draft had ISO + manifest + SHA256SUMS, no chunks.
-- Local full ISO checksum verification passed; ISO 9660 volume ID `AI_PEND_0_1_0`; signature verification passed after publish.
-- Existing `build-0.1.0-core` draft remains chunked and untouched.
+- Published release: `v0.1.0-core`, direct ISO `ai-pendrive-0.1.0-core-amd64.iso`, 963,864,576 B, SHA256 `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`.
+- Local direct serial smoke passed on `v0.1.0-core`; local UEFI run was interrupted; hosted workflow has not been dispatched.
+- UEFI OCR markers: `login:`, `debian gnu/linux`, `linux version`, `systemd`, `trixie`, `ai-pendrive`.
+- Testbed scripts are tracked and committed in `c8c8ed6` along with `.github/workflows/qemu-smoke.yml`.
 
 ## Next Agent Handoff Message
-Verify `git status` is clean after final log commit; use release URL https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core for published direct ISO.
+Run `git status --short`; expect clean `main` at or after `c8c8ed6`. Do not start QEMU or dispatch GitHub Actions without explicit user approval. To run online, direct the user to GitHub Actions -> QEMU smoke test -> Run workflow with version `0.1.0`, profile `core`, mode `all`, uefi_wait `420`, then inspect the uploaded artifact `qemu-smoke-<run_id>-<run_attempt>` and `logs/run/uefi-ocr.txt`.

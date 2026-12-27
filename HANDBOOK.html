@@ -167,11 +167,37 @@ key and Ed25519 release key; public material lands in
 <code>scripts/keys/restore-credentials.sh</code>. Private keys never
 leave the trusted local environment or enter GitHub-hosted CI.</p></li>
 </ul>
-<h3 id="planned-write-workflow">Planned write workflow</h3>
+<h3 id="automated-qemu-smoke-test-github-actions">Automated QEMU smoke
+test (GitHub Actions)</h3>
+<p><code>.github/workflows/qemu-smoke.yml</code> runs a hosted QEMU
+smoke test on demand (Actions -&gt; QEMU smoke test -&gt; Run
+workflow):</p>
+<ul>
+<li>Downloads the published release via
+<code>scripts/fetch-image.sh --stream</code>, so signed metadata,
+per-chunk hashes, and the full ISO are verified before boot.</li>
+<li>Runs direct-kernel serial smoke (<code>direct</code>), OVMF/UEFI
+boot with screenshots (<code>uefi</code>), or both (<code>all</code>,
+default).</li>
+<li>Prefers usable <code>/dev/kvm</code> and falls back to TCG; installs
+<code>qemu-system-x86</code>, OVMF, <code>libarchive-tools</code>,
+Pillow, and OCR tools.</li>
+<li>OCRs UEFI screenshots for Debian live boot/login markers and uploads
+screenshots, serial/QEMU logs, and <code>logs/run/uefi-ocr.txt</code> as
+artifacts for 7 days.</li>
+</ul>
+<p>The workflow is read-only (<code>contents: read</code>), needs no
+signing secrets, and tests only the published release; it does not cover
+physical USB firmware or hardware. The same harness can run locally
+against any ISO:</p>
 <div class="sourceCode" id="cb5"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (planned — verify device path first; this destroys the target device)</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lsblk</span> <span class="at">-o</span> NAME,SIZE,MODEL,TRAN</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/write-usb.sh /dev/sdX out/ai-pendrive-0.1.0-amd64.iso</span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> testbed/run-qemu-smoke.py <span class="at">--iso</span> out/ai-pendrive-0.1.0-core-amd64.iso <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--mode</span> all <span class="at">--accel</span> auto</span></code></pre></div>
+<h3 id="planned-write-workflow">Planned write workflow</h3>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (planned — verify device path first; this destroys the target device)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lsblk</span> <span class="at">-o</span> NAME,SIZE,MODEL,TRAN</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/write-usb.sh /dev/sdX out/ai-pendrive-0.1.0-amd64.iso</span></code></pre></div>
 <p>No write tool may run automatically or guess a device path. Hardware
 writes require explicit user confirmation in the current session.</p>
 <h3 id="package-contents">Package contents</h3>

@@ -181,3 +181,24 @@ commit and push, therecreate the artificat this time full iso because its less t
 
 #### Verbatim Output Response
 Committed and pushed the conditional direct/chunked publishing changes to main (`05d05ce`); CI passed. Deleted the old chunked `v0.1.0-core` release and tag, force-recreated the `assemble-release-0.1.0-core` trigger tag at HEAD, and ran hosted assembly `52154907010`. The new draft release contained a single direct ISO (`ai-pendrive-0.1.0-core-amd64.iso`, 963,864,576 B, SHA256 `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`), manifest (`delivery: direct`), and `SHA256SUMS`. Downloaded the full ISO to `/var/tmp`, verified both checksums and ISO 9660 bootable volume `AI_PEND_0_1_0`, signed `SHA256SUMS` locally, uploaded `SHA256SUMS.sig`, republished `v0.1.0-core`, and confirmed signature verification. Updated HANDBOOK verify usage, PROJECT_CONTEXT release metadata, HTML siblings, and logs.
+
+## 2026-12-28T03:36:00+05:30
+#### User Request
+implement GitHub Actions QEMU workflow
+
+#### Verbatim Output Response
+Implemented the read-only manual GitHub Actions QEMU smoke workflow and testbed harness: it downloads and verifies the published release, runs direct/UEFI/all smoke modes with KVM preferred and TCG fallback, OCRs UEFI screenshots for Debian boot markers, and uploads artifacts for 7 days. Updated HANDBOOK, SPECIFICATION, PROJECT_CONTEXT and regenerated HTML siblings; validated syntax, shellcheck, yamllint, Python compile/CLI, and docs checks. Updated logs and session state. No local QEMU run or GitHub workflow dispatch was started.
+
+## 2026-12-28T03:39:30+05:30
+#### User Request
+commit and push
+
+#### Verbatim Output Response
+Staged and committed the hosted GitHub Actions QEMU smoke workflow, testbed harness, docs/HTML, and logs as `c8c8ed6` ("Add hosted GitHub Actions QEMU smoke test"), then pushed `main` to `origin/main` (`9681236..c8c8ed6`). Updated session state and ledgers; workflow remains manual dispatch and has not been run.
+
+## 2026-12-28T03:57:18+05:30
+#### User Request
+implemen changes, monitor CI and fixwhen failed, until success
+
+#### Verbatim Output Response
+Sanitized personal command paths in `logs/commands-log.md`, rewrote the two local commits into one clean commit, and force-pushing the sanitized history to `origin/main`. Running both tracked and history secret audits locally, then monitoring GitHub Actions CI until it passes.

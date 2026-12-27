@@ -158,3 +158,63 @@
 
 - **Command:** `bash ~/Projects/scripts/generate-docs-html.sh HANDBOOK.md PROJECT_CONTEXT.md; bash ~/Projects/scripts/generate-docs-html.sh --check .; bash scripts/keys/audit-secrets.sh --tracked; git diff --check`
   **Reason:** Regenerate documentation HTML siblings and run final documentation/secret verification before committing release state updates.
+
+- **Command:** `bash scripts/fetch-image.sh --repo octal-illumination/ai-pendrive --tag v0.1.0-core --stream --dest-dir /var/tmp/ai-pendrive-test/iso && sha256sum ...`
+  **Reason:** Download and cryptographically verify the published v0.1.0-core ISO for QEMU smoke testing (2026-12-28T00:53:25+05:30).
+
+- **Command:** `bsdtar -tf /var/tmp/ai-pendrive-test/iso/ai-pendrive-0.1.0-core-amd64.iso ...; file ISO`
+  **Reason:** Inspect ISO boot layout, live kernel/initrd names, and GRUB/isolinux configuration for the QEMU harness (2026-12-28T00:54:02+05:30).
+
+- **Command:** `bsdtar -xOf ISO live/...; bsdtar -xOf ISO boot/grub/config.cfg; ...`
+  **Reason:** Inspect GRUB config and serial/boot defaults to design an automated headless QEMU interaction (2026-12-28T00:54:23+05:30).
+
+- **Command:** Extract live kernel/initrd;
+  **Reason:** Probe direct-kernel QEMU serial boot to learn login behavior and live-media detection before finalizing the harness (2026-12-28T00:56:26+05:30).
+
+- **Command:** `wc -l testbed/run-qemu-smoke.py && python3 -m py_compile testbed/run-qemu-smoke.py && chmod +x ...`
+  **Reason:** Verify syntax, line-count limit, and executable bit for the new QEMU smoke harness (2026-12-28T01:15:18+05:30).
+
+- **Command:** `wc -l testbed/*.py && python3 -m py_compile ... && testbed/run-qemu-smoke.py --help`
+  **Reason:** Verify modularized QEMU harness stays within the 150-line limit, compiles, and exposes the expected CLI (2026-12-28T01:16:45+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && nl -ba PROJECT_CONTEXT.md | sed -n '1,230p'`
+  **Reason:** Inspect the full project context snapshot so it could be condensed below the 150-line target while keeping all required sections (2026-12-28T03:32:00+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && wc -l PROJECT_CONTEXT.md .github/workflows/qemu-smoke.yml HANDBOOK.md SPECIFICATION.md && git status --short && bash -n scripts/fetch-image.sh scripts/fetch-stream-repo.sh && shellcheck -S warning -x scripts/fetch-image.sh && yamllint -d relaxed .github/workflows && python3 -m py_compile testbed/*.py && python3 testbed/run-qemu-smoke.py --help >/dev/null && python3 testbed/qemu_uefi_smoke.py --help >/dev/null && python3 testbed/qemu_serial_smoke.py --help >/dev/null && echo 'ALL CHECKS PASSED'`
+  **Reason:** Validate shell/Python/YAML syntax, line counts, CLI entry points, and working tree state for the QEMU workflow and harness (2026-12-28T03:32:30+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && wc -l PROJECT_CONTEXT.md && tail -30 logs/CHANGELOG.md && echo '---AUDIT---' && tail -12 logs/Audit-CHANGELOG.md && echo '---ACT---' && tail -24 logs/Action-History.md && echo '---CMD---' && tail -16 logs/commands-log.md`
+  **Reason:** Read current ledger tails and verify the project context line count before appending synchronized entries (2026-12-28T03:33:10+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && wc -l PROJECT_CONTEXT.md && bash ~/Projects/scripts/generate-docs-html.sh HANDBOOK.md SPECIFICATION.md PROJECT_CONTEXT.md && bash ~/Projects/scripts/generate-docs-html.sh --check . && git status --short && grep -n "qemu" HANDBOOK.md SPECIFICATION.md PROJECT_CONTEXT.md | head -30`
+  **Reason:** Regenerate HTML siblings for modified docs via the sanctioned generator, check docs compliance, and verify docs reference the workflow (2026-12-28T03:34:30+05:30).
+
+- **Command:** `date -Iseconds && cd ~/Projects/linux/distros/ai-pendrive && sed -n '1,80p' logs/SESSION_STATE.md 2>/dev/null || true`
+  **Reason:** Capture the current timestamp and inspect the previous session handoff before overwriting SESSION_STATE.md (2026-12-28T03:33:44+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && grep -R "actions/checkout@" -n .github/workflows && grep -n "usage\|--sha256\|SIGN\|signature\|verify" scripts/fetch-image.sh | head -40 && git diff --stat && git diff --check`
+  **Reason:** Verify workflow action-version consistency, release fetch signature verification, diff scope, and whitespace hygiene (2026-12-28T03:35:20+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && wc -l PROJECT_CONTEXT.md .github/workflows/qemu-smoke.yml testbed/*.py && git diff --check && bash ~/Projects/scripts/generate-docs-html.sh --check . && python3 -m py_compile testbed/*.py && git status --short`
+  **Reason:** Final post-log verification of line limits, whitespace, generated HTML compliance, Python compilation, and working tree contents (2026-12-28T03:37:00+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git branch --show-current && git log --oneline -3`
+  **Reason:** Confirm working-tree changes, current branch, and recent commits before committing the QEMU workflow (2026-12-28T03:38:30+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add .github/workflows/qemu-smoke.yml testbed/qemu_serial_smoke.py testbed/qemu_uefi_smoke.py testbed/run-qemu-smoke.py HANDBOOK.md HANDBOOK.html SPECIFICATION.md SPECIFICATION.html PROJECT_CONTEXT.md PROJECT_CONTEXT.html logs/Action-History.md logs/Audit-CHANGELOG.md logs/CHANGELOG.md logs/SESSION_STATE.md logs/commands-log.md && git commit -m "Add hosted GitHub Actions QEMU smoke test" && git push origin main && git log --oneline -1`
+  **Reason:** Commit the approved QEMU workflow/harness/docs/logs and push main to origin (2026-12-28T03:39:00+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -i 's#/home/<user>/Projects/#~/Projects/#g' logs/commands-log.md && grep -RInE '(^|[^A-Za-z0-9._-])/home/[A-Za-z0-9._-]+' --exclude-dir=.git . || true`
+  **Reason:** Sanitize personal absolute paths in command ledger to satisfy CI audit; remaining matches are untracked/ignored runtime logs (2026-12-28T03:57:18+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && date -Iseconds && bash scripts/keys/audit-secrets.sh`
+  **Reason:** Confirm tracked repository audit passes after sanitizing command ledger (2026-12-28T03:57:18+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git show-ref && git log --all --oneline --decorate -6 && git grep -nE '/home/[A-Za-z0-9._-]+' HEAD -- . ':!scripts/keys/audit-secrets.sh' || true && git log -p --all -- . ':!scripts/keys/audit-secrets.sh' | grep -nE '^\+?[^+]*/home/[A-Za-z0-9._-]+' | head -20 || true`
+  **Reason:** Diagnose why history audit still failed: origin remote-tracking ref and index contents were examined for lingering personal paths (2026-12-28T04:00:29+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git diff --stat && git diff -- logs/commands-log.md | head -40`
+  **Reason:** Confirm sanitized log edits were unstaged after the soft reset, explaining why the previous rewritten commit still contained old command paths (2026-12-28T04:00:29+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add logs/Action-History.md logs/Audit-CHANGELOG.md logs/CHANGELOG.md logs/commands-log.md && git commit --amend --no-edit && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history && git push --force-with-lease origin main`
+  **Reason:** Stage sanitized logs into the rewritten commit, verify tracked and historical audits pass, and force-push the clean history (2026-12-28T04:00:29+05:30).

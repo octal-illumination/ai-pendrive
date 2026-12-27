@@ -297,6 +297,11 @@ distros/ai-pendrive/
   `gdrive-crypt:ai-pendrive/credentials/` without extra encryption; public MOK
   cert/release key live in `config/signing/`. Private keys never enter hosted CI,
   the image, repository, or logs.
+- Hosted QEMU smoke testing (`.github/workflows/qemu-smoke.yml`) is read-only,
+  downloads and verifies the signed release, runs `testbed/run-qemu-smoke.py` in
+  direct/UEFI/all modes on `ubuntu-24.04`, prefers accessible `/dev/kvm` with
+  TCG fallback, and uploads screenshots/OCR/log artifacts; hosted CI never
+  receives signing keys or mutates releases.
 - Profiles select package lists/assets layered on the `core` image; browser,
   AI, dev, Android, and desktop layers are independent optional profiles.
 - Package lists are maintained under `config/package-lists/`; desktop assets,
@@ -435,6 +440,12 @@ Every modification must pass the workspace pre-commit checklist:
   downloads must send `Accept: application/octet-stream` without an earlier
   JSON Accept header. Keep ISO/Joliet volume IDs <=16 `[A-Z0-9_]` characters to
   avoid xorriso warnings.
+- **LL-025 — Hosted QEMU smoke needs firmware discovery, OCR, and honest
+  acceleration.** Ubuntu ships OVMF under `/usr/share/OVMF/OVMF_CODE_4M.fd` while
+  Fedora uses edk2 paths; discover matching code/vars pairs, use `-cpu host` only
+  with KVM and `-cpu max` for TCG, and OCR upscaled UEFI screenshots to assert
+  boot text rather than nonblank pixels. Hosted smoke complements, but cannot
+  replace, physical hardware certification.
 
 ## 9. Official References
 

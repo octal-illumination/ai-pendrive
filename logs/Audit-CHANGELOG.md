@@ -61,3 +61,16 @@
 - Recreated `v0.1.0-core` from clean release state (old release and remote tags deleted first), removing the obsolete `.part.000` asset and stale signature before upload.
 - Downloaded the full direct ISO (963,864,576 B) to persistent local storage; confirmed `sha256sum -c SHA256SUMS` for manifest and ISO, and ISO 9660 bootable volume ID `AI_PEND_0_1_0`.
 - Signed only `SHA256SUMS` locally with the gitignored Ed25519 key, uploaded `SHA256SUMS.sig` to the draft, published `v0.1.0-core`, and verified the signature with tracked public key via `--meta-only`. No private keys or tokens were logged or committed.
+
+## 2026-12-28T03:36:00+05:30 — Hosted QEMU smoke workflow audit
+- Reviewed `.github/workflows/qemu-smoke.yml`: manual dispatch only, `permissions: contents: read`, no signing secrets or write/release steps, downloads the verified public release through `fetch-image.sh --stream`, and uploads only test artifacts (7-day retention).
+- KVM handling is limited to an ephemeral Actions runner `/dev/kvm`; TCG fallback is automatic. No host or local QEMU process was started; no physical or external storage was mounted or written.
+- Regenerated documentation HTML siblings with the sanctioned generator; `generate-docs-html.sh --check .` passed and no secrets/personal paths were added.
+
+## 2026-12-28T03:39:30+05:30 — QEMU workflow commit audit
+- Committed 15 files in `c8c8ed6`: workflow, three testbed scripts, docs/HTML, and logs. No private keys, credentials, or hosted signing secrets are included; workflow remains manual dispatch and read-only.
+- Pushed only to `origin/main` (`9681236..c8c8ed6`); no QEMU or workflow execution occurred.
+
+## 2026-12-28T03:57:18+05:30 — CI personal-path audit remediation
+- Removed absolute `/home/<user>/Projects/` command paths from `logs/commands-log.md`; `audit-secrets.sh --tracked` passes.
+- History audit failure traced to commits `c8c8ed6` and `7f283ad`; rewrite and force-with-lease push planned to eliminate flagged historical content.
