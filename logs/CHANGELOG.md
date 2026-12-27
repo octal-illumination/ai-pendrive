@@ -97,3 +97,7 @@
 ## 2026-12-27T22:40:22+05:30 — Fix binary asset download Accept headers
 - Assemble run 52141701293 downloaded release assets but got API JSON metadata instead of file bytes because `AUTH` already sent `Accept: application/vnd.github+json` ahead of the download's `Accept: application/octet-stream`; GitHub honored the first header.
 - Added `AUTH_BIN` without Accept for binary downloads. Verified locally: downloaded `SHA256SUMS` (178 B) and `manifest.json` (607 B) are real file content and `sha256sum -c` validates manifest hash.
+
+## 2026-12-27T22:42:58+05:30 — Install xorriso for GitHub ISO assembly
+- Assemble run 52142906758 verified downloaded checksums and joined core bundle, then failed at `assemble-iso.sh`: missing required command `xorriso` on ubuntu-24.04 runner.
+- Added an `Install ISO assembly tools` step to `assemble-release.yml` (`apt-get install xorriso`) before download/assemble.

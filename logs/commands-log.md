@@ -117,3 +117,6 @@
 
 - **Command:** `bash scripts/ci/github-release.sh download build-0.1.0-core /tmp/ai-assemble-dl SHA256SUMS manifest.json; sha256sum -c`
   **Reason:** Reproduce assemble failure locally and verify fixed binary download headers produce valid checksum files.
+
+- **Command:** `python3 edit .github/workflows/assemble-release.yml; yamllint .github/workflows/*.yml`
+  **Reason:** Add missing xorriso dependency installation for hosted ISO assembly runner.

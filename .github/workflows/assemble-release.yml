@@ -65,6 +65,12 @@ jobs:
         env:
           AI_PENDRIVE_ALLOW_RUNNER_CLEANUP: "1"
         run: bash scripts/ci/cleanup-runner.sh
+      - name: Install ISO assembly tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xorriso
+          xorriso --version
       - name: Download components, assemble ISO, and split chunks
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

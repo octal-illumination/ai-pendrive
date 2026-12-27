@@ -145,3 +145,10 @@ now continue with the building over github process you were interupted to sovle 
 
 #### Verbatim Output Response
 Core build succeeded on GitHub: draft release `build-0.1.0-core` now contains manifest.json, SHA256SUMS, and one 940 MB chunk. Triggered ISO assembly; it failed because downloads returned GitHub API JSON instead of asset bytes due duplicate Accept headers. Fixed binary download to use an Accept-free auth header set; verified downloaded checksum/manifest files locally. Next: push fix and re-trigger assembly.
+
+## 2026-12-27T22:42:58+05:30
+#### User Request
+now continue with the building over github process you were interupted to sovle this.
+
+#### Verbatim Output Response
+Assembly run c6c3bde downloaded core bundle successfully, validated SHA256SUMS, joined core.tar.zst, then failed because xorriso was missing on ubuntu-24.04. Added an apt install step for xorriso in assemble-release.yml and linted workflows. Next: push and re-trigger assembly.

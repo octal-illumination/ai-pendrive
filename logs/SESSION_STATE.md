@@ -67,3 +67,7 @@ Read `logs/SESSION_STATE.md` and `PROJECT_CONTEXT.md`. Run `git status --short` 
 - Core component build success: draft release 499775470 tag build-0.1.0-core has manifest.json, SHA256SUMS, component-core.tar.zst.part.000 (940,568,877 bytes).
 - Assemble run 52141701293 failed in join-artifact: downloads returned API JSON because AUTH included Accept json before binary Accept. Fixed with AUTH_BIN in download_release; locally verified SHA256SUMS bytes and manifest checksum OK.
 - Next: commit/push fix, force-move tag assemble-release-0.1.0-core to new commit, monitor assembly run, verify v0.1.0-core release assets.
+
+## Update 2026-12-27T22:42:58+05:30
+- Assemble run 52142906758 validated assets and joined core bundle, then failed: missing xorriso. Added Install ISO assembly tools step (apt-get install xorriso) to assemble-release.yml.
+- Next: commit/push, force-move tag assemble-release-0.1.0-core, monitor run, verify v0.1.0-core draft release assets.
