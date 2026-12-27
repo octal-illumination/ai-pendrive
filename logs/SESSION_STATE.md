@@ -51,3 +51,9 @@ Read `logs/SESSION_STATE.md` and `PROJECT_CONTEXT.md`. Run `git status --short` 
 - CI failure on `52137292575`: personal-path audit flagged `logs/SESSION_STATE.md` absolute worktree path; replaced with `~/Projects/linux/distros/ai-pendrive`.
 - Added idempotent guard in `.github/workflows/build-core.yml` to skip rebuild if draft release `build-${VERSION}-core` already has `manifest.json`.
 - Main commit amended; tag `build-core-0.1.0` to be force-updated; previous run `52137295851` continues on the pre-amend commit and should populate the release for the queued run to skip or for direct verification.
+
+## Update 2026-12-27T22:10:11+05:30
+- Core build pipeline works end-to-end through rootfs creation and upload step, but uploads were empty due draft release lookup bug.
+- Fixed `scripts/ci/github-release.sh`: select newest matching release by listing `/releases?per_page=100` (drafts included); fail if release ID empty. Verified two test assets attach to one release then deleted test release.
+- Fixed `build-core.yml` skip guard to use `gh release view <tag>` (draft-aware).
+- Repo is currently PRIVATE; previous delete attempts returned HTTP 409 while workflow runs were active. All runs are now completed. Next: commit fix, delete/recreate public repo from clean two/three-commit history (no old objects), push main + tag, monitor build, verify assets, trigger assemble-release tag.

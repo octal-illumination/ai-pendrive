@@ -102,3 +102,12 @@
 
 - **Command:** `gh run view 52137292575 --log-failed; sed -i personal path fix; add build-core existing-release guard; commit --amend; force push main/tag`
   **Reason:** Fix failed personal-path audit without creating a second history commit containing the path, and avoid duplicate core builds if a tag is force-updated while the first build is running.
+
+- **Command:** `gh release list; gh api .../releases; gh api .../releases//assets; GITHUB_REPOSITORY=... bash scripts/ci/github-release.sh upload test-dummy ...`
+  **Reason:** Investigate empty draft release assets; reproduced that draft lookups failed via tags endpoint and uploads targeted an empty release ID.
+
+- **Command:** `python3 edit github-release.sh; shellcheck -x scripts/ci/{github-release,cleanup-runner}.sh; upload test assets; delete test release`
+  **Reason:** Fix draft release lookup, verify multiple assets attach to one release, remove test release.
+
+- **Command:** `gh repo delete/recreate attempts; force-push main/tag; audits`
+  **Reason:** Purge old commits with personal author metadata/path from public history; deletion hit 409 while runs were active and repo remains private until clean recreation.

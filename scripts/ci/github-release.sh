@@ -13,7 +13,14 @@ AUTH=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json"
 require_cmd curl python3
 
 release_json() {
-  curl -sS "${AUTH[@]}" "$API/releases/tags/$1" || true
+  curl -sS "${AUTH[@]}" "$API/releases?per_page=100" \
+    | python3 -c '
+import json, sys
+tag = sys.argv[1]
+releases = [r for r in json.load(sys.stdin) if r.get("tag_name") == tag]
+releases.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+print(json.dumps(releases[0]) if releases else "{}")
+' "$1"
 }
 
 release_field() {
@@ -43,6 +50,7 @@ upload_asset() {
   name="$(basename "$file")"
   encoded="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$name")"
   release_id="$(release_json "$tag" | release_field id)"
+  [[ -n "$release_id" ]] || die "could not resolve release id for $tag"
   existing_id="$(release_json "$tag" | python3 -c '
 import json, sys
 d = json.load(sys.stdin)

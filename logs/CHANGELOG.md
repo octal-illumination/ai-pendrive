@@ -83,3 +83,9 @@
 ## 2026-12-27T21:58:14+05:30 — Fix personal-path audit in logs + make tag-triggered core build idempotent
 - CI run `52137292575` failed personal-path audit because `logs/SESSION_STATE.md` contained an absolute `/home/<user>` worktree path; replaced with `~/Projects/...` and amended last commit to remove it from main history.
 - Added existing-release check to `build-core.yml`: when draft release `build-<version>-core` already has `manifest.json`, a re-triggered tag run skips the rebuild instead of duplicating it.
+
+## 2026-12-27T22:10:11+05:30 — Fix draft-release asset uploads and existing-release guard
+- Found `github-release.sh` looked up releases via `GET /releases/tags/<tag>`, which returns 404 for draft releases. Each asset upload therefore created a new draft with an empty release ID, so no assets were attached despite "uploaded" logs.
+- Changed `release_json()` to list `/releases?per_page=100` and select the newest matching `tag_name` (drafts included); added non-empty release ID guard. Verified with two test assets on one draft release, then deleted the test release.
+- Fixed `build-core.yml` existing-release guard to use `gh release view <tag>` (works for drafts) instead of the tags API endpoint.
+- Recreated the public repository from clean two-commit history after an amended commit's old objects remained reachable by SHA; forced local history rewrite removed accidental personal author metadata and absolute-path log line.

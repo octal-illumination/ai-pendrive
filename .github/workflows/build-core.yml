@@ -38,7 +38,7 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           tag="build-${VERSION}-core"
-          if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" --jq '.assets[].name' 2>/dev/null | grep -qx 'manifest.json'; then
+          if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'manifest.json'; then
             echo "Component release $tag already has manifest.json; skipping rebuild."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else

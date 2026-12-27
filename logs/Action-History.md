@@ -124,3 +124,10 @@ now continue with the building over github process you were interupted to sovle 
 
 #### Verbatim Output Response
 Second CI run failed because the session-state snapshot included an absolute personal worktree path. Replaced it with `~/Projects/...`, amended the commit to scrub it from main history, added an existing-release guard so a duplicate tag run skips rebuilding once `manifest.json` exists, and prepared to force-push main and move tag `build-core-0.1.0` to the amended commit.
+
+## 2026-12-27T22:10:11+05:30
+#### User Request
+now continue with the building over github process you were interupted to sovle this.
+
+#### Verbatim Output Response
+Core build completed successfully on GitHub, but verification found draft release assets were missing: the helper used the tags endpoint, which cannot see draft releases, so each upload created a new empty draft. Fixed `github-release.sh` to list releases and select drafts by tag, verified two test assets upload to one release, fixed the build-core skip guard similarly, and recorded the fix. Next: recreate repository with clean history, push fixed commits, re-run core build, then trigger ISO assembly.
