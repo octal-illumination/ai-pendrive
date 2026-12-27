@@ -74,3 +74,7 @@
 ## 2026-12-28T03:57:18+05:30 — CI personal-path audit remediation
 - Removed absolute `/home/<user>/Projects/` command paths from `logs/commands-log.md`; `audit-secrets.sh --tracked` passes.
 - History audit failure traced to commits `c8c8ed6` and `7f283ad`; rewrite and force-with-lease push planned to eliminate flagged historical content.
+
+## 2026-12-28T04:02:51+05:30 — CI audit verification
+- Verified tracked and historical secret/personal-path audits pass locally after history rewrite (`b98f009`).
+- GitHub Actions CI run 12 (`b98f009`) succeeded; workflow `validate` job passed both audit invocations.

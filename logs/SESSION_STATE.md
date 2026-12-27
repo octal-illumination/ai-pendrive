@@ -4,7 +4,7 @@
 2026-12-28T03:36:00+05:30
 
 ## Current Objective
-QEMU smoke workflow implementation committed and pushed; awaiting manual GitHub Actions dispatch and artifact review.
+QEMU smoke workflow committed and pushed as `b98f009`; local tracked+history audits pass and GitHub Actions CI run 12 succeeded; awaiting manual workflow dispatch and artifact review.
 
 ## Discovered Facts
 - `.github/workflows/qemu-smoke.yml` is manual `workflow_dispatch` only with inputs `version`, `profile`, `mode`, `uefi_wait`; read-only `contents: read`; 40-minute timeout; no signing secrets.
@@ -19,7 +19,7 @@ QEMU smoke workflow implementation committed and pushed; awaiting manual GitHub 
 - `testbed/run-qemu-smoke.py`, `testbed/qemu_serial_smoke.py`, `testbed/qemu_uefi_smoke.py`: new modular QEMU smoke harness.
 - `HANDBOOK.md`, `SPECIFICATION.md`, `PROJECT_CONTEXT.md`: documented workflow, harness, and hosted test state; regenerated HTML siblings via workspace generator.
 - `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, `logs/Action-History.md`, `logs/commands-log.md`, `logs/SESSION_STATE.md`: recorded implementation, audit, commands, and handoff.
-- Commit `c8c8ed6` ("Add hosted GitHub Actions QEMU smoke test") pushed to `origin/main`; post-push ledger update committed separately.
+- Commit `b98f009` ("Add hosted GitHub Actions QEMU smoke test") pushed to `origin/main` after sanitizing personal paths in the command ledger and rewriting history; local tracked and history audits pass and CI run 12 is green.
 
 ## Decisions & Rationale
 - Use manual `workflow_dispatch`, not automatic push/release triggers, so testing stays explicit and avoids burning minutes; public-repo standard runners are free.
@@ -37,7 +37,7 @@ QEMU smoke workflow implementation committed and pushed; awaiting manual GitHub 
 - Published release: `v0.1.0-core`, direct ISO `ai-pendrive-0.1.0-core-amd64.iso`, 963,864,576 B, SHA256 `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`.
 - Local direct serial smoke passed on `v0.1.0-core`; local UEFI run was interrupted; hosted workflow has not been dispatched.
 - UEFI OCR markers: `login:`, `debian gnu/linux`, `linux version`, `systemd`, `trixie`, `ai-pendrive`.
-- Testbed scripts are tracked and committed in `c8c8ed6` along with `.github/workflows/qemu-smoke.yml`.
+- Testbed scripts are tracked and committed in `b98f009` along with `.github/workflows/qemu-smoke.yml`.
 
 ## Next Agent Handoff Message
-Run `git status --short`; expect clean `main` at or after `c8c8ed6`. Do not start QEMU or dispatch GitHub Actions without explicit user approval. To run online, direct the user to GitHub Actions -> QEMU smoke test -> Run workflow with version `0.1.0`, profile `core`, mode `all`, uefi_wait `420`, then inspect the uploaded artifact `qemu-smoke-<run_id>-<run_attempt>` and `logs/run/uefi-ocr.txt`.
+Run `git status --short`; expect clean `main` at or after `b98f009` (GitHub CI run 12 green; local tracked/history secret audits pass). Do not start QEMU or dispatch GitHub Actions without explicit user approval. To run online, direct the user to GitHub Actions -> QEMU smoke test -> Run workflow with version `0.1.0`, profile `core`, mode `all`, uefi_wait `420`, then inspect the uploaded artifact `qemu-smoke-<run_id>-<run_attempt>` and `logs/run/uefi-ocr.txt`.

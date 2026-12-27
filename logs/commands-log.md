@@ -218,3 +218,15 @@
 
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add logs/Action-History.md logs/Audit-CHANGELOG.md logs/CHANGELOG.md logs/commands-log.md && git commit --amend --no-edit && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history && git push --force-with-lease origin main`
   **Reason:** Stage sanitized logs into the rewritten commit, verify tracked and historical audits pass, and force-push the clean history (2026-12-28T04:00:29+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add logs/Action-History.md logs/Audit-CHANGELOG.md logs/CHANGELOG.md logs/commands-log.md && git commit --amend --no-edit && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history && git push --force-with-lease origin main && git status --short && git log --oneline -3`
+  **Reason:** Amend the rewritten commit with sanitized logs, verify audits, and update remote `main`; history audit initially still saw old paths via the pre-push remote-tracking ref (2026-12-28T04:01:00+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git push --force-with-lease origin main && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history && git status --short && git log --oneline -3`
+  **Reason:** Force-push sanitized commit `b98f009`; both tracked and history audits then passed with clean working tree (2026-12-28T04:01:30+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && curl -fsSL 'https://api.github.com/repos/octal-illumination/ai-pendrive/actions/runs?branch=main&per_page=5' | python3 -c 'import json,sys; ...'`
+  **Reason:** Check GitHub Actions status after force-push; CI run 12 on `b98f009` completed success (2026-12-28T04:02:00+05:30).
+
+- **Command:** `date -Iseconds && cd ~/Projects/linux/distros/ai-pendrive && git log --oneline -1 && git status --short`
+  **Reason:** Capture final timestamp and confirm HEAD/working-tree state before final ledger update (2026-12-28T04:02:51+05:30).

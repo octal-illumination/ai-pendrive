@@ -140,3 +140,7 @@
 ## 2026-12-28T03:57:18+05:30 — Fix CI personal-path audit failure
 - Sanitized absolute workspace paths in `logs/commands-log.md` to `~/Projects/`; tracked audit now passes.
 - Rewriting local commits so history contains no flagged paths, then force-pushing `main` with lease and monitoring GitHub Actions CI.
+
+## 2026-12-28T04:02:51+05:30 — CI restored green after personal-path sanitization
+- Force-pushed rewritten commit `b98f009` with sanitized `logs/commands-log.md`; local `audit-secrets.sh --tracked` and `--history` both pass.
+- GitHub Actions CI run 12 on `b98f009` completed successfully (https://github.com/octal-illumination/ai-pendrive/actions/runs/52181622812).
