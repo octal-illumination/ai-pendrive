@@ -10,6 +10,7 @@ REMOTE="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
 TOKEN="${GH_TOKEN:?GH_TOKEN is required}"
 API="https://api.github.com/repos/$REMOTE"
 AUTH=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+AUTH_BIN=(-H "Authorization: Bearer $TOKEN" -H "X-GitHub-Api-Version: 2022-11-28")
 require_cmd curl python3
 
 release_json() {
@@ -87,7 +88,7 @@ for a in d.get("assets", []):
     if not patterns or any(fnmatch.fnmatch(a["name"], p) for p in patterns):
         print(f'{a["name"]}\t{a["url"]}')
 PY
-    curl -fsSL "${AUTH[@]}" -H "Accept: application/octet-stream" -o "$dir/$name" "$url"
+    curl -fsSL "${AUTH_BIN[@]}" -H "Accept: application/octet-stream" -o "$dir/$name" "$url"
     log "downloaded $name"
   done
   rm -f "$dir/.release.json"

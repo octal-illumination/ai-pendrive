@@ -138,3 +138,10 @@ now continue with the building over github process you were interupted to sovle 
 
 #### Verbatim Output Response
 Recreated public repository with clean three-commit history (old history purged). First clean core run built rootfs successfully but upload failed because GitHub release list was not immediately consistent after draft creation. Patched `ensure_release` to return the id from the creation response; verified two fresh test assets attach correctly. Next: push fix, re-trigger tag build, verify core assets, then trigger ISO assembly.
+
+## 2026-12-27T22:40:22+05:30
+#### User Request
+now continue with the building over github process you were interupted to sovle this.
+
+#### Verbatim Output Response
+Core build succeeded on GitHub: draft release `build-0.1.0-core` now contains manifest.json, SHA256SUMS, and one 940 MB chunk. Triggered ISO assembly; it failed because downloads returned GitHub API JSON instead of asset bytes due duplicate Accept headers. Fixed binary download to use an Accept-free auth header set; verified downloaded checksum/manifest files locally. Next: push fix and re-trigger assembly.

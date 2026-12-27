@@ -93,3 +93,7 @@
 ## 2026-12-27T22:23:54+05:30 — Fix immediate release ID resolution after draft creation
 - First clean run failed because the releases-list endpoint is eventually consistent right after a draft is created, so the second lookup returned no id even though $GITHUB_TOKEN had just created the draft.
 - `ensure_release()` now emits the id directly from the create response (or from the existing release), and `upload_asset()` uses that id for asset inspection/deletion/upload. Verified with a fresh two-file draft release: both assets attached to the same release; test release deleted.
+
+## 2026-12-27T22:40:22+05:30 — Fix binary asset download Accept headers
+- Assemble run 52141701293 downloaded release assets but got API JSON metadata instead of file bytes because `AUTH` already sent `Accept: application/vnd.github+json` ahead of the download's `Accept: application/octet-stream`; GitHub honored the first header.
+- Added `AUTH_BIN` without Accept for binary downloads. Verified locally: downloaded `SHA256SUMS` (178 B) and `manifest.json` (607 B) are real file content and `sha256sum -c` validates manifest hash.

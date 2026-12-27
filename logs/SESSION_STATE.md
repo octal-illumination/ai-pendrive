@@ -62,3 +62,8 @@ Read `logs/SESSION_STATE.md` and `PROJECT_CONTEXT.md`. Run `git status --short` 
 - Repository recreated public clean (3 commits; old objects gone). First clean core run 52139456953 built rootfs successfully but upload failed: after draft creation, immediate releases-list read was eventually consistent and lacked the new draft. Existing draft 499775470 (empty) remains for build-core-0.1.0-core.
 - Fixed `ensure_release` to return creation response id immediately; verified fresh two-file draft upload works then deleted test release.
 - Next: commit/push fix, force-move local tag build-core-0.1.0 to new commit and push to trigger build; monitor run; verify assets on draft 499775470; trigger assemble via tag.
+
+## Update 2026-12-27T22:40:22+05:30
+- Core component build success: draft release 499775470 tag build-0.1.0-core has manifest.json, SHA256SUMS, component-core.tar.zst.part.000 (940,568,877 bytes).
+- Assemble run 52141701293 failed in join-artifact: downloads returned API JSON because AUTH included Accept json before binary Accept. Fixed with AUTH_BIN in download_release; locally verified SHA256SUMS bytes and manifest checksum OK.
+- Next: commit/push fix, force-move tag assemble-release-0.1.0-core to new commit, monitor assembly run, verify v0.1.0-core release assets.

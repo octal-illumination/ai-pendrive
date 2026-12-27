@@ -114,3 +114,6 @@
 
 - **Command:** `GITHUB_REPOSITORY=... bash scripts/ci/github-release.sh upload test-dummy-fresh ...; verify API assets; delete test release`
   **Reason:** Verify fixed immediate post-create release id handling with a freshly created draft release.
+
+- **Command:** `bash scripts/ci/github-release.sh download build-0.1.0-core /tmp/ai-assemble-dl SHA256SUMS manifest.json; sha256sum -c`
+  **Reason:** Reproduce assemble failure locally and verify fixed binary download headers produce valid checksum files.
