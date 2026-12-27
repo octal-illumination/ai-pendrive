@@ -96,12 +96,12 @@ that environment; never committed to the repository.</li>
 <li>A USB pendrive whose entire contents may be destroyed; confirm the
 exact block device before writing.</li>
 </ul>
-<h3 id="planned-build-workflow">Planned build workflow</h3>
+<h3 id="build-and-verify-workflow">Build and verify workflow</h3>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (planned — scripts not present yet)</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> the project root</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build-image.sh <span class="at">--profile</span> core <span class="at">--version</span> 0.1.0</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/verify-release.sh out/ai-pendrive-0.1.0-amd64.iso</span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> the project root</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build-image.sh <span class="at">--profile</span> core <span class="at">--version</span> 0.1.0</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Verify release metadata and a downloaded/reassembled ISO:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/verify-release.sh <span class="at">--dir</span> <span class="op">&lt;</span>release-dir<span class="op">&gt;</span> --iso <span class="op">&lt;</span>iso-file<span class="op">&gt;</span></span></code></pre></div>
 <p>Current pipeline release artifacts are published directly when the
 ISO fits under the per-asset limit (default 1900 MiB, safely below
 GitHub’s 2 GiB asset cap), or chunked (<code>&lt;1.9 GiB</code> each)

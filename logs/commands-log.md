@@ -143,3 +143,18 @@
   **Reason:** Confirm no tracked secret/path leaks and HTML sibling compliance after documentation updates.
 - **Command:** `bash -n scripts/ci/github-release.sh && shellcheck -S warning -x scripts/ci/github-release.sh scripts/build/split-artifact.sh scripts/build/join-artifact.sh scripts/ci/release-asset-paths.sh scripts/ci/upload-release-dir.sh scripts/ci/sync-gdrive-release.sh scripts/backup/copy-compress.sh && git diff --check`
   **Reason:** Verify final release-help text tweak and modified scripts after lint cleanup (2026-12-28T00:10:09+05:30).
+
+- **Command:** `git add -A && git commit -m "Publish small release artifacts as a single direct asset" ... && git push origin main`
+  **Reason:** Commit and push the approved conditional direct/chunked publishing implementation and trigger CI.
+
+- **Command:** `gh run watch 52154907010 -R octal-illumination/ai-pendrive --exit-status --interval 10`
+  **Reason:** Monitor the hosted ISO assembly rerun triggered by pushing the fresh `assemble-release-0.1.0-core` tag.
+
+- **Command:** `gh release download v0.1.0-core --pattern manifest.json --pattern SHA256SUMS --pattern 'ai-pendrive-0.1.0-core-amd64.iso' --dir "$TMP" && (cd "$TMP" && sha256sum -c SHA256SUMS)`
+  **Reason:** Download the full direct ISO and metadata to `/var/tmp`, verify checksums, and confirm the direct manifest structure.
+
+- **Command:** `bash scripts/ci/sign-published-release.sh v0.1.0-core --publish && bash scripts/verify-release.sh --dir "$TMP" --meta-only`
+  **Reason:** Sign release metadata locally, publish the verified draft, and confirm the published signature with the tracked public key.
+
+- **Command:** `bash ~/Projects/scripts/generate-docs-html.sh HANDBOOK.md PROJECT_CONTEXT.md; bash ~/Projects/scripts/generate-docs-html.sh --check .; bash scripts/keys/audit-secrets.sh --tracked; git diff --check`
+  **Reason:** Regenerate documentation HTML siblings and run final documentation/secret verification before committing release state updates.

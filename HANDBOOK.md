@@ -26,13 +26,13 @@ interface and will be implemented in later roadmap phases.
 - A USB pendrive whose entire contents may be destroyed; confirm the exact block
   device before writing.
 
-### Planned build workflow
+### Build and verify workflow
 
 ```bash
-# (planned — scripts not present yet)
 cd the project root
 bash scripts/build-image.sh --profile core --version 0.1.0
-bash scripts/verify-release.sh out/ai-pendrive-0.1.0-amd64.iso
+# Verify release metadata and a downloaded/reassembled ISO:
+bash scripts/verify-release.sh --dir <release-dir> --iso <iso-file>
 ```
 
 Current pipeline release artifacts are published directly when the ISO fits

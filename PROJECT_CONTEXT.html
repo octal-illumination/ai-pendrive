@@ -289,21 +289,23 @@ Actions</strong> from the <code>live-build</code> core skeleton; full
 runtime/security layers and other profiles remain pending.</li>
 <li>Published release: <code>v0.1.0-core</code> at
 https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core
-— <code>ai-pendrive-0.1.0-core-amd64.iso.part.000</code> (963,864,576 B,
-SHA256
-<code>e3e89acae1ad7907093a171f014caf4c3225c19ebc12fa1cd594f5df4b8e5f04</code>),
+— direct asset <code>ai-pendrive-0.1.0-core-amd64.iso</code>
+(963,864,576 B, SHA256
+<code>282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842</code>),
 <code>manifest.json</code>, <code>SHA256SUMS</code>, and
-<code>SHA256SUMS.sig</code> (Ed25519 signature verified locally).</li>
+<code>SHA256SUMS.sig</code> (Ed25519 signature verified locally).
+Rebuilt by hosted assembly run <code>52154907010</code> and republished
+<code>2026-12-27T18:56:23Z</code> in direct mode.</li>
 <li>Component draft release: <code>build-0.1.0-core</code> contains one
 core bundle chunk (<code>component-core.tar.zst.part.000</code>,
 940,568,877 B) + manifest/SHA256SUMS.</li>
 <li>Release artifacts: direct ISO when &lt;=1900 MiB, otherwise
 <code>&lt;1.9 GiB</code> chunks, plus <code>manifest.json</code>,
 <code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code>; streaming fetch
-writes verified final ISO for either delivery mode. Existing
-<code>v0.1.0-core</code> remains a one-chunk release from the prior
-unconditional-split pipeline; future builds use conditional
-direct/chunked publishing.</li>
+writes verified final ISO for either delivery mode.
+<code>v0.1.0-core</code> is now published as a single direct ISO asset;
+future builds use conditional direct/chunked publishing
+automatically.</li>
 <li>Artifact directories/out/ are gitignored; hosted GitHub runners
 build unsigned components and assemble chunks, local trusted host signs
 metadata (done for <code>v0.1.0-core</code>), optional gdrive-crypt

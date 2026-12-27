@@ -173,3 +173,11 @@ implement changes
 
 #### Verbatim Output Response
 Implemented conditional release publishing: artifacts <=1900 MiB publish as a direct ISO asset, larger artifacts split into chunks. Added manifest-driven asset selection and updated workflows, upload/mirror/join scripts, docs, and logs. Verified with direct/chunked join, signature, local and fake-GitHub streaming tests, shellcheck, py_compile, secret audit, and docs checks.
+
+
+## 2026-12-28T00:29:12+05:30
+#### User Request
+commit and push, therecreate the artificat this time full iso because its less than the limit.
+
+#### Verbatim Output Response
+Committed and pushed the conditional direct/chunked publishing changes to main (`05d05ce`); CI passed. Deleted the old chunked `v0.1.0-core` release and tag, force-recreated the `assemble-release-0.1.0-core` trigger tag at HEAD, and ran hosted assembly `52154907010`. The new draft release contained a single direct ISO (`ai-pendrive-0.1.0-core-amd64.iso`, 963,864,576 B, SHA256 `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`), manifest (`delivery: direct`), and `SHA256SUMS`. Downloaded the full ISO to `/var/tmp`, verified both checksums and ISO 9660 bootable volume `AI_PEND_0_1_0`, signed `SHA256SUMS` locally, uploaded `SHA256SUMS.sig`, republished `v0.1.0-core`, and confirmed signature verification. Updated HANDBOOK verify usage, PROJECT_CONTEXT release metadata, HTML siblings, and logs.

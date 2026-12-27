@@ -83,17 +83,18 @@ content live in persistence or user-mounted external media.
   remain pending.
 - Published release: `v0.1.0-core` at
   https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core —
-  `ai-pendrive-0.1.0-core-amd64.iso.part.000` (963,864,576 B, SHA256
-  `e3e89acae1ad7907093a171f014caf4c3225c19ebc12fa1cd594f5df4b8e5f04`),
+  direct asset `ai-pendrive-0.1.0-core-amd64.iso` (963,864,576 B, SHA256
+  `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`),
   `manifest.json`, `SHA256SUMS`, and `SHA256SUMS.sig` (Ed25519 signature
-  verified locally).
+  verified locally). Rebuilt by hosted assembly run `52154907010` and
+  republished `2026-12-27T18:56:23Z` in direct mode.
 - Component draft release: `build-0.1.0-core` contains one core bundle chunk
   (`component-core.tar.zst.part.000`, 940,568,877 B) + manifest/SHA256SUMS.
 - Release artifacts: direct ISO when <=1900 MiB, otherwise `<1.9 GiB` chunks,
   plus `manifest.json`, `SHA256SUMS`, `SHA256SUMS.sig`; streaming fetch writes
-  verified final ISO for either delivery mode. Existing `v0.1.0-core` remains
-  a one-chunk release from the prior unconditional-split pipeline; future
-  builds use conditional direct/chunked publishing.
+  verified final ISO for either delivery mode. `v0.1.0-core` is now published
+  as a single direct ISO asset; future builds use conditional direct/chunked
+  publishing automatically.
 - Artifact directories/out/ are gitignored; hosted GitHub runners build
   unsigned components and assemble chunks, local trusted host signs metadata
   (done for `v0.1.0-core`), optional gdrive-crypt mirror via

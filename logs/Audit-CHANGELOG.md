@@ -55,3 +55,9 @@
 - Confirmed direct release mode preserves signed manifest and `SHA256SUMS` verification; private keys remain local and hosted workflows still receive no signing secrets.
 - Verified upload/mirror asset selection derives from signed manifest chunk names (validated against safe filename regex), not wildcard globbing; direct and chunked modes use the same verification path.
 - Ran `scripts/keys/audit-secrets.sh --tracked` (pass), docs HTML `--check` (pass), and direct/chunked fetch tests with ephemeral test keys only.
+
+
+## 2026-12-28T00:29:12+05:30 — Direct full-ISO release republish audit
+- Recreated `v0.1.0-core` from clean release state (old release and remote tags deleted first), removing the obsolete `.part.000` asset and stale signature before upload.
+- Downloaded the full direct ISO (963,864,576 B) to persistent local storage; confirmed `sha256sum -c SHA256SUMS` for manifest and ISO, and ISO 9660 bootable volume ID `AI_PEND_0_1_0`.
+- Signed only `SHA256SUMS` locally with the gitignored Ed25519 key, uploaded `SHA256SUMS.sig` to the draft, published `v0.1.0-core`, and verified the signature with tracked public key via `--meta-only`. No private keys or tokens were logged or committed.

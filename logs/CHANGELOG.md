@@ -118,3 +118,11 @@
 - Removed an unused `EXPECT_SIZE` shellcheck warning in `scripts/backup/copy-compress.sh` by logging source size.
 - Updated `HANDBOOK.md`, `SPECIFICATION.md` (LL-024), `ARCHITECTURE.md`, and `PROJECT_CONTEXT.md`; regenerated HTML siblings. Existing published `v0.1.0-core` remains a valid one-chunk release.
 - Verified direct and chunked local and fake-GitHub streaming fetch, join, signature verification, asset selection, syntax/shellcheck, Python compile, repository audit, and docs `--check`. Updated release body text to mention direct-or-chunked unsigned artifact builds.
+
+
+## 2026-12-28T00:29:12+05:30 — Commit direct-publishing change and republish v0.1.0-core as full ISO
+- Committed and pushed conditional direct/chunked publishing changes to `main` as `05d05ce`; CI passed.
+- Deleted the old chunked `v0.1.0-core` release/tag and re-ran hosted assembly via a fresh `assemble-release-0.1.0-core` tag push (run `52154907010`, success).
+- Verified the new draft assets: single direct ISO `ai-pendrive-0.1.0-core-amd64.iso` (963,864,576 B, SHA256 `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`), `manifest.json` (`delivery: direct`), and `SHA256SUMS`; downloaded full ISO and confirmed `sha256sum -c` plus bootable ISO 9660 `AI_PEND_0_1_0`.
+- Signed metadata locally, uploaded `SHA256SUMS.sig`, republished `v0.1.0-core`, and verified signature with `scripts/verify-release.sh --dir ... --meta-only`.
+- Corrected `HANDBOOK.md` verify command syntax and updated `PROJECT_CONTEXT.md`, session state, and ledgers; regenerated HTML siblings.
