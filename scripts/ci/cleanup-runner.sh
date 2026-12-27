@@ -10,13 +10,21 @@ set -euo pipefail
   || die "set AI_PENDRIVE_ALLOW_RUNNER_CLEANUP=1 on a disposable runner"
 [[ "${GITHUB_ACTIONS:-}" == "true" ]] || die "refusing cleanup outside GitHub Actions"
 df -h /
+avail_kb="$(df --output=avail / | tail -1 | tr -d ' ')"
+threshold_kb=$((30 * 1024 * 1024))
+if (( avail_kb >= threshold_kb )); then
+  log "disk cleanup skipped: $((avail_kb / 1024 / 1024)) GiB available on /"
+  exit 0
+fi
 for dir in /opt/hostedtoolcache /usr/local/lib/android /usr/share/dotnet \
            /usr/local/.ghcup /opt/ghc /usr/local/share/boost /usr/local/share/chromium; do
-  [[ -e "$dir" ]] && rm -rf -- "$dir"
+  if [[ -e "$dir" ]]; then
+    sudo rm -rf -- "$dir" || true
+  fi
 done
 if command -v docker >/dev/null 2>&1; then
-  docker system prune -af --volumes >/dev/null 2>&1 || true
+  sudo docker system prune -af --volumes >/dev/null 2>&1 || true
 fi
-apt-get clean >/dev/null 2>&1 || true
-rm -rf /var/lib/apt/lists/* >/dev/null 2>&1 || true
+sudo apt-get clean >/dev/null 2>&1 || true
+sudo rm -rf /var/lib/apt/lists/* >/dev/null 2>&1 || true
 df -h /

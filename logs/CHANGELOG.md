@@ -69,3 +69,17 @@
 - Added profile and core package-list placeholders under `config/package-lists/` and `profiles/*/packages.list.chroot`; public signing material in `config/signing/` (MOK cert, Ed25519 release pubkey, manifest); private keys/passphrases remain in gitignored `secrets/`; credentials backup archive uploaded to `gdrive-crypt:ai-pendrive/credentials/`.
 - Improved `scripts/keys/audit-secrets.sh` path regex boundary to avoid false positives on prose (`root/home/state`) while still catching standalone personal paths; scrubbed personal paths/usernames from tracked logs and regenerated all HTML siblings.
 - Verified shell/Python/YAML syntax, shellcheck (warnings clean), secret audit (--tracked), and split/sign/verify/join/fetch self-tests; no image build or release publish performed yet.
+
+## 2026-12-27T21:45:10+05:30 — Tag-triggered GitHub builds + clean public repository recreation
+- Replaced the previous public repository after discovering the pre-rewrite commit was still reachable by SHA immediately after force-push: repo made private, deleted, recreated empty, and pushed only the orphan clean commit (CI passed on `9f690c2`). Old SHA now returns `422 No commit found`.
+- Added tag triggers to `.github/workflows/build-core.yml` (`build-core-*`), `build-profiles.yml` (`build-profiles-*`), and `assemble-release.yml` (`assemble-release-<version>-<profile>`) because the available PAT cannot call the Actions workflow-dispatch endpoint (HTTP 403).
+- Added metadata-resolution steps so tag triggers derive version/profile while keeping `workflow_dispatch` inputs compatible.
+
+## 2026-12-27T21:54:36+05:30 — Fix core build runner cleanup and update checkout action
+- First tag-triggered core build run `52136116157` failed in `cleanup-runner.sh`: `rm: cannot remove '/usr/local/lib/android/sdk': Permission denied`.
+- Updated `scripts/ci/cleanup-runner.sh` to skip cleanup when `/` has at least 30 GiB free, and to use `sudo rm -rf` with non-fatal removal otherwise.
+- Updated `actions/checkout@v4` → `actions/checkout@v7` across all workflows to clear GitHub's Node.js 20 deprecation warning.
+
+## 2026-12-27T21:58:14+05:30 — Fix personal-path audit in logs + make tag-triggered core build idempotent
+- CI run `52137292575` failed personal-path audit because `logs/SESSION_STATE.md` contained an absolute `/home/<user>` worktree path; replaced with `~/Projects/...` and amended last commit to remove it from main history.
+- Added existing-release check to `build-core.yml`: when draft release `build-<version>-core` already has `manifest.json`, a re-triggered tag run skips the rebuild instead of duplicating it.

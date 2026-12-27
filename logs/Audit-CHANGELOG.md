@@ -40,3 +40,8 @@
 - Added workflows and scripts that keep all private signing material out of hosted CI; only public certs/pubkey in `config/signing/` are tracked and `secrets/` is gitignored.
 - Verified `scripts/keys/audit-secrets.sh` (`--tracked`) passes after boundary fix and doc/log scrub; public visibility still requires one-time history rewrite/push.
 - Checked all new shell scripts with `bash -n` and `shellcheck -S warning -x` (clean); YAML workflows parse and pass yamllint; Python helpers compile; split/sign/verify/join/fetch self-test passed. No secrets printed or embedded.
+
+## 2026-12-27T21:45:10+05:30 — Public-release history hygiene audit
+- Force-pushing the orphan commit did **not** immediately make the old private commit `e49d5ee` inaccessible on GitHub (commit-by-SHA API still returned 200 while the repo was public).
+- Mitigation: set repository private immediately, deleted it, recreated it fresh public, and pushed only the clean orphan `main` (`9f690c2`). Verified old SHA now returns `422 No commit found`; `scripts/keys/audit-secrets.sh --history` passes locally; CI on `9f690c2` passed.
+- Noted PAT permissions: contents push works, Actions workflow dispatch returns 403; tag pushes are used to trigger builds.

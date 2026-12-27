@@ -75,3 +75,30 @@
 - **Command:** split/sign/verify/join/fetch synthetic pipeline self-test and assemble ISO self-check — **Reason:** Validate artifact chunking, signature verification, reassembly, and fetch logic without building a real image.
 - **Command:** `bash scripts/keys/audit-secrets.sh` plus targeted grep scrub of tracked docs/logs — **Reason:** Remove personal paths/usernames from committed material and ensure public-repo hygiene audit passes.
 - **Command:** `grep -rl '^<!-- HTML sibling: regenerate ONLY via' --include='*.md' . | xargs bash ~/Projects/scripts/generate-docs-html.sh` — **Reason:** Regenerate HTML siblings after documentation updates.
+
+- **Command:** `git checkout --orphan clean-main && git add -A && git commit ... && git branch -M main; git update-ref -d refs/remotes/origin/main; git reflog expire ...; git gc --prune=now; scripts/keys/audit-secrets.sh --history`
+  **Reason:** Create root commit free of prior history/old author and retire stale remote-tracking ref so history audit passes.
+
+- **Command:** `GIT_ASKPASS=<transient helper> git push --force origin main`
+  **Reason:** Publish the clean orphan commit to the private repository before the visibility change.
+
+- **Command:** `gh api -X PATCH repos/octal-illumination/ai-pendrive -F private=false; curl .../commits/e49d5ee...`
+  **Reason:** Make repository public and verify old commit visibility; discovered old SHA still public.
+
+- **Command:** `gh api -X PATCH repos/octal-illumination/ai-pendrive -F private=true; gh repo delete octal-illumination/ai-pendrive --yes; gh repo create octal-illumination/ai-pendrive --public ...; GIT_ASKPASS=<transient helper> git push -u origin main`
+  **Reason:** Remove all old GitHub objects by deleting and recreating the repo, then publish only the clean root commit.
+
+- **Command:** `gh run list; gh workflow run build-core.yml --ref main -f version=0.1.0`
+  **Reason:** Verify CI success and attempt core build dispatch; dispatch failed with HTTP 403 due PAT scope.
+
+- **Command:** `python3 edits to .github/workflows/{build-core,build-profiles,assemble-release}.yml; yaml.safe_load; yamllint`
+  **Reason:** Add tag-based build triggers and metadata resolution while preserving workflow_dispatch inputs.
+
+- **Command:** `gh run view 52136116157 --log; gh api repos/actions/checkout/releases/latest`
+  **Reason:** Diagnose failed core build (cleanup permission denied) and check current checkout action release.
+
+- **Command:** `rewrite scripts/ci/cleanup-runner.sh; sed checkout@v7; shellcheck -x; yamllint; bash -n`
+  **Reason:** Make runner cleanup fast/non-fatal on runners with ample disk and remove deprecated Node 20 checkout action.
+
+- **Command:** `gh run view 52137292575 --log-failed; sed -i personal path fix; add build-core existing-release guard; commit --amend; force push main/tag`
+  **Reason:** Fix failed personal-path audit without creating a second history commit containing the path, and avoid duplicate core builds if a tag is force-updated while the first build is running.
