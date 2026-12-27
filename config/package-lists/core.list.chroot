@@ -1,0 +1,37 @@
+# Note: This code is purely AI-generated.
+# Core live image baseline (minimal Phase 1 skeleton).
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+linux-image-amd64
+ca-certificates
+openssh-client
+sudo
+curl
+jq
+git
+bash
+fish
+vim
+nano
+less
+file
+xz-utils
+zstd
+cryptsetup
+btrfs-progs
+dosfstools
+e2fsprogs
+parted
+gdisk
+iproute2
+iputils-ping
+dnsutils
+network-manager
+wireless-tools
+rfkill
+usbutils
+pciutils
+firmware-linux-free
+firmware-iwlwifi

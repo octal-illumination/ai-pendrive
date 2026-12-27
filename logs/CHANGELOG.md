@@ -1,0 +1,71 @@
+# ai-pendrive — Change Log
+
+> **Note:** All documentation and code in this project are purely AI-generated.
+
+## 2026-12-27T03:05:00+05:30 — Core docs and scaffold implemented
+- Created `SPECIFICATION.md`, `HANDBOOK.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md`.
+- Updated `ARCHITECTURE.md` status and moved open decisions/gates to SPEC/ROADMAP references.
+- Created directory scaffold under auto/config/runtime/providers/profiles/assets/scripts/testbed/docs.
+- Added project `.gitignore`, `logs/` ledgers, and runtime log subdirectories.
+- No image build, signing, partitioning, or USB write was performed.
+
+## 2026-12-27T03:05:00+05:30 — Documentation validation
+- Regenerated all five project HTML siblings after doc wording/line-count fixes.
+- Verified generator `--check` and doc-zone equality diff; updated line counts and typo scan.
+
+## 2026-12-27T04:45:00+05:30 — Requirements expansion implemented
+- Updated `ARCHITECTURE.md`, `SPECIFICATION.md`, `HANDBOOK.md`, `ROADMAP.md`, `PROJECT_CONTEXT.md` for: no irssi; Signal installed + Mattermost in chooser; Okular; full GUI/TUI tools catalog (`TOOLS-AND-APPLICATIONS.md`); QEMU/KVM VMs (Windows/Linux/Android/Hackintosh, user-supplied media, internal/external/pendrive storage, kernel/libvirt/OVMF/swtpm requirements); Wine/Proton/Bottles/Lutris compatibility; confirmed Quad9 default DNS, both Tor/VPN directions, VSCodium + VS Code side by side, Free default window mode.
+- Added `TOOLS-AND-APPLICATIONS.md` (+ HTML sibling) cataloging text/doc/image/video/music/file managers/TUI/GUI tools.
+- Generated `config/chooser/applications.html`, `.csv`, `.xlsx` and added `scripts/generate-chooser-assets.sh`, `generate-chooser-html.py`, `generate-chooser-xlsx.py`.
+- Added `assets/wallpapers/README.md` for shared wallpaper folder.
+- Updated `ROADMAP.md` phases and acceptance gates (GUI parity, DNS policy, VPN-over-Tor, mounts, chooser/wallpapers/window modes, sharing/remote, VMs/compat, dev toolchains).
+- Regenerated all project HTML siblings; chooser script syntax and CSV/XLSX integrity verified.
+- Updated `linux/PROJECT_CONTEXT.md` and root `PROJECT_CONTEXT.md` + HTML siblings to reflect catalog/chooser/scaffold state.
+- No image build, VM boot, package install, key operation, partition change, or USB write performed.
+
+## 2026-12-27T04:45:00+05:30 — Catalog/chooser asset validation
+- `python3 -m py_compile` on chooser generators, `bash -n` on shell generator, CSV parse (122 rows x 8 cols), XLSX zip integrity; removed generated `scripts/__pycache__`.
+- Sanctioned generator produced all six project HTML siblings; `--check linux` passed; doc-zone equality diff clean for root docs and `TOOLS-AND-APPLICATIONS.html`.
+
+## 2026-12-27T15:36:12+05:30 — Progress dashboard overall ETAs
+- Updated `scripts/backup/progress.py`: upload line now shows both current-chunk ETA and whole-upload overall ETA (average completed-chunk throughput).
+- Added overall verification ETA for external volume and gdrive verify phases, covering remaining chunk checks plus the final global raw-sha256 pass; global-phase ETA uses measured verify throughput and elapsed global-pass time.
+- Verified `py_compile`, live `progress.py --once` (chunk ETA + overall ETA), and synthetic chunk/global verify render tests; no backup/upload/device operation performed.
+
+## 2026-12-27T15:36:12+05:30 — Project context refresh
+- Updated `PROJECT_CONTEXT.md` key file map, active features, active backup status, and last-updated timestamp; regenerated sanctioned HTML sibling.
+
+## 2026-12-27T15:52:22+05:30 — Session state refresh
+- Refreshed `logs/SESSION_STATE.md` with current backup progress (17/115 chunks), updated ETA behavior, VM inventory, git credential status, and pre-build handoff state; added AI-generated disclaimer.
+
+## 2026-12-27T16:02:50+05:30 — Standalone Git repo, feasibility check, and git boundary decision
+- Checked build feasibility in current Fedora 42 Qubes AppVM: no KVM/nested virt, 9 GiB RAM, 17G free persistent `/home`, 72G free volatile `/`, rootful podman 5.8.2 with no images, QEMU 9.2.4 + edk2-ovmf present, swtpm absent — full Phases 1–6 build/KVM gates not feasible here; minimal Phase 1 container build only potentially feasible; build not started.
+- Initialized standalone Git repository (`main`) and created private GitHub repo `<owner>/ai-pendrive`; added remote `origin` (HTTPS, no token embedded).
+- Expanded `.gitignore` for `tmp/`, key/env/secret patterns, Python cache, and disk/VM images; verified backup work dir and runtime logs are ignored; secret-pattern scan of candidates clean.
+- Updated `SPECIFICATION.md` git boundary/open decision, `ROADMAP.md` git boundary checkbox, and `PROJECT_CONTEXT.md` build feasibility/git state; regenerated their HTML siblings.
+
+## 2026-12-27T16:07:40+05:30 — Initial private GitHub push verified
+- Committed 78 files as `<old-commit>` (initial commit) and pushed `main` to private `<owner>/ai-pendrive` using transient `GIT_ASKPASS` (helper deleted).
+- Verified GitHub reports `isPrivate=true`, default branch `main`; no secrets/tmp/runtime artifacts tracked.
+
+## 2026-12-27T18:42:07+05:30
+- Logged feasibility analysis/proposal for public GitHub Actions split build, gdrive-crypt backup, and signing-key architecture; no implementation changes performed.
+
+## 2026-12-27T20:18:19+05:30 — Backup progress recovery + resumable gdrive verification
+- Fixed `scripts/backup/progress.py` NameError (`ROOT` undefined): added auto-discovery of active work dir, external-volume destination, remote from `upload.log`, and raw total from `raw-image.size`.
+- Made `verify-gdrive.sh` resumable: skips chunks already logged verified (115/115), verifies remaining chunks, logs `hash_pass` marker, guards against duplicates with `flock`, and records the global raw sha256 pass.
+- `progress.py` now auto-starts pending Passport/gdrive verification when launched (unless `--no-autostart` or root), reports global-pass ETA, and matches processes by script argv rather than arbitrary shell command text.
+- Updated backup shell scripts to share `resolve-paths.sh` path auto-discovery; no hardcoded user/drive paths.
+- Started gdrive verification (115 cached chunks, global raw sha256 over 61.5 GB running) and detached watcher to run `finalize.py` on `VERIFY OK`.
+
+## 2026-12-27T20:58:26+05:30 — Separate chunk vs overall progress/ETA in dashboard
+- Reworked `scripts/backup/progress.py` verification display into distinct `verify chunks` (count/bytes, chunk-phase ETA) and `verify overall` (chunk checks + global raw hash, combined progress/ETA) rows.
+- Global pass progress now tracks sequential chunk position + current chunk raw bytes, giving honest global percentage and ETA instead of showing chunk progress as 100% with an unrelated ETA.
+- Split upload display into `upload chunks` (count/current-chunk ETA) and `upload overall` (bytes/overall ETA).
+
+## 2026-12-27T21:36:01+05:30 — Public GitHub CI/release pipeline scaffold, signing keys, and hygiene fixes
+- Added public-repo GitHub Actions workflows: `.github/workflows/ci.yml` (syntax/shellcheck/secret audit/self-tests), `build-core.yml`, `build-profiles.yml`, `assemble-release.yml` (unsigned component/profile chunks, draft release uploads, assembly).
+- Added modular <=150-line build/release/CI scripts under `scripts/build/`, `scripts/ci/`, `scripts/keys/`, plus `scripts/build-image.sh`, `scripts/sign-release.sh`, `scripts/verify-release.sh`, `scripts/fetch-image.sh`, `scripts/fetch-stream-repo.sh`, `scripts/write-usb.sh`.
+- Added profile and core package-list placeholders under `config/package-lists/` and `profiles/*/packages.list.chroot`; public signing material in `config/signing/` (MOK cert, Ed25519 release pubkey, manifest); private keys/passphrases remain in gitignored `secrets/`; credentials backup archive uploaded to `gdrive-crypt:ai-pendrive/credentials/`.
+- Improved `scripts/keys/audit-secrets.sh` path regex boundary to avoid false positives on prose (`root/home/state`) while still catching standalone personal paths; scrubbed personal paths/usernames from tracked logs and regenerated all HTML siblings.
+- Verified shell/Python/YAML syntax, shellcheck (warnings clean), secret audit (--tracked), and split/sign/verify/join/fetch self-tests; no image build or release publish performed yet.

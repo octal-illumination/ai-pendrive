@@ -1,0 +1,35 @@
+# Note: This code is purely AI-generated.
+# ai-pendrive project-local artifacts (runtime/build outputs are not committed).
+out/
+/build/
+cache/
+*.iso
+*.iso.sha256
+*.iso.sig
+*.sbom.json
+*.manifest.json
+*.key
+*.pem
+*.age
+secrets/
+!config/signing/boot-signing-cert.pem
+logs/build/
+logs/output/
+logs/error/
+logs/run/
+*.log
+
+# Local/private material that must never be committed.
+tmp/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.token
+*.secret
+id_rsa*
+id_ed25519*
+*.p12
+*.pfx
+*.img
+*.qcow2

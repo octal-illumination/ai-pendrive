@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>PROJECT_CONTEXT</title>
+  <style>
+  /* Override pandoc default template styles */
+  html{margin:0!important}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;padding:2em;line-height:1.6;color:#1a1a1a;background:#fff;max-width:none!important;width:100%!important}
+  h1,h2,h3,h4{margin-top:1.5em;margin-bottom:0.5em}
+  code{background:#f0f0f0;padding:.2em .4em;border-radius:3px;font-size:.9em}
+  pre code{background:none;padding:0}
+  pre{background:#f5f5f5;padding:1em;border-radius:5px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;table-layout:fixed}
+  th,td{border:1px solid #ddd;padding:.5em;text-align:left;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word;white-space:normal}
+  th{background:#f0f0f0;font-weight:600;position:sticky;top:0;z-index:1}
+  th:nth-child(1),td:nth-child(1){width:4%;min-width:50px}
+  th:nth-child(2),td:nth-child(2){width:12%;min-width:120px}
+  th:nth-child(3),td:nth-child(3){width:22%;min-width:200px}
+  th:nth-child(4),td:nth-child(4){width:18%;min-width:180px}
+  th:nth-child(5),td:nth-child(5){width:44%;min-width:400px}
+  tr:nth-child(even){background:#fafafa}
+  tr:hover{background:#f0f4f8}
+  a{color:#0366d6}
+  blockquote{border-left:4px solid #ddd;padding-left:1em;color:#666}
+  @media(prefers-color-scheme:dark){
+  body{color:#e1e1e1;background:#1a1a1a}
+  code{background:#2d2d2d}
+  pre{background:#2d2d2d}
+  th{background:#2d2d2d}
+  th,td{border-color:#444}
+  a{color:#58a6ff}
+  blockquote{border-left-color:#555;color:#aaa}
+  tr:nth-child(even){background:#252525}
+  tr:hover{background:#2a2a2a}
+  }
+  /* Pandoc's own extras, kept because the template's default style block is stripped below:
+     these are the visible ones (smallcaps, column layout, pre-wrap code). */
+  code{white-space:pre-wrap}
+  span.smallcaps{font-variant:small-caps}
+  div.columns{display:flex;gap:min(4vw,1.5em)}
+  div.column{flex:auto;overflow-x:auto}
+  </style>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    document.addEventListener('DOMContentLoaded', () => {
+      // Pandoc outputs <pre class="mermaid"><code>...</code></pre>. 
+      // Mermaid expects the text directly inside the element.
+      document.querySelectorAll('pre.mermaid code').forEach((el) => {
+        const pre = el.parentElement;
+        pre.textContent = el.textContent; // Strip the code tag
+      });
+      mermaid.initialize({ 
+        startOnLoad: true,
+        theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'
+      });
+    });
+  </script>
+</head>
+<body>
+<div style="background-color: #fff3cd; color: #856404; padding: 10px 15px; margin-bottom: 20px; border-radius: 4px; border: 1px solid #ffeeba; text-align: center; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    ⚠️ Note: All documentation and code in this project are purely AI-generated.
+</div>
+<header id="title-block-header">
+<h1 class="title">PROJECT_CONTEXT</h1>
+</header>
+<!-- HTML sibling: regenerate ONLY via the workspace docs generator script — Rule 18c left-aligned CSS. Never hand-roll pandoc. -->
+<h1 id="portable-ai-workstation-usb-project-context">Portable AI
+Workstation USB — Project Context</h1>
+<blockquote>
+<p><strong>Note:</strong> All documentation and code in this project are
+purely AI-generated.</p>
+</blockquote>
+<h2 id="project-overview">1. Project Overview</h2>
+<p>Portable AI workstation on a signed, encrypted Debian 13 live USB.
+Target is a secure-by-default bootable environment with encrypted Btrfs
+persistence, per-egress network isolation, GUI-first control with TUI
+fallback, universal storage, Pi/OpenCode AI runtimes, browsers,
+development toolchains, portable VMs, Windows compatibility, and Android
+development. Platform: Debian GNU/Linux x86_64; project repository is
+standalone and public on GitHub.</p>
+<h2 id="key-file-map">2. Key File Map</h2>
+<table>
+<colgroup>
+<col style="width: 30%" />
+<col style="width: 30%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Path</th>
+<th>Responsibility</th>
+<th style="text-align: right;">Approx lines</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ARCHITECTURE.md</code></td>
+<td>Design: components, boot/signing, release pipeline, storage,
+egress/DNS, runtime, apps, VMs</td>
+<td style="text-align: right;">1010</td>
+</tr>
+<tr class="even">
+<td><code>SPECIFICATION.md</code></td>
+<td>Requirements, decisions, upstream rules, standards, gates,
+lessons</td>
+<td style="text-align: right;">475</td>
+</tr>
+<tr class="odd">
+<td><code>HANDBOOK.md</code></td>
+<td>Current/planned user/developer interface, build/release/storage
+guidance</td>
+<td style="text-align: right;">380</td>
+</tr>
+<tr class="even">
+<td><code>config/signing/</code></td>
+<td>Public MOK cert, Ed25519 release pubkey, signing manifest +
+README</td>
+<td style="text-align: right;">4 files</td>
+</tr>
+<tr class="odd">
+<td><code>secrets/</code></td>
+<td>Gitignored local private keys and generated passphrases</td>
+<td style="text-align: right;">local only</td>
+</tr>
+<tr class="even">
+<td><code>TOOLS-AND-APPLICATIONS.md</code></td>
+<td>Categorized planned GUI/TUI app and tool catalog
+(Markdown-readable)</td>
+<td style="text-align: right;">221</td>
+</tr>
+<tr class="odd">
+<td><code>PROJECT_CONTEXT.md</code></td>
+<td>This state snapshot</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr class="even">
+<td><code>ROADMAP.md</code></td>
+<td>Implementation phases, completion criteria, acceptance gates</td>
+<td style="text-align: right;">172</td>
+</tr>
+<tr class="odd">
+<td><code>config/chooser/applications.html</code></td>
+<td>Interactive catalog/chooser (categories, links, custom app
+fields)</td>
+<td style="text-align: right;">generated</td>
+</tr>
+<tr class="even">
+<td><code>config/chooser/applications.csv</code></td>
+<td>Machine-readable catalog for chooser sync</td>
+<td style="text-align: right;">generated</td>
+</tr>
+<tr class="odd">
+<td><code>config/chooser/applications.xlsx</code></td>
+<td>Spreadsheet chooser for manual editing/review</td>
+<td style="text-align: right;">generated</td>
+</tr>
+<tr class="even">
+<td><code>assets/wallpapers/</code></td>
+<td>Shared wallpaper folder consumed by all desktop/WM profiles</td>
+<td style="text-align: right;">README</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/generate-chooser-assets.sh</code></td>
+<td>Regenerates HTML/CSV/XLSX chooser assets</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td><code>scripts/generate-chooser-html.py</code></td>
+<td>Renders chooser HTML from CSV catalog</td>
+<td style="text-align: right;">147</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/generate-chooser-xlsx.py</code></td>
+<td>Renders XLSX chooser from CSV catalog</td>
+<td style="text-align: right;">92</td>
+</tr>
+<tr class="even">
+<td><code>scripts/backup/</code></td>
+<td>Chunked external volume copy/verify, resumable gdrive upload/verify,
+restore templates, progress dashboard</td>
+<td style="text-align: right;">11 scripts</td>
+</tr>
+<tr class="odd">
+<td><code>.github/workflows/</code></td>
+<td>CI, core/profile component builds, release assembly/split</td>
+<td style="text-align: right;">4 workflows</td>
+</tr>
+<tr class="even">
+<td><code>scripts/keys/</code></td>
+<td>Local key generation, secret audit, credentials backup/restore</td>
+<td style="text-align: right;">4 scripts</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/ci/</code></td>
+<td>Runner cleanup, release API, local signing, gdrive mirror</td>
+<td style="text-align: right;">6 scripts</td>
+</tr>
+<tr class="even">
+<td><code>scripts/fetch-image.sh</code></td>
+<td>Fetch/verify/reassemble or stream-verify release to destination</td>
+<td style="text-align: right;">129 lines</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/fetch-stream-repo.sh</code></td>
+<td>Stream GitHub release chunks directly into verified ISO</td>
+<td style="text-align: right;">91 lines</td>
+</tr>
+<tr class="even">
+<td><code>logs/CHANGELOG.md</code></td>
+<td>Project change history</td>
+<td style="text-align: right;">live</td>
+</tr>
+<tr class="odd">
+<td><code>logs/Audit-CHANGELOG.md</code></td>
+<td>Project security/architecture audit log</td>
+<td style="text-align: right;">live</td>
+</tr>
+<tr class="even">
+<td><code>logs/Action-History.md</code></td>
+<td>Request/response audit log</td>
+<td style="text-align: right;">live</td>
+</tr>
+<tr class="odd">
+<td><code>logs/commands-log.md</code></td>
+<td>Project command log</td>
+<td style="text-align: right;">live</td>
+</tr>
+<tr class="even">
+<td><code>logs/output-history.md</code></td>
+<td>Internal rationale ledger</td>
+<td style="text-align: right;">live</td>
+</tr>
+<tr class="odd">
+<td><code>logs/researched-ideas.md</code></td>
+<td>Research findings ledger</td>
+<td style="text-align: right;">live</td>
+</tr>
+<tr class="even">
+<td><code>logs/SESSION_STATE.md</code></td>
+<td>Session handoff snapshot</td>
+<td style="text-align: right;">live</td>
+</tr>
+</tbody>
+</table>
+<p>Remaining directories <code>auto/</code>,
+<code>config/package-lists/</code>,
+<code>config/includes.chroot/</code>, <code>config/hooks/</code>,
+<code>config/scripts/</code>, <code>runtime/</code>,
+<code>providers/</code>, <code>profiles/</code>, <code>testbed/</code>,
+and <code>docs/research/</code> are scaffolded; live-build image/runtime
+source files are still planned. Release/signing/fetch pipeline scripts
+exist.</p>
+<h2 id="architecture-summary">3. Architecture Summary</h2>
+<p>Signed Debian 13 live image on USB. UEFI Secure Boot chain
+(shim/GRUB/UKI), dm-verity read-only root, LUKS2 authenticated encrypted
+Btrfs persistence. Network egress is per-session namespaces with
+nftables fail-closed isolation: Proton, RiseupVPN, Tor, WARP,
+Tor-over-VPN (<code>tor+vpn</code>), and VPN-over-Tor
+(<code>vpn+tor</code>, TCP-capable transport) plus direct host path;
+Tailscale installed but disabled. DNS is never automatic ISP/DHCP DNS;
+Quad9 DoH/DoT is default and all other resolvers are UI/text selectable.
+GUI/control-center/tray/context menus are primary with complete TUI/CLI
+fallback. Desktops: Xfce default, KDE Plasma Wayland, Sway, Hyprland,
+with Free (default KDE-like), Floating, Tiled, and WM layouts. Shared
+wallpapers live in <code>assets/wallpapers/</code>. All detected storage
+is visible but never auto-mounted: click mounts RW, right-click offers
+read-only. VMs (Windows/Linux/Android/Hackintosh) use QEMU/KVM and
+user-supplied media on user-mounted internal/external/pendrive storage;
+Wine/Proton/Bottles/ Lutris provide compatibility layers. Universal
+storage and one canonical Pi/OpenCode configuration via encrypted vault.
+See <code>ARCHITECTURE.md</code> for design details and
+<code>TOOLS-AND-APPLICATIONS.md</code> for the full catalog.</p>
+<h2 id="database-data-layer">4. Database / Data Layer</h2>
+<p>No application database. Data layer is the LUKS2 + Btrfs persistence
+partition with subvolumes for root/home/state/snapshots (planned);
+encrypted vault for credentials; ISO/rootfs is immutable dm-verity. VM
+disks and wallpapers/user content live in persistence or user-mounted
+external media.</p>
+<h2 id="build-state">5. Build State</h2>
+<ul>
+<li>Current image build: <strong>none</strong> — live-build
+implementation still planned.</li>
+<li>Release artifacts: chunked <code>&lt;1.9 GiB</code> ISO chunks +
+<code>manifest.json</code>, <code>SHA256SUMS</code>,
+<code>SHA256SUMS.sig</code>; streaming fetch writes verified final
+ISO.</li>
+<li>Artifact directories/out/ are gitignored; hosted GitHub runners
+assemble unsigned chunks (draft release), local trusted host signs
+metadata, optional gdrive-crypt mirror via
+<code>scripts/ci/sync-gdrive-release.sh</code>.</li>
+<li>Signing keys generated locally: RSA-4096 MOK cert in
+<code>config/signing/</code>, Ed25519 release pubkey; private
+keys/passphrases in gitignored <code>secrets/</code>, backed up to
+<code>gdrive-crypt:ai-pendrive/credentials/</code> (remote already
+encrypted).</li>
+<li>No image, partition image, VM image, or USB write has been
+created.</li>
+<li>Build-host feasibility checked 2026-12-27: current Fedora 42 Qubes
+AppVM (<code>Qubes dev AppVM</code>, 4 vCPU, 9 GiB RAM, no
+<code>/dev/kvm</code>) has 17G free persistent <code>/home</code>, 72G
+volatile <code>/</code>, rootful podman 5.8.2 with no Debian 13 image,
+and no <code>swtpm</code>; full Phases 1–6 build/KVM gates are not
+feasible here. Minimal Phase 1 is potentially buildable in a container;
+build not started, awaiting explicit approval.</li>
+</ul>
+<h2 id="active-features">6. Active Features</h2>
+<ul>
+<li>Architecture/spec/handbook/roadmap/context approved and updated with
+all requirements (DNS, VPN/Tor both directions, GUI-first, remote
+desktop, sharing, VMs/compat, communication/docs/image/media/TUI
+catalogs, editors, visible user-mounted storage, chooser/wallpapers,
+window modes).</li>
+<li>Complete core documentation set with HTML siblings; tools catalog
+and HTML/CSV/XLSX chooser assets generated.</li>
+<li>Project directory scaffold, wallpaper folder, scripts, and logs
+ledgers exist.</li>
+<li>Chunked backup tooling exists under <code>scripts/backup/</code>:
+external volume copy/verify, resumable gdrive upload/verify, restore
+scripts, path auto-discovery (<code>resolve-paths.sh</code>), and
+<code>progress.py</code> dashboard with auto-start of pending
+verification, per-chunk/overall upload ETA, and overall verification
+ETA.</li>
+<li>Active SanDisk 64GB backup: Passport copy + verify complete, gdrive
+upload complete (115/115 chunks), gdrive verification running (global
+raw sha256 pass); detached watcher runs <code>finalize.py</code> after
+<code>VERIFY OK</code>.</li>
+<li>Standalone public GitHub repository at project root
+(<code>main</code> branch, remote <code>origin</code>); personal
+paths/usernames scrubbed from docs/logs/history; runtime and secret
+paths ignored via <code>.gitignore</code>.</li>
+<li>Local signing keys generated and backed up to gdrive-crypt; release
+pipeline workflows, chunker/assembler scaffold, streaming verified
+fetch, and gdrive release mirror scripts present. No live-build runtime
+image implementation yet.</li>
+</ul>
+<h2 id="pending-in-progress">7. Pending / In-Progress</h2>
+<p>Ordered work is in <code>ROADMAP.md</code>:</p>
+<ol start="0" type="1">
+<li>Back up local signing material to
+<code>gdrive-crypt:ai-pendrive/credentials/</code> (done at pipeline
+setup; rerun after key rotation).</li>
+<li>Phase 1 — isolated build/signing pipeline and boot foundation
+(workflows/signing/fetch scaffold done; live-build implementation
+pending).</li>
+<li>Phase 2 — vault, storage mount behavior, fish/bash shells.</li>
+<li>Phase 3 — egress namespaces/providers (both Tor/VPN dirs), DNS
+policy, Tailscale manual.</li>
+<li>Phase 4 — desktops/window modes, GUI control/context menus,
+chooser/wallpapers, browsers, comms/docs/media, sharing/remote desktop,
+AI runtime, app manager.</li>
+<li>Phase 5 — QEMU/KVM VMs, Wine/Proton compatibility,
+dev/Android/Linux/BSD/distro toolchains.</li>
+<li>Phase 6 — QEMU and physical hardware verification gates.</li>
+</ol>
+<h2 id="known-issues">8. Known Issues</h2>
+<ul>
+<li>No implementation exists yet; all commands in
+<code>HANDBOOK.md</code> are planned.</li>
+<li>Open decisions tracked in <code>SPECIFICATION.md</code> §2.4: final
+desktop/theme and chooser defaults, MOK enrollment UX, RiseupVPN and
+VPN-over-Tor QEMU validation, fish profile tweaks, Android emulator
+acceleration, additional providers/harnesses, VM/Hackintosh
+validation.</li>
+<li>VSCodium and VS Code side-by-side packaging must be verified where
+upstream packaging/repos conflict.</li>
+<li>VPN-over-Tor needs a TCP-capable transport (WireGuard UDP cannot
+traverse Tor directly); unsupported configs fail closed.</li>
+<li>Hackintosh/macOS guests depend on compatible hardware, KVM, and
+Apple licensing; no OS media is supplied.</li>
+<li>Current fish profile suggestions (conditional Node heap, vault key
+hook) are not yet implemented.</li>
+</ul>
+<h2 id="connected-targets">9. Connected Targets</h2>
+<ul>
+<li>Build host: Debian 13 (planned isolated VM/container), not
+connected. Local development environment: Fedora 42 Qubes AppVM, 4 vCPU,
+9 GiB RAM, no <code>/dev/kvm</code>; rootful podman; ~17G free
+persistent home, ~72G free volatile root; <code>swtpm</code> absent. No
+stateful mount/assembly executed on host. Re-run ephemeral
+<code>df -h</code> if storage numbers are needed for a build
+decision.</li>
+<li>Emulator/test: QEMU 9.2.4 and <code>edk2-ovmf</code> installed in
+the workspace VM (TCG only; no KVM); no target configured yet.</li>
+<li>Physical USB/device: none attached or written.</li>
+<li>Remote Mac for Apple builds: none configured.</li>
+</ul>
+<h2 id="last-updated">10. Last Updated</h2>
+<p>2026-12-27T20:18:00+05:30 — build agent (backup progress recovery,
+resumable gdrive verification, continuation watcher)</p>
+</body>
+</html>

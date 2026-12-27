@@ -1,0 +1,54 @@
+name: Build core component
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version label
+        required: true
+        default: "0.1.0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-core-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free runner disk space
+        env:
+          AI_PENDRIVE_ALLOW_RUNNER_CLEANUP: "1"
+        run: bash scripts/ci/cleanup-runner.sh
+      - name: Build core bundle in Debian 13 container
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          docker run --rm --privileged \
+            -e AI_PENDRIVE_BUILD_ENV=1 \
+            -e VERSION="$VERSION" \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            debian:trixie-slim bash -c '
+              set -euo pipefail
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                ca-certificates coreutils python3 live-build debootstrap squashfs-tools tar xorriso zstd xz-utils mtools dosfstools grub-efi-amd64-bin grub-pc-bin syslinux-common isolinux syslinux-efi
+              bash scripts/build/build-component.sh core "$VERSION" /work/out/components
+            '
+      - name: Upload chunked component to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          TAG="build-${VERSION}-core"
+          DIR="out/components/core/${VERSION}"
+          bash scripts/ci/github-release.sh upload "$TAG" \
+            "Component build ${VERSION} (core)" \
+            "$DIR/manifest.json" "$DIR/SHA256SUMS" "$DIR"/*.part.*

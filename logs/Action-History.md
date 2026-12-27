@@ -1,0 +1,105 @@
+# ai-pendrive — Action History
+
+> **Note:** All documentation and code in this project are purely AI-generated.
+
+## 2026-12-27T03:05:00+05:30
+
+#### User Request
+implement changes
+
+#### Verbatim Output Response
+Implemented the approved remaining project docs and scaffold under
+`distros/ai-pendrive/`: SPECIFICATION, HANDBOOK, PROJECT_CONTEXT, ROADMAP
+(with HTML siblings), updated ARCHITECTURE status, created placeholder directory
+structure, project .gitignore, and project logs ledgers. No build, signing,
+partitioning, or USB device action was performed.
+
+## 2026-12-27T04:45:00+05:30
+
+#### User Request
+1. no need for irssi.
+2. okular is a good tools, also save a file with al the applicaitons and tools istalled in this syste, for text, doc, image, video, music, file manager, etc installed for gui and tui and save ina  doc for later view, especially for .md reader.
+3. Signal is a good choice, mattermost can also be liste in the chooser.
+4, SHould be able to Run, windows, Linux, android, hackintosh VMs from internal, external and within pendrive storage (if space avaialble), all the necessary libraries and kernal options should be avaialble.
+5. wine and proton for windoes apps is a good addition.something better also could be included.
+
+open calrifications:
+1. Confirm Quad9 DoH/DoT as the universal default DNS; all others remain UI-selectable. - confirmed.
+2. Confirm supporting both VPN-over-Tor and Tor-over-VPN, with the TCP-transport limitation noted for VPN-over-Tor. - confirmed.
+3. yes VScodium, VSCode both can be installed if possible, side by side, and show other options in the choosable list.
+4. Confirm Free mode default like KDE means floating/snapping windows with optional tiling, not forced tiling. - yes.
+
+implement changes
+
+#### Verbatim Output Response
+Implemented the requirements expansion under `linux/distros/ai-pendrive/`: updated ARCHITECTURE/SPECIFICATION/HANDBOOK/ROADMAP/PROJECT_CONTEXT; created TOOLS-AND-APPLICATIONS.md + HTML catalog for GUI/TUI apps/tools; generated HTML/CSV/XLSX chooser and generator scripts; added assets/wallpapers/README.md; updated linux and root PROJECT_CONTEXT + HTML; appended project logs and verified scripts/catalog/HTML checks. No irssi (WeeChat only); Signal installed, Mattermost chooser-only; Okular included; QEMU/KVM VMs for Windows/Linux/Android/Hackintosh from internal/external/pendrive storage; Wine/Proton/Bottles/Lutris included. No build, VM boot, package install, or USB/partition action performed.
+
+## 2026-12-27T15:36:12+05:30
+
+#### User Request
+update the progress cript to includ the overall ETA for the upload inadditiona to the per chunk ETA, and when verificatio happens, ETA for overall verficaition.
+
+#### Verbatim Output Response
+Updated `scripts/backup/progress.py` so the gdrive upload monitor shows both per-chunk ETA and overall upload ETA, and both external volume/gdrive verification phases show overall verification ETA (chunk loop plus global raw-sha256 pass). Verified with py_compile, live --once output, and synthetic chunk/global verification render tests. Updated PROJECT_CONTEXT + HTML sibling and project logs; no backup/upload/device action performed.
+
+## 2026-12-27T15:40:24+05:30
+
+#### User Request
+Any task pending?
+
+#### Verbatim Output Response
+Checked live pipeline and roadmap: gdrive upload is in progress (17/115 chunks, 8.71/55.65 GiB, ~2h24m overall ETA) with gdrive verify and manifest/finalize pending after it; Phase 1-6 roadmap items remain unimplemented awaiting user consent. No process control or file changes performed beyond status logging.
+
+## 2026-12-27T15:52:22+05:30
+
+#### User Request
+Complete "logs/SESSION_STATE.md is stale from 04:42 (pre-backup state) — housekeeping refresh pending." and once dne then do "Phases 1–6 in ROADMAP.md are almost entirely unchecked, awaiting your explicit implementation/build approval." - consider this my explicit approval. before approval check if the build is possibl in this VM, because of RAM/storage restrictions, and show me the result, only after explicit approval should build be initialised, before that do everything else necessary just before build. Also initialise git and use the credentials we have for git <github-token-file> and create a private repositpry for this, make sure no private info, keys, etc are involved and once work is done, commit and push to github.
+
+#### Verbatim Output Response
+Refreshed `logs/SESSION_STATE.md` with current backup/ETA/git/VM state. Next: perform read-only build feasibility check and standalone git/GitHub setup; present feasibility result and wait for explicit build approval before any build initialization.
+
+#### Verbatim Output Response (final)
+Completed SESSION_STATE refresh, read-only build feasibility assessment, and standalone Git/GitHub setup. Feasibility result: full Phases 1–6 build and KVM gates are not feasible in this Fedora 42 Qubes AppVM (no `/dev/kvm`, 9 GiB RAM, 17G free persistent `/home`, 72G volatile root, no swtpm, no Debian 13 image); minimal Phase 1 authoring and a bounded container smoke-build are potentially feasible if explicitly approved. Initialized standalone `main` repo, created private GitHub repository `<owner>/ai-pendrive`, configured clean remote, hardened `.gitignore`, audited candidate files (no secrets), updated SPEC/ROADMAP/PROJECT_CONTEXT + HTML siblings, and refreshed logs. Build not initialized; awaiting explicit approval after feasibility review.
+
+#### Git push result
+Initial commit `<old-commit>` (78 files) pushed to `origin/main`. GitHub verified `isPrivate=true`, default branch `main`. Temporary askpass helper removed; clean working tree before final log reconciliation commit.
+
+## 2026-12-27T16:30:11+05:30
+#### User Request
+A: Proceed with Phase 1 code/config/script authoring only, no build execution;
+#### Verbatim Output Response
+Implementing Phase 1 configuration, boot/signing/partition/verification scripts, and static validation tooling only. No build or USB write execution will be run.
+
+## 2026-12-27T18:42:07+05:30
+#### User Request
+Let's use gdrive-crypt, a specific folder for signing key and other credential backup, and anything that's not in github, plus bigger sized image. We can make the repo public to get the unlimited standard-runner minutes. You can create workflows, build-image.sh and all other tools needed. Identify splitting, segregating and separating work to avoid limits, generate all signing keys, etc and keep it in project files, plus on gdrive-crypt as a backup. So is it possible?
+
+#### Verbatim Output Response
+Proposed yes-with-limits plan: public-repo secret audit + visibility flip, split GitHub workflows and <=150-line modular build scripts, component/profile build segregation to fit 14 GB SSD/6 h job, Release asset chunks <1.9 GiB with fetch/verify scripts, gdrive-crypt mirror/backup layout, local trusted signing only with passphrase-protected MOK RSA-4096 + minisign Ed25519 keys in gitignored secrets/ and encrypted gdrive-crypt archive; requested explicit "implement changes" and passphrase/public/gdrive confirmations. No source, workflow, key, or upload actions performed.
+
+## 2026-12-27T20:18:19+05:30
+#### User Request
+The pendrive image/chunk upload and verify on gdrive-crypt, upload complete but verify pending, wheni closed the progress script, and tried restarting, I get "ython3 ~/Projects/linux/distros/ai-pendrive/scripts/backup/progress.py
+Traceback (most recent call last):
+  File "<project-root>/scripts/backup/progress.py", line 27, in <module>
+    else os.path.join(ROOT, "out", "usb-backup"))
+                      ^^^^
+NameError: name 'ROOT' is not defined" Solve this, make the verificaation start if not already started, and the progress observable in the script and continue what you were doing.
+
+#### Verbatim Output Response
+Fixed `progress.py` auto-discovery of work dir/destination/remote/raw size and process matching; made gdrive verification resumable and locked; progress auto-starts pending verification and shows ETA/global pass; started verification (115 cached chunks, global raw sha256 running) and detached continuation watcher for `finalize.py`; updated logs and project context.
+
+## 2026-12-27T20:58:26+05:30
+
+#### User Request
+Make chunk and overall progress and ETA seperate, otherwise its confusing.
+
+#### Verbatim Output Response
+Updated `scripts/backup/progress.py` so verification and upload show separate chunk-level and overall bars with their own ETAs; global hash pass now reports live global progress/ETA based on sequential chunk position and bytes processed. Syntax checked and dashboard rendered successfully.
+
+## 2026-12-27T21:36:01+05:30
+#### User Request
+now continue with the building over github process you were interupted to sovle this.
+
+#### Verbatim Output Response
+Resumed the public GitHub Actions build pipeline handoff: scrubbed personal paths from tracked logs/docs, fixed audit-secrets boundary regex false positive, regenerated HTML siblings, verified syntax/lint/self-tests, and prepared clean-history commit/push plus public visibility flip and workflow dispatch (ongoing).

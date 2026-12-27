@@ -1,0 +1,174 @@
+<!-- HTML sibling: regenerate ONLY via the workspace docs generator script — Rule 18c left-aligned CSS. Never hand-roll pandoc. -->
+# Portable AI Workstation USB — Roadmap
+
+> **Note:** All documentation and code in this project are purely AI-generated.
+
+Requirements and design baseline: `SPECIFICATION.md` and `ARCHITECTURE.md`.
+Application/tool catalog: `TOOLS-AND-APPLICATIONS.md` (mirrored by
+`config/chooser/`). Each phase requires explicit user permission before
+implementation, build, or destructive hardware work (workspace Rule 1 / Rule 24).
+
+## Phase 0 — Documentation, Catalog and Scaffold (Complete)
+
+- [x] Approved architecture baseline (`ARCHITECTURE.md`)
+- [x] Specification, handbook, project context, roadmap, and tools catalog
+- [x] HTML siblings generated via sanctioned script
+- [x] Directory scaffold for auto/config/runtime/providers/profiles/assets/scripts/testbed/docs
+- [x] HTML + CSV + XLSX application chooser generated from one catalog
+- [x] Shared `assets/wallpapers/` directory for all desktop/WM profiles
+- [x] Project `logs/` ledgers and runtime subdirectories
+- [x] Project `.gitignore`
+
+Completion: all core docs exist, catalog/chooser assets exist, pointers valid,
+HTML check clean, logs current.
+
+## Phase 1 — Build and Secure Boot Foundation
+
+- [x] Decide standalone project git boundary / commit policy — standalone public GitHub repository, `main` branch, commit per logical change, runtime/secret paths ignored, no personal paths/usernames
+- [ ] Create isolated Debian 13 build environment definition and pinned snapshot config
+- [ ] Implement minimal `live-build` configuration and core package lists
+- [ ] Implement partitioning: LUKS2 authenticated encrypted Btrfs persistence + dm-verity root
+- [ ] Build signed UEFI boot chain: shim/GRUB/UKI + project cert/MOK enrollment media
+- [ ] Add non-Secure-Boot boot path with clear reduced-assurance reporting
+- [ ] Implement boot menu modes: Ephemeral, Persistent, Snapshot, Rescue, Wipe
+- [ ] Implement signed boot overrides for IPv6 enable and stable MAC
+- [x] Release-pipeline scaffold: workflows, chunked components/releases, local-only key generation/backup, streaming verified fetch, gdrive-crypt mirror scripts
+- [x] Public repo hygiene: secret audit + personal-path/username scrub before public visibility
+- [ ] Complete live-build image implementation and working `build-image.sh`/`verify-release.sh`/`write-usb.sh` end-to-end under 150 lines each
+- [ ] Implement `scripts/write-usb.sh` with explicit device confirmation and no auto-guess
+
+Completion: reproducible QEMU-bootable image builds, verifies, and enforces signed
+boot/root/persistence tamper refusal plus mode/override behavior.
+
+## Phase 2 — Vault, Storage, and Shells
+
+- [ ] Implement `ai-vault` (encrypted vault, credential helper, unlock/auto-lock)
+- [ ] Wire vault into shell/app/AI credential loading with no plaintext default
+- [ ] Set fish default using current profile; implement bash fallback + rescue shell
+- [ ] Implement safe `NODE_OPTIONS` conditional sizing and vault-aware key loader
+- [ ] Implement universal storage access policy
+- [ ] Implement file-manager device visibility: show all detected devices unmounted
+- [ ] Implement click-to-mount read-write and right-click read-only mount/unmount via `ai-mount`
+- [ ] Implement safe `ai-stick` mount/verify/backup helpers; never auto-mount
+- [ ] Install Tailscale package disabled at boot; document manual start
+
+Completion: secrets materialize only via unlocked vault; fish/bash both work;
+extra drives are visible but mount only on explicit user click/menu action.
+
+## Phase 3 — Egress Fabric, DNS and Providers
+
+- [ ] Implement `ai-net` namespace lifecycle, nftables default-deny, leak checks
+- [ ] Implement direct host egress and airgap profiles
+- [ ] Implement Proton WireGuard config import and fail-closed namespace
+- [ ] Integrate official RiseupVPN client/helper and validate netns containment in QEMU
+- [ ] Implement Tor egress usable by any app; UDP fail-closed; DNS leak prevention
+- [ ] Implement Cloudflare WARP config generation/integration (reviewed `wgcf` or official path)
+- [ ] Implement Tor-over-VPN (`tor+vpn:<provider>`) profile
+- [ ] Implement VPN-over-Tor (`vpn+tor:<provider>`) via TCP-capable transport; fail closed when unsupported
+- [ ] Implement manual Tailscale start/optional persistence via user action
+- [ ] Implement DNS policy: Quad9 DoH/DoT default; Cloudflare/Google/Mullvad/NextDNS/custom and explicit ISP selectable
+- [ ] Enforce never-automatic ISP/DHCP DNS across all profiles; fail closed on resolver failure
+- [ ] Wire VPN provider DNS only when explicitly selected; Tor uses SOCKS/Tor DNS path
+- [ ] Implement DNS UI/text override and `ai-net test-dns` / `test-leak` suite
+- [ ] Verify IPv6 denied by default and MAC randomization/overrides across all modes
+
+Completion: all egress profiles isolate, fail closed, pass DNS/IPv6/route leak
+tests, never use ISP/DHCP DNS implicitly, and start no background traffic
+without user action.
+
+## Phase 4 — Desktop, GUI Control, Apps and Sharing
+
+- [ ] Configure Xfce default (no-GPU-compatible) plus KDE Plasma Wayland, Sway, Hyprland profiles
+- [ ] Implement GUI-first `ai-control` control center, `ai-tray` SNI/panel fallback, and right-click context menus
+- [ ] Ensure every runtime operation has a GUI/context-menu path plus complete TUI/CLI fallback
+- [ ] Implement window modes Free (default KDE-like floating/snapping), Floating, Tiled, and WM layouts with tray/menu/hotkey switching
+- [ ] Implement `ai-chooser` consuming `config/chooser/` HTML/CSV/XLSX (defaults + custom app name/link fields)
+- [ ] Generate `TOOLS-AND-APPLICATIONS.md` and chooser assets from one source; verify sync (LL-018)
+- [ ] Implement `ai-wallpaper` shared folder consumption plus auto/manual cycle via context menu, hotkey, tray, TUI
+- [ ] Package initial browsers: Google Chrome, Chromium, ungoogled-chromium, Brave, Tor Browser
+- [ ] Implement `ai-browser` per-egress isolated `--user-data-dir` and proxy/namespace binding
+- [ ] Package communication apps: Telegram, Discord, Element + Matrix clients, Signal, WeeChat (no irssi); Mattermost in chooser
+- [ ] Package docs/images/media/TUI defaults: Vim, Yazi/ranger/nnn/mc, glow/mdcat/bat, Okular/Zathura/Evince/LibreOffice/Pandoc/Calibre, lightweight image viewers
+- [ ] Package editors: VSCodium + VS Code side by side where packaging allows, Cursor/Zed/JetBrains/Android Studio/Neovim/Helix/Emacs options
+- [ ] Configure AI editor assistant integration with vault credentials and selected egress
+- [ ] Implement remote desktop tools/launchers: Remmina/FreeRDP, RustDesk, TigerVNC/wayvnc (no auto-start)
+- [ ] Implement `ai-share` + file-manager context actions: LocalSend/KDE Connect/PairDrop (Wi-Fi/LAN), BlueZ/Blueman/OBEX (Bluetooth), MTP/libimobiledevice/ifuse (USB)
+- [ ] Implement uniform Pi/OpenCode rules/config and `ai-agent`
+- [ ] Implement `ai-run --egress` and `ai-app list/add` deferred app installer
+- [ ] Implement `ai-remote` helper for macOS/Tailscale builds and tests
+- [ ] Implement boot minimalism check (no VPN/Tor/Tailscale/rclone/container/AI daemon auto-start)
+
+Completion: all desktops show working menu/theme/tray and window modes; GUI and
+TUI paths match; chooser applies selection; wallpaper cycling works across
+desktops; browsers/apps/sharing/remote desktop work under selected egress; no
+optional services auto-start.
+
+## Phase 5 — VMs, Windows Compatibility, and Development
+
+- [ ] Install/configure QEMU/KVM, libvirt, virt-manager, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer
+- [ ] Verify kernel options/modules for KVM, VFIO, virtio, networking, and external storage
+- [ ] Implement `ai-vm`: Windows, Linux, Android, and Hackintosh/macOS guests from user-supplied media
+- [ ] Support VM disk placement on internal, external, or pendrive storage when mounted and space permits; never auto-mount/relocate
+- [ ] Document Hackintosh hardware compatibility and Apple licensing limits
+- [ ] Install Wine, Winetricks, Bottles, Lutris, Steam Play/Proton, DXVK/VKD3D/Vulkan, Proton-GE where available
+- [ ] Implement managed isolated prefixes and `ai-compat` launcher/rollback; document GPU-passthrough VM isolation
+- [ ] Add C/C++, Rust, JS/TS, Python, Java, Kotlin, PHP, HTML/CSS, SQL/databases toolchains
+- [ ] Add Linux/BSD/Qubes/Debian/Gentoo build tooling: kernel headers/source, clang/llvm, sparse/coccinelle/checkpatch, debootstrap/sbuild/pbuilder/debhelper/devscripts, mock/rpmbuild, catalyst/Portage notes, bmake/QEMU BSD dev notes
+- [ ] Keep Qubes/build tooling in isolated builder VM/containers; no dom0 packages on live image
+- [ ] Add Android SDK, NDK, platform tools, and virtual Android emulator
+- [ ] Add Apple cross-platform development notes and `ai-remote` integration steps
+- [ ] Verify sample builds for each requested ecosystem
+
+Completion: guests boot with user-supplied media and comply with storage/licensing
+limits; Windows compatibility prefixes launch; sample Linux/BSD/distro/Android
+builds succeed or have documented environment requirements.
+
+## Phase 6 — Verification and Release
+
+### Acceptance Gates
+
+| Gate | Pass condition |
+|---|---|
+| Build/sign | Reproducible image produced in isolated environment; SBOM and signatures verify |
+| Secure Boot | Signed image boots with Secure Boot on; tampered boot/root/option rejected |
+| Non-Secure Boot | Same image boots with Secure Boot off; unverified state clearly reported |
+| Boot modes | Ephemeral, Persistent, Snapshot, Rescue, Wipe behave correctly |
+| IPv6 default | IPv6 blocked in all modes by default; signed boot override enables it |
+| MAC default | Random MAC by default on Wi-Fi/Ethernet; permanent/stable override works |
+| Persistence | LUKS2 authenticated integrity; wrong passphrase denied; tamper refused |
+| Universal storage | Same data paths visible to desktop, terminal, apps, agents; devices visible but never auto-mounted |
+| Mount UX | Unmounted devices visible in file manager; click mounts RW; right-click offers read-only/RW/unmount |
+| Egress | Direct, Proton, Riseup, WARP, Tor, Tor-over-VPN, VPN-over-Tor isolation and kill switch pass leak tests |
+| Tor for all apps | CLI, Brave, Tor Browser, and arbitrary app can run under Tor profile; UDP fails closed |
+| DNS policy | Quad9 default; provider list and custom option selectable in UI/text; ISP/DHCP DNS never automatic; leak tests pass |
+| VPN-over-Tor | TCP-capable transport validated in QEMU; unsupported config fails closed with clear message |
+| Providers | No system enforcement of Proton plan limits/P2P/count; provider infrastructure remains authoritative |
+| Tailscale | Installed but disabled at boot; starts only on user action; optional persistent enable works |
+| Vault | Only authorized key material materialized; auto-lock clears; no secrets in ISO/logs |
+| GUI parity | Every operation has GUI/control-center/context-menu path and TUI/CLI fallback with matching semantics |
+| AI uniformity | Pi/OpenCode and a future installed test harness receive identical rules, provider, key-scope, and egress config |
+| Shell | Fish default profile works with vault hook; bash fallback and rescue shell work |
+| Browsers | Five initial browsers present; per-egress `--user-data-dir` isolation verified; all launch correctly |
+| Desktop/tray | All configured desktop profiles show working menu, theme, tray/StatusNotifier fallback, and window modes |
+| Chooser/catalog | HTML/CSV/XLSX chooser matches TOOLS-AND-APPLICATIONS.md; custom name/link fields work; selection applies |
+| Wallpapers | Shared folder visible to all desktops/WMs; manual/auto cycling via context menu, hotkey, tray, TUI |
+| Comms/docs/media | Telegram/Discord/Element/Matrix/Signal/WeeChat installed; Okular/Zathura/Evince/LibreOffice/Pandoc/Calibre and lightweight image viewers present; Vim default; no irssi |
+| Sharing/remote | LocalSend/KDE Connect/PairDrop, BlueZ/OBEX, MTP/libimobiledevice, and remote desktop tools work; iPhone limits documented |
+| VMs/compat | QEMU/KVM runs user-supplied Windows/Linux/Android/Hackintosh guests from internal/external/pendrive storage; Wine/Proton/Bottles/Lutris launch |
+| Dev/Android | C/C++/Rust/JS/Python/Java/Kotlin/PHP/databases, Linux/BSD/distro tools, Android SDK/NDK/emulator build/boot as documented |
+| Minimal boot | Only essential services start; no VPN/Tor/Tailscale/rclone/container/AI daemon auto-start |
+| Hardware | Final USB validation after QEMU gates and explicit hardware-test instruction |
+
+- [ ] All QEMU/leak/build gates pass
+- [ ] Final physical USB hardware validation (only after explicit user instruction)
+- [ ] Release notes, updated HANDBOOK/PROJECT_CONTEXT, archived logs
+
+Completion: all gates pass with evidence logged; release artifacts signed and
+verified. Physical hardware test is never started automatically.
+
+## Open Decisions
+
+Tracked in `SPECIFICATION.md` Section 2.4 (desktop/theme final choice, chooser
+defaults, MOK enrollment UX, RiseupVPN/VPN-over-Tor validation, fish profile
+tweaks, Android acceleration fallback, additional providers/harnesses, project
+VM/Hackintosh validation).

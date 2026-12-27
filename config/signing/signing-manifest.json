@@ -1,0 +1,21 @@
+{
+  "boot_signing": {
+    "certificate_sha256": "D4:A1:E7:61:9A:09:55:4C:59:4D:5C:FB:F4:12:6E:FA:03:27:CD:0D:EB:A5:24:69:B7:FA:7A:EC:1F:00:99:B7",
+    "files": [
+      "boot-signing-cert.pem",
+      "boot-signing-cert.der"
+    ],
+    "key_algorithm": "RSA-4096",
+    "type": "X.509 self-signed MOK code-signing certificate"
+  },
+  "created_utc": "2026-12-27T15:51:03+00:00",
+  "note": "All documentation and code in this project are purely AI-generated.",
+  "release_signing": {
+    "files": [
+      "release-signing.pub"
+    ],
+    "public_key_sha256": "e4dfad74ce1e9cc2f97865e9d841e482dfe645da9773995408e20b23525d9dd2",
+    "type": "OpenSSL Ed25519 detached signature key"
+  },
+  "schema": 1
+}

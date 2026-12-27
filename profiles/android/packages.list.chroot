@@ -1,0 +1,6 @@
+# Note: This code is purely AI-generated.
+# Minimal Android profile skeleton.
+android-tools-adb
+android-tools-fastboot
+default-jre
+usbutils

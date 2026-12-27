@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>ARCHITECTURE</title>
+  <style>
+  /* Override pandoc default template styles */
+  html{margin:0!important}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;padding:2em;line-height:1.6;color:#1a1a1a;background:#fff;max-width:none!important;width:100%!important}
+  h1,h2,h3,h4{margin-top:1.5em;margin-bottom:0.5em}
+  code{background:#f0f0f0;padding:.2em .4em;border-radius:3px;font-size:.9em}
+  pre code{background:none;padding:0}
+  pre{background:#f5f5f5;padding:1em;border-radius:5px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;table-layout:fixed}
+  th,td{border:1px solid #ddd;padding:.5em;text-align:left;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word;white-space:normal}
+  th{background:#f0f0f0;font-weight:600;position:sticky;top:0;z-index:1}
+  th:nth-child(1),td:nth-child(1){width:4%;min-width:50px}
+  th:nth-child(2),td:nth-child(2){width:12%;min-width:120px}
+  th:nth-child(3),td:nth-child(3){width:22%;min-width:200px}
+  th:nth-child(4),td:nth-child(4){width:18%;min-width:180px}
+  th:nth-child(5),td:nth-child(5){width:44%;min-width:400px}
+  tr:nth-child(even){background:#fafafa}
+  tr:hover{background:#f0f4f8}
+  a{color:#0366d6}
+  blockquote{border-left:4px solid #ddd;padding-left:1em;color:#666}
+  @media(prefers-color-scheme:dark){
+  body{color:#e1e1e1;background:#1a1a1a}
+  code{background:#2d2d2d}
+  pre{background:#2d2d2d}
+  th{background:#2d2d2d}
+  th,td{border-color:#444}
+  a{color:#58a6ff}
+  blockquote{border-left-color:#555;color:#aaa}
+  tr:nth-child(even){background:#252525}
+  tr:hover{background:#2a2a2a}
+  }
+  /* Pandoc's own extras, kept because the template's default style block is stripped below:
+     these are the visible ones (smallcaps, column layout, pre-wrap code). */
+  code{white-space:pre-wrap}
+  span.smallcaps{font-variant:small-caps}
+  div.columns{display:flex;gap:min(4vw,1.5em)}
+  div.column{flex:auto;overflow-x:auto}
+  </style>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    document.addEventListener('DOMContentLoaded', () => {
+      // Pandoc outputs <pre class="mermaid"><code>...</code></pre>. 
+      // Mermaid expects the text directly inside the element.
+      document.querySelectorAll('pre.mermaid code').forEach((el) => {
+        const pre = el.parentElement;
+        pre.textContent = el.textContent; // Strip the code tag
+      });
+      mermaid.initialize({ 
+        startOnLoad: true,
+        theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'
+      });
+    });
+  </script>
+</head>
+<body>
+<div style="background-color: #fff3cd; color: #856404; padding: 10px 15px; margin-bottom: 20px; border-radius: 4px; border: 1px solid #ffeeba; text-align: center; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    ⚠️ Note: All documentation and code in this project are purely AI-generated.
+</div>
+<header id="title-block-header">
+<h1 class="title">ARCHITECTURE</h1>
+</header>
+<!-- HTML sibling: regenerate ONLY via the workspace docs generator script — Rule 18c left-aligned CSS. Never hand-roll pandoc. -->
+<h1 id="portable-ai-workstation-usb-architecture">Portable AI
+Workstation USB — Architecture</h1>
+<blockquote>
+<p><strong>Note:</strong> All documentation and code in this project are
+purely AI-generated.</p>
+</blockquote>
+<p><strong>Status:</strong> Architecture baseline approved and expanded
+with GUI/context-menu control, DNS privacy policy, VPN-over-Tor,
+cross-device sharing, VM/compatibility support, window modes, wallpaper
+control, application chooser, and expanded application/tool catalog.
+Core project documents and directory scaffold exist; runtime/build
+implementation is not started yet.</p>
+<hr />
+<h2 id="purpose-principles-and-scope">1. Purpose, Principles and
+Scope</h2>
+<p>This project builds a bootable, portable Linux workstation on a USB
+pendrive for AI-assisted development, Android ROM/app work,
+privacy-sensitive networking, and arbitrary user-directed computing.</p>
+<h3 id="non-negotiable-principles">1.1 Non-negotiable principles</h3>
+<ul>
+<li><strong>Freedom first.</strong> The system does not enforce laws,
+provider terms, content policies, P2P rules, destination rules, or how
+many tunnels the user opens. Those are the user’s responsibility.
+Providers may enforce their own limits in their infrastructure; the
+workstation does not pre-emptively enforce them.</li>
+<li><strong>Privacy.</strong> No telemetry, no phone-home, no mandatory
+accounts, no background AI activity, no logging of secret values, no
+hidden traffic.</li>
+<li><strong>Security by design.</strong> Encrypted persistence, signed
+boot chain, verified read-only root, vault-only secrets, fail-closed
+network namespaces.</li>
+<li><strong>User consent is architectural.</strong> Destructive actions,
+extra storage mounts, vault unlocks, and network egress are explicit
+user choices.</li>
+<li><strong>Minimal running system.</strong> Install what is needed, but
+start only essential services at boot. Optional services (Tailscale,
+Tor, VPN namespaces, rclone, containers, AI harnesses) are started on
+demand or explicitly enabled once by the user and persisted.</li>
+<li><strong>Uniformity.</strong> All AI harnesses share one rules,
+provider, model, key-scope, and egress configuration layer. Pi and
+OpenCode are the only bundled harnesses for now; more can be installed
+later from inside the booted drive.</li>
+<li><strong>GUI-first, TUI fallback.</strong> Every operation is
+available through GUI windows, tray menus, and right-click context
+menus; TUI/CLI commands remain a complete fallback and automation
+interface.</li>
+<li><strong>DNS privacy by default.</strong> The system never uses
+ISP/DHCP-provided DNS automatically under any profile; the default
+resolver is Quad9 DoH/DoT and every resolver choice is configurable
+through UI and text config.</li>
+<li><strong>User-controlled visible storage.</strong> Unmounted storage
+devices are visible in the file manager; a user click mounts read-write
+and a right-click menu offers read-only mount. Nothing auto-mounts on
+boot, login, or hotplug.</li>
+<li><strong>Effortless interoperability.</strong> Files, images, and
+media can be shared over Bluetooth, Wi-Fi/LAN, and USB with Android,
+iPhone, and other devices through integrated GUI/context-menu
+actions.</li>
+<li><strong>Portable virtual lab.</strong> Windows, Linux, Android, and
+Hackintosh VMs can run from internal, external, or pendrive storage when
+space is available, plus Wine/Proton compatibility for Windows
+apps.</li>
+</ul>
+<hr />
+<h2 id="high-level-architecture">2. High-Level Architecture</h2>
+<pre class="text"><code>┌────────────────────────────────────────────────────────────────────────┐
+│ SIGNED READ-ONLY LIVE MEDIA (SquashFS, dm-verity, Secure Boot chain)   │
+│ Debian 13 base + signed shim/GRUB/UKIs + kernel/initrd + base system   │
+│ + shell (fish default, bash fallback) + desktop options + browsers     │
+│ + Pi/OpenCode + network/vault/storage helpers + dev toolchains         │
+└────────────────────────────────────────────────────────────────────────┘
+                                  │
+┌────────────────────────────────────────────────────────────────────────┐
+│ LUKS2 (authenticated integrity) → Btrfs persistence                    │
+│ profile · vault · apps · tools · tasks · models · system-overlay       │
+│ Universal mount paths; no auto-mount of additional storage             │
+└────────────────────────────────────────────────────────────────────────┘
+                                  │
+                    ┌─────────────┴──────────────┐
+                    │      ESSENTIAL SERVICES    │
+                    │ systemd / journald         │
+                    │ NetworkManager             │
+                    │ display manager + desktop  │
+                    │ egressd (on demand)        │
+                    │ vaultd (socket activated)  │
+                    │ ai-tray (desktop session)  │
+                    └─────────────┬──────────────┘
+                                  │
+        ┌─────────────────────────┴────────────────────────────┐
+        │ ai-run / ai-net / ai-vault / ai-app / ai-remote      │
+        │ Uniform launcher for agents, browsers, apps, tools   │
+        └─────────────────────────┬────────────────────────────┘
+                                  │
+┌────────────────────────────────────────────────────────────────────────┐
+│ EGRESS FABRIC                                                           │
+│ host direct netns · airgap netns · Proton WireGuard netns ·             │
+│ RiseupVPN netns · Cloudflare WARP netns · Tor core + app netns          │
+│ Tor-over-VPN layering · fail-closed kill switch · explicit boot IPv6    │
+└────────────────────────────────────────────────────────────────────────┘</code></pre>
+<h3 id="core-cli-and-components">2.1 Core CLI and components</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egressd</code></td>
+<td>Root helper that creates/destroys namespaces, WireGuard/OpenVPN/Tor
+paths, nftables rules, DNS binds, and fail-closed routing</td>
+</tr>
+<tr class="even">
+<td><code>ai-net</code></td>
+<td>User CLI: egress status, provider config import, namespace launch
+helpers</td>
+</tr>
+<tr class="odd">
+<td><code>ai-dns</code></td>
+<td>DNS profile manager: per-profile resolver selection, leak tests,
+explicit ISP-DNS override UI</td>
+</tr>
+<tr class="even">
+<td><code>ai-control</code> / <code>ai-tray</code></td>
+<td>GUI control center and StatusNotifierItem/AppIndicator tray plus
+Waybar/panel JSON and XDG menus/context actions</td>
+</tr>
+<tr class="odd">
+<td><code>ai-run</code></td>
+<td>Universal launcher combining egress profile, vault key scope, env,
+and app/agent profile</td>
+</tr>
+<tr class="even">
+<td><code>ai-vault</code> / <code>vaultd</code></td>
+<td>Encrypted secret vault, on-demand materialization, auto-lock</td>
+</tr>
+<tr class="odd">
+<td><code>ai-browser</code></td>
+<td>Brave/Chrome/Chromium/Tor Browser launcher enforcing one
+<code>--user-data-dir</code> per egress</td>
+</tr>
+<tr class="even">
+<td><code>ai-app</code></td>
+<td>Install/remove/rollback apps in persistent <code>@apps</code>,
+session tmpfs, or <code>@system-overlay</code></td>
+</tr>
+<tr class="odd">
+<td><code>ai-chooser</code></td>
+<td>Application/category/wallpaper chooser generator and apply helper
+(HTML + CSV/XLSX)</td>
+</tr>
+<tr class="even">
+<td><code>ai-wallpaper</code></td>
+<td>Shared wallpaper picker/cycler for all desktops/WMs
+(manual/auto/random, hotkeys/context menu)</td>
+</tr>
+<tr class="odd">
+<td><code>ai-share</code></td>
+<td>Unified file/image sharing over Bluetooth, Wi-Fi/LAN, and USB with
+device detection</td>
+</tr>
+<tr class="even">
+<td><code>ai-mount</code></td>
+<td>Storage visibility and user-initiated mount helper (RW click, RO
+right-click, never auto)</td>
+</tr>
+<tr class="odd">
+<td><code>ai-vm</code></td>
+<td>VM manager for Windows/Linux/Android/Hackintosh guests on
+internal/external/pendrive storage</td>
+</tr>
+<tr class="even">
+<td><code>ai-compat</code></td>
+<td>Wine/Proton/Bottles/Lutris prefix and launcher manager for Windows
+apps</td>
+</tr>
+<tr class="odd">
+<td><code>ai-rdp</code></td>
+<td>Remote-desktop launcher (Remmina/FreeRDP, RustDesk, VNC) with no
+auto-start</td>
+</tr>
+<tr class="even">
+<td><code>ai-remote</code></td>
+<td>rclone, restic, borg, sshfs workflows; on-demand mounts only</td>
+</tr>
+<tr class="odd">
+<td><code>ai-stick</code></td>
+<td>Update, verify, backup, snapshot, wipe/factory-reset helpers</td>
+</tr>
+<tr class="even">
+<td><code>ai-agent</code></td>
+<td>Uniform AI harness adapter for Pi, OpenCode, and later installed
+harnesses</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="boot-media-integrity-and-signing">3. Boot, Media Integrity and
+Signing</h2>
+<h3 id="partitioning">3.1 Partitioning</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Partition</th>
+<th>Format</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>FAT32 EFI/boot</td>
+<td>signed shim/GRUB/UKIs, kernel, initrd, SquashFS image,
+manifests</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>LUKS2 → Btrfs</td>
+<td>encrypted persistence occupying the remainder of the drive</td>
+</tr>
+</tbody>
+</table>
+<h3 id="secure-build-environment">3.2 Secure build environment</h3>
+<ul>
+<li>Build in an isolated offline/controlled build VM or container with
+pinned Debian snapshot repositories and reproducible live-build
+inputs.</li>
+<li>Produce an SBOM, package manifest, image digest manifest, and
+detached signatures for release artifacts.</li>
+<li>Signing keys live only in the secure build environment; private
+signing keys are never placed on the pendrive or in the repository.</li>
+<li>Users can build, verify, and update the image with documented
+scripts.</li>
+</ul>
+<h3 id="boot-chain-and-tamper-protection">3.3 Boot chain and tamper
+protection</h3>
+<ul>
+<li><strong>Secure Boot enabled:</strong> shim → signed GRUB/signed UKI
+→ signed kernel and initrd → dm-verity verified read-only SquashFS root.
+User enrolls the project MOK/public certificate once. A modified
+bootloader, kernel, initrd, root image, or verified boot option fails
+signature/verity verification and is refused.</li>
+<li><strong>Non-Secure Boot:</strong> the image still boots. dm-verity
+and software signature checks still run, but firmware does not enforce
+the boot chain; the system reports this state clearly in
+<code>ai-tray</code>/<code>ai-stick status</code>.</li>
+<li><strong>Persistence integrity:</strong> LUKS2 encrypted Btrfs uses
+authenticated integrity (dm-integrity or equivalent) so offline
+modification of encrypted data is detected/refused rather than silently
+accepted.</li>
+<li><strong>Limits stated honestly:</strong> Secure Boot + dm-verity +
+authenticated LUKS protect against boot/root/persistence tampering.
+Malicious firmware, hardware implants, or physical DRAM attacks are
+outside the software threat model.</li>
+</ul>
+<h3 id="boot-modes-and-signed-override-profiles">3.4 Boot modes and
+signed override profiles</h3>
+<p>GRUB/UKI menu offers:</p>
+<ul>
+<li><strong>Ephemeral</strong> — writes only to RAM; nothing
+persists.</li>
+<li><strong>Persistent</strong> — unlock LUKS2 and use persistence
+subvolumes.</li>
+<li><strong>Snapshot</strong> — boot from a selected Btrfs snapshot; new
+changes in a fresh snapshot.</li>
+<li><strong>Rescue/Offline</strong> — minimal shell, no automatic
+network/egress services.</li>
+<li><strong>Wipe/Factory</strong> — explicit destructive confirmation
+required.</li>
+</ul>
+<p>For each mode, boot options are selectable from the signed boot
+menu:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Default</th>
+<th>Override</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>IPv6</td>
+<td><strong>Denied system-wide in all modes</strong></td>
+<td>“Enable IPv6” signed boot profile / non-Secure-Boot kernel arg
+<code>ai.ipv6=1</code></td>
+</tr>
+<tr class="even">
+<td>MAC address</td>
+<td><strong>Random MAC per boot/activation</strong></td>
+<td>“Permanent MAC” or “Stable MAC” signed boot profile / kernel arg
+<code>ai.mac=permanent</code> / <code>stable</code> /
+<code>random</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>With Secure Boot, overrides are pre-built signed UKI/GRUB option
+profiles so arbitrary unsigned kernel-command-line editing cannot weaken
+the chain.</li>
+<li>With Secure Boot disabled, the same options remain available plus
+free-form kernel command line for advanced users.</li>
+<li>IPv6 disable applies in all boot modes; the override lifts it
+globally for that boot in all modes. Egress profiles that cannot carry
+IPv6 (for example IPv4-only VPN endpoints) continue to fail closed
+rather than leak IPv6.</li>
+<li>MAC randomization applies to Wi-Fi and Ethernet interfaces by
+default through NetworkManager; permanent/stable MAC is an explicit user
+override.</li>
+<li>Overrides are per-boot unless the user explicitly saves a persistent
+override in their encrypted profile.</li>
+</ul>
+<hr />
+<h3 id="hosted-release-pipeline-and-assembly-flow">3.5 Hosted release
+pipeline and assembly flow</h3>
+<ul>
+<li><strong>Public repository:</strong> GitHub is public;
+secrets/private keys are never committed or handed to hosted runners.
+Public MOK certificate and release public key live in
+<code>config/signing/</code>.</li>
+<li><strong>Build jobs:</strong> <code>build-core.yml</code> and
+<code>build-profiles.yml</code> build unsigned component bundles on
+separate standard hosted runners (4 vCPU, 16 GB RAM, 14 GB SSD, 6-hour
+limit) and upload <code>&lt;1.9 GiB</code> chunks to draft
+releases.</li>
+<li><strong>Assembly job:</strong> <code>assemble-release.yml</code>
+downloads components on a clean runner, assembles the ISO, splits it
+into <code>&lt;1.9 GiB</code> chunks, and uploads the unsigned draft
+release. Release splits solve GitHub asset limits, not runner disk
+limits: images too large for one runner are assembled locally or on a
+self-hosted runner with external storage.</li>
+<li><strong>Local signing:</strong>
+<code>sign-published-release.sh</code> downloads only metadata, signs
+<code>SHA256SUMS</code> with the local Ed25519 key, uploads
+<code>SHA256SUMS.sig</code>, and optionally publishes the draft. Hosted
+CI never sees private keys.</li>
+<li><strong>Encrypted mirror:</strong>
+<code>sync-gdrive-release.sh</code> copies signed chunks and metadata to
+<code>gdrive-crypt:ai-pendrive/images/&lt;version&gt;/&lt;profile&gt;/</code>
+with no additional encryption layer (the remote is already
+encrypted).</li>
+<li><strong>Streaming verified fetch:</strong> <code>fetch-path</code>
+downloads chunks from GitHub or gdrive-crypt directly into one
+destination ISO, verifying each chunk and the final SHA-256 against the
+signed manifest; only small metadata is staged locally. gdrive-crypt has
+no compute, so assembly happens on a runner or local/external-disk host,
+not inside gdrive.</li>
+</ul>
+<hr />
+<h2 id="storage-architecture">4. Storage Architecture</h2>
+<h3 id="universal-storage-model">4.1 Universal storage model</h3>
+<p>Persistent storage is one LUKS2/Btrfs pool exposed through clear,
+stable paths so desktop, terminal, apps, containers, and AI harnesses
+all see the same data:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Path</th>
+<th>Subvolume</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>/persist</code></td>
+<td>Btrfs root</td>
+<td>Stable entry point to all persistent subvolumes</td>
+</tr>
+<tr class="even">
+<td><code>$HOME</code></td>
+<td><code>@profile</code></td>
+<td>User home, configs, desktop/browser profiles, documents</td>
+</tr>
+<tr class="odd">
+<td><code>/opt/ai/apps</code></td>
+<td><code>@apps</code></td>
+<td>User/AI-installed apps and wrappers</td>
+</tr>
+<tr class="even">
+<td><code>/opt/ai/tools</code></td>
+<td><code>@tools</code></td>
+<td>Persistent toolchains, SDKs, AVDs, containers</td>
+</tr>
+<tr class="odd">
+<td><code>/var/lib/ai/tasks</code></td>
+<td><code>@tasks</code></td>
+<td>Task artifacts/snapshots/transcripts</td>
+</tr>
+<tr class="even">
+<td><code>/var/lib/ai/models</code></td>
+<td><code>@models</code></td>
+<td>Optional local models</td>
+</tr>
+<tr class="odd">
+<td><code>/persist/mounts</code></td>
+<td><code>@profile/mounts</code></td>
+<td>User-created mount points for rclone/sshfs</td>
+</tr>
+<tr class="even">
+<td><code>/mnt/&lt;label&gt;</code></td>
+<td>user-mounted storage</td>
+<td>Additional internal/external drives, models, datasets</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>General persistent data is accessible to all user-run apps/agents
+under normal user permissions; there is no per-harness or per-app hidden
+storage silo.</li>
+<li>Only secrets remain vault-scoped; storage itself is universal.</li>
+<li>Containers/namespaces receive explicit bind mounts of selected
+persistent directories.</li>
+<li><code>@system-overlay</code> is an optional persistent system layer
+for system-wide packages, with snapshot/rollback; normal installs go to
+<code>@apps</code> or <code>@tools</code>.</li>
+</ul>
+<h3 id="additional-drives-and-file-manager-visibility">4.2 Additional
+drives and file-manager visibility</h3>
+<ul>
+<li>Any additional internal or external pendrive/hard drive/storage
+connected to the machine can be mounted by the user for models,
+datasets, build trees, VMs, or other content.</li>
+<li><strong>Nothing is auto-mounted</strong> by the system, desktop, or
+AI. Device icons appear in the file manager and device list as unmounted
+volumes.</li>
+<li><strong>Single click / primary action</strong> on an unmounted
+device performs a user-initiated read-write mount (with LUKS passphrase
+prompt if encrypted).</li>
+<li><strong>Right-click context menu</strong> offers
+<code>Mount read-write</code>, <code>Mount read-only</code>,
+<code>Unmount</code>, <code>Open in file manager</code>, and
+<code>Share via ai-share</code>.</li>
+<li>Mounted storage is accessible through
+<code>/mnt/&lt;label&gt;</code> and can be selected as a
+model/data/toolchain/VM location for any app, agent, or VM. Standard
+user permissions apply; system-wide mounts require explicit
+authorization.</li>
+<li>udisks2/GVFS provide device discovery and mount computation;
+<code>ai-mount</code> and file-manager actions expose the same behavior
+in GUI and TUI fallback, and never mount automatically on attach, boot,
+or login.</li>
+</ul>
+<h3 id="vault-storage">4.3 Vault storage</h3>
+<p><code>@vault</code> lives inside encrypted persistence but adds a
+second layer: every secret is an <strong>age</strong> envelope. Only an
+authorized task receives materialized values in
+<code>/run/ai-vault</code> tmpfs (<code>0700</code> root/vault helper)
+or environment injection. The vault locks on idle or logout and wipes
+tmpfs material.</p>
+<hr />
+<h2 id="network-and-egress-architecture">5. Network and Egress
+Architecture</h2>
+<h3 id="defaults">5.1 Defaults</h3>
+<ul>
+<li>Host is normal and <strong>direct</strong> by default; no
+VPN/Tor/Tailscale starts at boot.</li>
+<li><strong>IPv6 denied by default</strong> system-wide; boot override
+can enable it for all modes as described in Section 3.</li>
+<li><strong>Random MAC by default</strong> for all network interfaces;
+boot override available.</li>
+<li>Tor, VPNs, and Tailscale are on-demand services.</li>
+<li><strong>ISP/DHCP DNS is never used automatically</strong> under any
+profile. Default DNS is Quad9 DoH/DoT; every resolver is explicitly
+selectable in GUI/text config. The only way ISP DNS is used is an
+explicit per-profile manual selection in the UI or text config, with a
+clear warning label.</li>
+<li>Fail-closed: if a tunnel inside a namespace drops, the namespace
+ends up with no route and no DNS; apps cannot fall back to the host’s
+direct network or DHCP/ISP DNS.</li>
+</ul>
+<h3 id="namespace-fabric">5.2 Namespace fabric</h3>
+<pre class="text"><code>HOST NETNS (direct, normal network)
+  wlan0 / eth0 ── NetworkManager ── normal internet
+        │
+        ├── airgap: loopback only
+        ├── vpn:proton:&lt;config&gt;       WireGuard only, provider DNS only if selected
+        ├── vpn:riseup                 official RiseupVPN client/OpenVPN only
+        ├── vpn:warp                   WireGuard via wgcf only
+        ├── tor-core (direct or inside a VPN namespace)
+        │     └── tor-app netns: TCP+DNS to Tor proxy only, UDP/IPv6 blocked
+        ├── tor+vpn:&lt;provider&gt;         Tor-over-VPN: app → VPN → Tor
+        └── vpn+tor:&lt;provider&gt;         VPN-over-Tor: app → Tor → VPN (TCP only)</code></pre>
+<ul>
+<li>Each VPN namespace contains only its tunnel interface as default
+route; physical interfaces are not visible inside.</li>
+<li>WireGuard/OpenVPN provider keys/configs live in
+<code>@vault/net/</code> and are materialized root-only into
+<code>/run/ai-net/</code>.</li>
+<li>DNS is per-namespace via bind-mounted resolver config; no DNS leak
+to host or ISP/DHCP resolver.</li>
+<li><strong>Tor is universal, not only for Pi.</strong> Any app, CLI,
+browser, agent, git, rclone, package tool, or script can run via
+<code>ai-run --net tor -- &lt;command&gt;</code>, through Tor’s
+proxy-only namespace; Tor Browser and Brave Tor launches use the same
+fabric.</li>
+<li><strong>Tor-over-VPN</strong>
+(<code>tor+vpn:&lt;provider&gt;</code>) routes app → VPN namespace →
+Tor. ISP sees the VPN; Tor exit sees the VPN exit.</li>
+<li><strong>VPN-over-Tor</strong>
+(<code>vpn+tor:&lt;provider&gt;</code>) routes app → Tor → VPN. This
+requires a TCP-capable VPN transport (for example OpenVPN TCP or a
+reviewed TCP proxy/tunnel); WireGuard UDP cannot traverse Tor directly
+and must fail closed rather than bypass Tor. UI labels clearly describe
+the privacy difference; both profiles are supported.</li>
+<li>Tor app namespaces allow TCP and DNS through Tor; UDP fails closed
+because Tor does not carry UDP; no direct fallback exists.</li>
+</ul>
+<h3 id="initial-providers">5.3 Initial providers</h3>
+<p>Only these providers are in scope now; the provider adapter layer
+remains extensible for future providers:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Provider</th>
+<th>Integration</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Proton VPN</strong></td>
+<td>Import manual WireGuard configs into vault; native WireGuard
+adapter</td>
+<td>WireGuard only in system; provider, not the system, enforces
+plan/server limits</td>
+</tr>
+<tr class="even">
+<td><strong>RiseupVPN</strong></td>
+<td>Official Debian <code>riseup-vpn</code> package; client-managed
+adapter in dedicated namespace</td>
+<td>Confirmed “Rise = RiseupVPN”; OpenVPN-based; QEMU validation
+required</td>
+</tr>
+<tr class="odd">
+<td><strong>Tor</strong></td>
+<td><code>tor</code> + <code>privoxy</code> + <code>torsocks</code>;
+direct or inside VPN</td>
+<td>Universal egress profile for all apps and all DNS/TCP traffic</td>
+</tr>
+<tr class="even">
+<td><strong>Cloudflare WARP</strong></td>
+<td><code>wgcf</code>-generated WireGuard config stored in vault</td>
+<td>Encrypted transport; UI labels it as WARP, not an anonymity VPN</td>
+</tr>
+</tbody>
+</table>
+<p>No system-side enforcement of Proton Free plan limits, connection
+counts, server restrictions, P2P restrictions, or content policy. If the
+provider’s infrastructure refuses or limits a connection, that is the
+provider’s action, not the system’s. No other third-party VPN providers
+are bundled in the initial build; they can be added later as
+adapters/apps.</p>
+<h3 id="tailscale">5.4 Tailscale</h3>
+<ul>
+<li>Tailscale is <strong>installed by default</strong>.</li>
+<li><code>tailscaled</code> and <code>tailscale up</code> do
+<strong>not</strong> start at boot.</li>
+<li>The user enables/starts it after boot when needed; persistent boot
+enablement or saved configuration can be configured once from within the
+booted drive.</li>
+<li>Tailscale is an overlay tool, not a substitute for egress profiles;
+the user decides how to combine them.</li>
+</ul>
+<h3 id="dns-privacy-and-resolver-policy">5.5 DNS privacy and resolver
+policy</h3>
+<ul>
+<li><strong>Never automatic ISP/DHCP DNS.</strong>
+NetworkManager/connection profiles, DHCP leases, and IPv6 RDNSS/RA DNS
+are ignored for resolver selection in all profiles. The manager uses
+only explicit per-profile resolver configuration from
+<code>/persist/profile/network/dns.yaml</code> (generated/edited through
+UI or text config).</li>
+<li><strong>Default:</strong> Quad9 DoH/DoT (privacy-respecting,
+globally accessible anycast).</li>
+<li><strong>Selectable resolvers:</strong> Quad9, Cloudflare, Google,
+Mullvad, NextDNS, custom DoH/DoT/plain resolver, and a clearly labelled
+explicit ISP DNS option available only through manual UI/text selection
+with a warning.</li>
+<li><strong>VPN profiles:</strong> a VPN provider DNS may be used only
+when that profile is explicitly configured to use it; otherwise the
+selected privacy resolver is used over the VPN tunnel. No silent
+fallback to host/ISP resolver.</li>
+<li><strong>Tor profiles:</strong> use Tor’s internal name resolution
+(<code>socks5h</code> remote DNS for proxy-aware apps; Tor DNSPort /
+transparent redirect for non-proxy-aware apps). Local resolver access
+and UDP/53 or unapproved TCP/53 are blocked; public DNS servers are
+unreachable inside the Tor namespace.</li>
+<li><strong>Failure behavior:</strong> if the selected resolver is
+unavailable, DNS fails closed with a visible UI/tray error; it never
+falls back to DHCP/ISP DNS. Leak tests (<code>ai-net test-leak</code>,
+GUI Network Doctor) verify resolver identity, route, IPv6, and port-53
+behavior.</li>
+<li><strong>UI parity:</strong> resolver choice, per-profile override,
+custom resolver entry, and leak tests are available through
+<code>ai-control</code>/<code>ai-dns</code> GUI and TUI.</li>
+</ul>
+<hr />
+<h2 id="ai-runtime-and-uniform-configuration">6. AI Runtime and Uniform
+Configuration</h2>
+<h3 id="bundled-harnesses">6.1 Bundled harnesses</h3>
+<ul>
+<li><strong>Pi</strong> and <strong>OpenCode</strong> only for now.</li>
+<li>Additional harnesses (for example other agent CLIs) are installed
+later from inside the booted pendrive through <code>ai-app</code>,
+without rebuilding the image.</li>
+</ul>
+<h3 id="one-universal-ai-configuration">6.2 One universal AI
+configuration</h3>
+<p>A single canonical layer supplies rules, providers, models, key
+scopes, and egress profile choices to every harness:</p>
+<pre class="text"><code>/etc/ai/                      read-only image defaults
+/persist/profile/ai/          user canonical config
+  rules/                      shared AGENTS.md and system/task rules
+  providers.yaml              provider base URLs and model catalog
+  keys.yaml                   vault key IDs only, never secret values
+  profiles.yaml               named profiles: direct, vpn, tor, tor+vpn, vpn+tor
+  network/dns.yaml            resolver selection per profile (never DHCP/ISP auto)
+  mcp/                        shared MCP server definitions
+/run/ai-vault/                ephemeral secret materialization only</code></pre>
+<ul>
+<li><code>ai-agent</code> adapts the canonical config into each
+harness’s native config/env at launch, so Pi, OpenCode, and future
+installed harnesses share the same rules, provider endpoints, model
+catalog, key references, network profile, and tool environment.</li>
+<li>Adding a harness later means adding a thin adapter under the same
+policy; per-harness duplicate rules/keys are avoided.</li>
+<li>AI tool execution, browser automation, MCP servers, and CLI helpers
+go through <code>ai-run</code> and therefore inherit the selected egress
+and key scope.</li>
+<li>The system does not add content filters or provider-policy
+enforcement to AI tools; user instructions and applicable law remain the
+user’s responsibility. Workspace-level consent rules for destructive
+actions and external mounts still apply to the agent as an operator
+policy.</li>
+</ul>
+<h3 id="example-launches">6.3 Example launches</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-run</span> <span class="at">--net</span> direct       <span class="at">--agent</span> pi</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-run</span> <span class="at">--net</span> vpn:proton   <span class="at">--agent</span> pi</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-run</span> <span class="at">--net</span> tor          <span class="at">--agent</span> pi</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-run</span> <span class="at">--net</span> tor+vpn:warp <span class="at">--agent</span> pi</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-run</span> <span class="at">--net</span> vpn+tor:proton <span class="at">--agent</span> pi</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-run</span> <span class="at">--net</span> vpn:riseup   <span class="at">--agent</span> opencode</span></code></pre></div>
+<p>Profiles pin their allowed provider-key set; Tor-only keys are
+injected only in Tor/Tor-over-VPN profiles; VPN-required keys only in
+VPN profiles.</p>
+<hr />
+<h2 id="shell-environment">7. Shell Environment</h2>
+<h3 id="default-shell-fish">7.1 Default shell: fish</h3>
+<p>The current <code>~/.config/fish/config.fish</code> is chosen as the
+baseline fish profile, adapted for the portable image:</p>
+<ul>
+<li>empty greeting (<code>fish_greeting = ""</code>);</li>
+<li><code>EDITOR</code>/<code>VISUAL=vim</code>;</li>
+<li><code>fish_add_path</code> for <code>~/.local/bin</code>,
+<code>~/.opencode/bin</code>, <code>~/.bun/bin</code>;</li>
+<li>oh-my-posh with the <code>kali.omp.json</code> theme (theme asset
+bundled in the image);</li>
+<li><code>LESSOPEN</code>/<code>less -R</code> configuration;</li>
+<li><code>NODE_OPTIONS</code> heap setting;</li>
+<li>Pi TUI terminal sanity reset hook;</li>
+<li>key loading replaced by the vault-aware hook (no plaintext
+<code>~/.keys</code>).</li>
+</ul>
+<p><strong>Suggested improvement over the current profile:</strong> make
+the Node heap bound conditional on available RAM (for example 4 GB only
+when total RAM &gt;= 8 GB, otherwise 2 GB/1 GB) rather than
+unconditionally setting 4 GB on a portable image that may run on
+low-memory hardware. Keep the rest of the profile intact unless the user
+later chooses another theme.</p>
+<h3 id="bash-fallback">7.2 Bash fallback</h3>
+<ul>
+<li>Bash remains installed as the fallback and rescue shell.</li>
+<li>System scripts target bash/POSIX shell; fish is default for the
+interactive user session, not a hard dependency for boot or
+recovery.</li>
+<li>Rescue mode and root emergency shell use bash.</li>
+<li><code>/bin/sh</code> remains available for POSIX scripts.</li>
+</ul>
+<hr />
+<h2 id="desktop-window-managers-menu-theme-wallpapers-and-tray">8.
+Desktop, Window Managers, Menu, Theme, Wallpapers and Tray</h2>
+<h3 id="desktop-and-window-manager-profiles">8.1 Desktop and
+window-manager profiles</h3>
+<p>All desktop/WM options are included as supported, properly configured
+profiles, using stable and widely used tooling. Final default/theme
+choice is selected during the theme/application selection phase,
+informed by upstream documentation, GitHub activity, Reddit r/unixporn,
+and wider research.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Session</th>
+<th>Menu/launcher</th>
+<th>Tray integration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Xfce 4.20</td>
+<td>X11/Xfce</td>
+<td>Whisker menu + XDG entries</td>
+<td>StatusNotifier/AppIndicator panel plugin + <code>ai-tray</code></td>
+</tr>
+<tr class="even">
+<td>KDE Plasma 6</td>
+<td>Wayland</td>
+<td>Kickoff + XDG entries</td>
+<td>Plasma system tray + <code>ai-tray</code> SNI</td>
+</tr>
+<tr class="odd">
+<td>Sway</td>
+<td>Wayland</td>
+<td>Wofi/fuzzel + XDG entries</td>
+<td>Waybar tray module + <code>ai-tray</code> SNI/JSON</td>
+</tr>
+<tr class="even">
+<td>Hyprland</td>
+<td>Wayland</td>
+<td>Wofi/rofi/fuzzel + XDG entries</td>
+<td>Waybar tray module + <code>ai-tray</code> SNI/JSON</td>
+</tr>
+</tbody>
+</table>
+<h3 id="window-management-modes">8.2 Window management modes</h3>
+<p>Every desktop/WM profile exposes a consistent mode switcher through
+tray, context menus, and hotkeys; the default mode is <strong>Free
+(KDE-like)</strong>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mode</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Free (default)</strong></td>
+<td>Floating/snapping windows placed freely, with optional tiling zones
+— not forced tiling; KDE-like default</td>
+</tr>
+<tr class="even">
+<td><strong>Floating</strong></td>
+<td>Strict floating workflow without automatic tiling</td>
+</tr>
+<tr class="odd">
+<td><strong>Tiled</strong></td>
+<td>Automatic tiling layouts (master-stack, grid, spiral/dwindle where
+supported)</td>
+</tr>
+<tr class="even">
+<td><strong>Other/layout modes</strong></td>
+<td>WM-specific stacking, monocle, fullscreen, and named layouts exposed
+in the same menu</td>
+</tr>
+</tbody>
+</table>
+<p>Per-WM implementation uses native features where available and
+documented helper scripts/plugins where needed; mode selection and
+hotkeys are represented in shared settings so switching desktops
+preserves the chosen behavior profile.</p>
+<h3 id="gui-first-control-plane-and-context-menus">8.3 GUI-first control
+plane and context menus</h3>
+<ul>
+<li>Everything is accessible through GUI windows, tray menus, and
+right-click context menus; TUI/CLI <code>ai-*</code> commands remain
+full-power fallbacks.</li>
+<li><code>ai-control</code> provides central GUI pages: Network/Egress,
+DNS, Vault, Storage &amp; Mounts, File Sharing, Browsers, AI
+Agents/Harnesses, Remote Desktop, VMs, Windows Compatibility,
+Applications/Chooser, Themes &amp; Wallpapers, Backups, Updates, and
+Diagnostics.</li>
+<li>Right-click contexts are added to desktop, file manager, tray, menu
+entries, device icons, archives, images, documents, and media files:
+e.g., open in app, run under egress profile, mount RO/RW, share via
+Bluetooth/Wi-Fi/USB, convert document, view image, scan/repair, and send
+to VM.</li>
+<li><code>ai-tray</code> implements StatusNotifierItem/AppIndicator over
+D-Bus plus a fallback standalone GTK/Qt control window and CLI status
+output, so it works on Xfce, KDE, Sway, and Hyprland even when panel
+tray modules differ.</li>
+<li>XDG desktop entries and menu integration are shared across all
+desktops.</li>
+<li>Legacy X11/XWayland support is retained for Tor Browser, older apps,
+and no-GPU environments.</li>
+</ul>
+<h3 id="theme-application-chooser-and-wallpapers">8.4 Theme, application
+chooser and wallpapers</h3>
+<ul>
+<li>A selection phase provides an <strong>HTML form</strong> and
+<strong>CSV/XLSX spreadsheet</strong>
+(<code>config/chooser/applications.html</code>,
+<code>config/chooser/applications.csv</code>) listing categories with
+candidates and default choices: file managers, text editors, coding
+editors/IDEs, TUI apps, GUI apps, video players, music players,
+browsers, image viewers, document apps, communication apps, remote
+desktop tools, terminal emulators, sharing tools, VM/compat tools,
+etc.</li>
+<li>Each row includes drop-in boxes for a <strong>custom application
+name</strong> and <strong>custom link/URL</strong>; selections feed
+<code>ai-chooser</code> and the profile generator.</li>
+<li>A shared wallpaper folder (<code>assets/wallpapers/</code>) is read
+by every desktop and WM profile. Users can manually cycle
+next/previous/random or enable timed automatic cycling through context
+menu, tray, hotkeys, or <code>ai-wallpaper</code>.</li>
+<li>Shared theme assets, icon sets, cursor sets, fonts, menu structure,
+and wallpaper integration are prepared so every desktop presents the
+same AI launchers, egress menus, vault status, network doctor, and
+storage controls.</li>
+<li>Final desktop/theme defaults remain selectable through the chooser
+and the signed build profile; no desktop lock-in is introduced.</li>
+</ul>
+<hr />
+<h2 id="browsers-and-applications">9. Browsers and Applications</h2>
+<h3 id="initial-browsers">9.1 Initial browsers</h3>
+<p>The image includes initially:</p>
+<ul>
+<li><strong>Google Chrome</strong> (official Google Debian
+package/repository; redistribution terms reviewed at build time)</li>
+<li><strong>Chromium</strong> (Debian package)</li>
+<li><strong>ungoogled-chromium</strong> (pinned community
+build/repository, signature verified)</li>
+<li><strong>Brave Browser</strong> (official Debian
+repository/package)</li>
+<li><strong>Tor Browser</strong> (official bundled release, signature
+verified)</li>
+</ul>
+<p>Additional browsers can be installed later inside the booted pendrive
+through <code>ai-app</code> or the package manager, with all security
+and signature checks.</p>
+<h3 id="per-egress-browser-isolation">9.2 Per-egress browser
+isolation</h3>
+<ul>
+<li>Each egress gets its own browser <code>--user-data-dir</code>:</li>
+</ul>
+<pre class="text"><code>/persist/profile/browser/&lt;browser&gt;/direct/
+/persist/profile/browser/&lt;browser&gt;/proton/
+/persist/profile/browser/&lt;browser&gt;/riseup/
+/persist/profile/browser/&lt;browser&gt;/warp/
+/persist/profile/browser/&lt;browser&gt;/tor/
+/persist/profile/browser/&lt;browser&gt;/tor-vpn-&lt;provider&gt;/
+/persist/profile/browser/&lt;browser&gt;/vpn-over-tor-&lt;provider&gt;/</code></pre>
+<ul>
+<li><code>ai-browser</code> enforces a distinct
+<code>--user-data-dir</code> and checks process ownership so a browser
+launched in one egress never attaches to a process in another
+egress.</li>
+<li>Menu entries exist for each initial browser and egress profile; Tor
+Browser is the primary Tor browser, while Chrome/Chromium/Brave can also
+be launched through the Tor egress profile.</li>
+<li>Browser profiles persist in encrypted <code>@profile</code>.
+Migration from another machine is explicit user action, never
+automatic.</li>
+<li>No browser VPN extension is required or enabled by default; egress
+is selected at the OS namespace level. Brave’s built-in Tor window still
+works and, when Brave is launched inside a VPN namespace, it becomes
+Tor-over-VPN.</li>
+</ul>
+<h3 id="applications">9.3 Applications</h3>
+<ul>
+<li><code>ai-app install</code> supports CLI binaries,
+Python/Node/Bun/Go/Rust projects, AppImages, extracted <code>.deb</code>
+payloads, containers via Podman, and GUI apps with <code>.desktop</code>
+entries and systemd user services.</li>
+<li>Install modes: <strong>persistent</strong> (<code>@apps</code>),
+<strong>session</strong> (tmpfs, discarded on reboot),
+<strong>system</strong> (<code>@system-overlay</code>,
+snapshot/rollback).</li>
+<li>App manifests declare egress and key needs; launchers invoke through
+<code>ai-run</code> so apps get the selected egress and vault
+scope.</li>
+<li>A complete planned GUI/TUI catalog lives in
+<code>TOOLS-AND-APPLICATIONS.md</code> and in the chooser
+(<code>config/chooser/applications.html</code>,
+<code>applications.csv</code>).</li>
+<li><strong>TUI defaults:</strong> Vim is the default TUI editor; Yazi
+is the default TUI file-manager candidate (ranger/nnn/mc selectable);
+TUI document readers include glow/mdcat/bat, pdftotext+less, chafa/viu,
+and w3m.</li>
+<li><strong>File managers:</strong> GUI — Thunar (Xfce default), Dolphin
+(KDE), plus chooser-selectable alternatives; TUI —
+Yazi/ranger/nnn/mc.</li>
+<li><strong>Editors/IDEs:</strong> GUI — Kate, Mousepad/gedit-class
+editors; coding — <strong>VSCodium and VS Code side by side</strong>
+where packaging allows, plus Cursor, Zed, JetBrains Toolbox, Android
+Studio in the chooser. TUI — Vim default, Neovim, Helix, Emacs, nano. AI
+extensions/assistants use vault credentials and selected egress
+profiles; Pi/OpenCode remain first-class harnesses.</li>
+<li><strong>Documents/images/media:</strong> LibreOffice, Okular,
+Zathura, Evince, Calibre; Pandoc, headless LibreOffice conversion,
+ebook-convert, Poppler, qpdf, Ghostscript, Tesseract, ImageMagick.
+Lightweight image viewer candidates qimgv/nomacs (default chosen in
+chooser), imv/nsxiv/feh, and chafa/viu TUI; codecs cover
+WebP/AVIF/HEIF/JPEG XL/RAW/TIFF/SVG. Video: mpv (default), VLC, Haruna
+selectable; music: Audacious/Strawberry GUI and cmus/ncmpcpp TUI.</li>
+<li><strong>Communication:</strong> Telegram Desktop, Discord, Element,
+additional Matrix clients (Fractal, Nheko, SchildiChat, Cinny, Gomuks),
+<strong>Signal Desktop</strong>, WeeChat (IRC TUI), and Mattermost
+listed in the chooser. irssi is not included. Apps launch under the
+chosen egress profile with vault-held credentials.</li>
+<li><strong>Terminal emulators:</strong> Konsole, Xfce Terminal, foot,
+Alacritty, WezTerm and similar chooser options; shell defaults remain
+fish with bash fallback.</li>
+</ul>
+<h3 id="remote-desktop">9.4 Remote desktop</h3>
+<ul>
+<li><strong>Remmina + FreeRDP</strong> for RDP/VNC/SPICE client access;
+<strong>RustDesk</strong> for self-hostable remote desktop
+client/server; <strong>TigerVNC</strong> and <code>wayvnc</code> where
+appropriate.</li>
+<li>Launchable from <code>ai-control</code>, application menu, and
+context menus; exposed through <code>ai-rdp</code>. Remote-desktop
+server daemons do not auto-start at boot and require explicit user
+enablement.</li>
+</ul>
+<h3 id="cross-device-file-sharing">9.5 Cross-device file sharing</h3>
+<p><code>ai-share</code> and file-manager/desktop context menus provide
+one integrated sharing workflow for files, images, and media:</p>
+<ul>
+<li><strong>Wi-Fi/LAN:</strong> LocalSend as primary cross-platform
+transfer (Android, iPhone, Linux, macOS, Windows), KDE Connect/GSConnect
+for Android integration, and PairDrop/OpenDrop browser-based
+fallback.</li>
+<li><strong>Bluetooth:</strong> BlueZ + Blueman + OBEX
+(<code>obexd</code>) send/receive; practical for Android and desktop
+peers. iPhone Bluetooth file-transfer limitations are documented rather
+than hidden.</li>
+<li><strong>USB:</strong> Android MTP via
+<code>mtp-tools</code>/GVFS/gvfs-mtp/jmtpfs/go-mtpfs; iPhone via
+<code>libimobiledevice</code>/<code>usbmuxd</code>/<code>ifuse</code>;
+USB mass storage appears unmounted and follows the user-mount policy in
+Section 4.2.</li>
+<li><strong>TUI/CLI fallback:</strong> croc, qrcp, magic-wormhole as
+selectable tools, and Samba/smbclient/SSHFS/NFS helpers where
+configured.</li>
+<li>Context menu actions: <code>Share via Bluetooth</code>,
+<code>Share on Wi-Fi/LAN</code>, <code>Send to   device</code>,
+<code>Receive from device</code>, and <code>Mount for transfer</code>;
+transfer status is visible in tray/UI.</li>
+</ul>
+<h3 id="virtual-machines-and-windows-compatibility">9.6 Virtual machines
+and Windows compatibility</h3>
+<ul>
+<li><strong>VM stack:</strong> QEMU/KVM with libvirt, virt-manager,
+optional GNOME Boxes, OVMF/UEFI, TPM emulation (swtpm), virtio drivers,
+SPICE/remote viewer, and required kernel modules/options
+(<code>kvm</code>, <code>kvm_intel</code>/<code>kvm_amd</code>, virtio,
+vhost, bridge/tap/tun, USB passthrough, optional VFIO). Host kernel
+includes virtualization and container features needed by the build.</li>
+<li><strong>Guest operating systems:</strong> Windows, Linux
+distributions, Android (Android-x86/emulator/Waydroid-compatible
+options), and Hackintosh/macOS guests. macOS guests are not distributed;
+user supplies installation media and is responsible for Apple
+licensing/hardware requirements and compatible virtualized hardware
+configuration.</li>
+<li><strong>Storage locations:</strong> VM disks can live on the
+internal pendrive (<code>@tools/vms</code>), a mounted external drive,
+or a second pendrive when space is available. Storage is selected
+through <code>ai-vm</code>/GUI; remounted devices remain user-controlled
+and never auto-mounted. Snapshots, clone, import, and export are
+supported; storage space checks and warnings are shown before
+creation.</li>
+<li><strong>Performance features:</strong> virtio, nested
+virtualization, multi-queue, USB/GPU passthrough where hardware supports
+it, optional Looking Glass for low-latency guest display; TPM/Secure
+Boot support for Windows 11 guests.</li>
+<li><strong>Windows apps without a full VM:</strong> Wine, Winetricks,
+Bottles, Lutris, Steam Play/Proton, DXVK/VKD3D, Vulkan drivers and
+Proton-GE as selectable. Bottles/ Lutris provide managed prefixes; VMs
+with GPU passthrough are documented as the stronger isolation option for
+untrusted or incompatible Windows software.</li>
+<li>Compatibility layers and VMs launch only on user action; no guest
+starts automatically at boot.</li>
+</ul>
+<hr />
+<h2 id="development-toolchains-and-android">10. Development Toolchains
+and Android</h2>
+<h3 id="core-languagetoolchain-baseline">10.1 Core language/toolchain
+baseline</h3>
+<p>Definitely included:</p>
+<ul>
+<li><strong>C / C++:</strong> GCC, Clang/LLVM/lld, CMake, Make, Ninja,
+Meson, pkg-config, GDB, strace, ccache.</li>
+<li><strong>Rust:</strong> rustup/rustc/cargo, clippy, rustfmt,
+cross/release tooling.</li>
+<li><strong>JavaScript/TypeScript:</strong> Node 24, pnpm, Bun,
+TypeScript, build tooling.</li>
+<li><strong>Python:</strong> Python 3.13, uv, pipx, virtualenv, common
+build headers.</li>
+<li><strong>Java / Kotlin:</strong> Temurin 17 and 21, Kotlin,
+Gradle.</li>
+<li><strong>PHP, HTML, CSS:</strong> PHP, Composer, HTML/CSS
+tooling.</li>
+<li><strong>Shell:</strong> fish (default), bash (fallback), plus
+scripting utilities.</li>
+<li><strong>Database languages/tools:</strong> PostgreSQL,
+MariaDB/MySQL, SQLite, Redis, MongoDB, plus CLI clients/drivers;
+Oracle/SQL Server clients only where licensing or drivers permit
+(otherwise installable later).</li>
+<li><strong>Other major languages:</strong> Go, Ruby, Lua, Perl,
+C#/.NET, R, Scala, Elixir/ Erlang, Dart/Flutter available in the full
+dev profile or installable later.</li>
+</ul>
+<h3 id="android-rom-and-app-development">10.2 Android ROM and app
+development</h3>
+<ul>
+<li>Android SDK + NDK: <code>cmdline-tools</code>,
+<code>platform-tools</code>, <code>adb</code>, <code>fastboot</code>,
+<code>build-tools</code>, multiple API platforms, system images,
+CMake/NDK toolchains.</li>
+<li><strong>Android Studio</strong> optional/large; core build works
+with command-line SDK + Gradle. Can be installed later via
+<code>ai-app</code>.</li>
+<li><strong>Virtual Android for testing:</strong> Android Emulator (AVD)
+with KVM acceleration and SwiftShader fallback; AVD images and SDK
+stored under <code>/opt/ai/tools</code>. Waydroid (container-based
+Android) can be added as an optional test runtime where the kernel
+supports it.</li>
+<li>AOSP/ROM dependencies: <code>repo</code>, <code>git</code>,
+<code>git-lfs</code>, <code>curl</code>, <code>rsync</code>,
+<code>unzip</code>, <code>bc</code>, <code>bison</code>,
+<code>flex</code>, <code>libxml2-utils</code>, <code>zip</code>,
+<code>zlib1g-dev</code>, <code>libssl-dev</code>, <code>ccache</code>,
+<code>rsync</code>, <code>openjdk</code>, <code>gcc/clang</code>,
+<code>ninja</code>, <code>make</code>, <code>python3</code>.</li>
+<li>Android toolchains and ROM trees can use additional user-mounted
+storage for space; nothing is mounted automatically.</li>
+</ul>
+<h3 id="apple-platform-development-iosmacos">10.3 Apple platform
+development (iOS/macOS)</h3>
+<ul>
+<li>Swift, Clang/Objective-C, SwiftPM, and supporting build tools are
+provided for cross-platform/Apple-oriented source development.</li>
+<li>Full iOS/macOS builds, signing, and simulators require Xcode on
+macOS, which cannot legally/technically run in this Linux image. The
+workstation supports remote builds by connecting to a user-provided Mac
+over SSH/Tailscale when the user enables them; it is not bundled.
+Running macOS in a VM is separate from Apple platform compile tooling
+and remains the user’s legal/hardware responsibility.</li>
+</ul>
+<h3 id="linux-bsd-qubes-debian-and-gentoo-development-tooling">10.4
+Linux, BSD, Qubes, Debian and Gentoo development tooling</h3>
+<ul>
+<li><strong>Core/kernel:</strong> build-essential, GCC, Clang/LLVM/LLD,
+kernel headers/source, gdb/lldb, strace/ltrace, perf, bpftrace, pahole,
+sparse, coccinelle, checkpatch, cmake, meson, ninja, pkg-config, git,
+quilt, patch, ccache.</li>
+<li><strong>Debian:</strong> dpkg-dev, debhelper, devscripts,
+debootstrap, sbuild, pbuilder, lintian, piuparts where practical.</li>
+<li><strong>RPM/Gentoo:</strong> rpmbuild, mock, rpmdevtools; Gentoo
+catalyst and Portage/stage tooling documented for isolated build
+environments.</li>
+<li><strong>Qubes:</strong> Qubes builder/Qubes-builder-v2 tooling
+prepared for use in a dedicated build VM/container; dom0/Qrexec packages
+are not installed into the live image.</li>
+<li><strong>BSD:</strong> bmake, Clang/LLD, QEMU system emulation, BSD
+development notes and procedures; BSD builds run in isolated
+VMs/containers.</li>
+<li><strong>Isolation:</strong> Podman/Distrobox/Buildah,
+libvirt/QEMU/virt-manager; heavy or distro-specific builds run in
+VMs/containers rather than mutating the live workstation system.</li>
+</ul>
+<hr />
+<h2 id="package-and-component-inventory">11. Package and Component
+Inventory</h2>
+<h3 id="boot-security-and-base">11.1 Boot, security and base</h3>
+<ul>
+<li>Debian 13 live-build, Linux kernel, firmware,
+firmware-linux-free/nonfree as permitted, <code>systemd</code>,
+<code>systemd-boot</code>/GRUB/shim,
+<code>dm-verity</code>/<code>veritysetup</code>,
+<code>cryptsetup</code>, <code>btrfs-progs</code>,
+<code>nftables</code>, <code>iproute2</code>, <code>polkit</code>,
+<code>sudo</code>, <code>network-manager</code>.</li>
+</ul>
+<h3 id="shell-desktop-and-ux">11.2 Shell, desktop and UX</h3>
+<ul>
+<li><code>fish</code>, <code>bash</code>, <code>vim</code> (default TUI
+editor), <code>neovim</code>, <code>nano</code>, <code>less</code>,
+<code>lesspipe</code>, <code>oh-my-posh</code> + theme; TUI file
+managers Yazi/ranger/nnn/mc; TUI readers
+glow/mdcat/bat/w3m/chafa/viu.</li>
+<li>Desktop profiles: <code>xfce4</code> + panel plugins;
+<code>kde-plasma-desktop</code> (Plasma 6 Wayland); <code>sway</code> +
+<code>waybar</code> + <code>wofi</code>; <code>hyprland</code> +
+<code>waybar</code> + <code>wofi</code>/<code>fuzzel</code>.</li>
+<li>Window-mode helpers/plugins for Free (default KDE-like
+floating/snapping), Floating, Tiled, and WM-specific layouts; shared
+mode switcher via tray, context menus, and hotkeys.</li>
+<li>GUI file managers: Thunar, Dolphin, plus chooser selections; GUI
+text editors Kate/Mousepad/gedit-class; terminal emulators Konsole, Xfce
+Terminal, foot, Alacritty, WezTerm.</li>
+<li>Portals, XDG utilities, icon/theme packs, cursor/font packs,
+<code>pipewire</code>, <code>wireplumber</code>, shared wallpaper folder
+<code>assets/wallpapers/</code> with automatic and manual cycling
+(context menu, hotkeys, tray, <code>ai-wallpaper</code>).</li>
+<li>Application chooser assets:
+<code>config/chooser/applications.html</code> and CSV/XLSX spreadsheet
+with categories, defaults, and custom name/link boxes.</li>
+</ul>
+<h3 id="network-vpn-tor-dns-browsers">11.3 Network, VPN, Tor, DNS,
+browsers</h3>
+<ul>
+<li><code>wireguard-tools</code>, <code>openvpn</code>,
+<code>riseup-vpn</code>, <code>wgcf</code>, <code>tor</code>,
+<code>torsocks</code>, <code>privoxy</code>, <code>nftables</code>,
+<code>iproute2</code>, <code>dnsutils</code>, <code>mtr-tiny</code>,
+<code>traceroute</code>, <code>ethtool</code>, <code>iw</code>,
+<code>wireless-regdb</code>, <code>tailscale</code>,
+<code>systemd-resolved</code>, <code>dnscrypt-proxy</code> (DoH option),
+<code>dnsmasq</code>/resolver tooling as needed.</li>
+<li>DNS UI/config supports Quad9 (default DoH/DoT), Cloudflare, Google,
+Mullvad, NextDNS, custom resolver, and explicit ISP DNS only by manual
+selection; automatic DHCP/ISP DNS is never configured. Per-profile
+resolver selection, no-fallback fail-closed policy, Tor
+<code>socks5h</code>/DNSPort resolution, and leak tests are
+included.</li>
+<li>Egress profiles include <code>tor+vpn</code> (Tor-over-VPN) and
+<code>vpn+tor</code> (VPN-over-Tor, TCP-capable faults only; WireGuard
+UDP over Tor fails closed).</li>
+<li><code>google-chrome-stable</code> (official package flow),
+<code>chromium</code>, <code>ungoogled-chromium</code> (verified build),
+<code>brave-browser</code>, official Tor Browser bundle.</li>
+<li>No third-party VPN providers beyond Proton, RiseupVPN, WARP, Tor in
+the initial build.</li>
+</ul>
+<h3 id="vault-storage-sharing-and-backup">11.4 Vault, storage, sharing
+and backup</h3>
+<ul>
+<li><code>age</code>, <code>gnupg</code>, <code>openssh-client</code>,
+<code>libsecret</code>, <code>gnome-keyring</code>,
+<code>cryptsetup</code>, <code>rclone</code>, <code>restic</code>,
+<code>borgbackup</code>, <code>rsync</code>, <code>sshfs</code>,
+<code>fuse3</code>, <code>fuse-overlayfs</code>, <code>zstd</code>,
+<code>xz-utils</code>, <code>7zip</code>, <code>par2</code>,
+<code>qpdf</code>.</li>
+<li>Device visibility and user mounts: <code>udisks2</code>,
+<code>gvfs</code>, <code>gvfs-backends</code>, <code>gvfs-mtp</code>,
+<code>exfatprogs</code>, <code>ntfs-3g</code>, <code>btrfs-progs</code>,
+<code>dosfstools</code>, <code>e2fsprogs</code>, plus file-manager
+actions for RW click mount and RO right-click mount; no automatic
+mounting.</li>
+<li>Sharing: <code>bluez</code>, <code>blueman</code>,
+<code>obexd</code>/BlueZ OBEX, LocalSend, KDE Connect/ GSConnect,
+PairDrop/OpenDrop, <code>mtp-tools</code>, <code>jmtpfs</code>,
+<code>go-mtpfs</code>, <code>libimobiledevice</code> tools,
+<code>usbmuxd</code>, <code>ifuse</code>, <code>croc</code>,
+<code>qrcp</code>, <code>magic-wormhole</code>, <code>samba</code>,
+<code>smbclient</code>, <code>nfs-common</code>,
+<code>sshfs</code>.</li>
+</ul>
+<h3 id="development-android-linuxbsddistro-build-tools">11.5
+Development, Android, Linux/BSD/distro build tools</h3>
+<ul>
+<li>Core compiler/build set: <code>build-essential</code>,
+<code>clang</code>, <code>lld</code>, <code>llvm</code>,
+<code>cmake</code>, <code>ninja-build</code>, <code>meson</code>,
+<code>pkg-config</code>, <code>gdb</code>, <code>lldb</code>,
+<code>strace</code>, <code>ltrace</code>, <code>perf</code>,
+<code>bpftrace</code>, <code>pahole</code>, <code>sparse</code>,
+<code>coccinelle</code>, <code>checkpatch</code>, <code>ccache</code>,
+<code>autoconf</code>, <code>automake</code>, <code>libtool</code>,
+<code>patch</code>, <code>diffutils</code>, <code>quilt</code>,
+<code>git</code>.</li>
+<li>Kernel/system: <code>linux-headers</code>,
+<code>linux-source</code>, <code>kmod</code>, <code>dkms</code>,
+<code>flex</code>, <code>bison</code>, <code>libssl-dev</code>,
+<code>libelf-dev</code>, <code>libncurses-dev</code>, <code>bc</code>,
+<code>rsync</code>, <code>device-tree-compiler</code> where
+applicable.</li>
+<li>Debian: <code>dpkg-dev</code>, <code>debhelper</code>,
+<code>devscripts</code>, <code>debootstrap</code>, <code>sbuild</code>,
+<code>pbuilder</code>, <code>lintian</code>, <code>piuparts</code>;
+RPM/Gentoo: <code>rpmbuild</code>, <code>mock</code>,
+<code>rpmdevtools</code>, <code>catalyst</code>, Portage/stage tooling
+documentation; Qubes builder tooling supplied in isolated builder
+VM/container.</li>
+<li>BSD: <code>bmake</code>, Clang/LLD, QEMU system emulation, BSD
+development notes.</li>
+<li>Rust toolchain; Go; Node 24/pnpm/Bun; Python 3.13/uv/pipx; Ruby;
+PHP/Composer; Lua; Perl; R; .NET; Java Temurin 17/21; Kotlin;
+Gradle.</li>
+<li>Android: <code>android-sdk</code> command-line tools,
+platform-tools, emulator, build-tools, NDK (pinned versions), system
+images/AVD, <code>repo</code>, <code>adb</code>, <code>fastboot</code>;
+Android Studio optional/large.</li>
+<li>Git stack: <code>git</code>, <code>git-lfs</code>, <code>gh</code>,
+<code>glab</code>, <code>delta</code>, <code>lazygit</code>,
+<code>tig</code>, <code>pre-commit</code>, <code>git-filter-repo</code>,
+<code>gitleaks</code>.</li>
+<li>Databases: PostgreSQL, MariaDB/MySQL, SQLite, Redis, MongoDB
+clients/server tools as appropriate.</li>
+</ul>
+<h3 id="apps-containers-docs-media-and-diagnostics">11.6 Apps,
+containers, docs, media and diagnostics</h3>
+<ul>
+<li><code>podman</code>, <code>buildah</code>, <code>skopeo</code>,
+<code>distrobox</code>, <code>bubblewrap</code>,
+<code>slirp4netns</code>, <code>libvirt</code>,
+<code>virt-manager</code>, QEMU/KVM, OVMF, <code>swtpm</code>,
+<code>virt-viewer</code>/SPICE, optional GNOME Boxes.</li>
+<li>Documents/conversion: LibreOffice, Okular, Zathura, Evince, Calibre,
+<code>pandoc</code>, <code>poppler-utils</code>,
+<code>tesseract-ocr</code>, <code>imagemagick</code>,
+<code>ffmpeg</code>, <code>qpdf</code>, Ghostscript,
+<code>ebook-convert</code>, OCR/headless LibreOffice conversion.</li>
+<li>Images/media: lightweight viewer candidates
+qimgv/nomacs/imv/nsxiv/feh, image codecs WebP/AVIF/HEIF/JPEG
+XL/RAW/TIFF/SVG, TUI chafa/viu, mpv, VLC, Haruna optional,
+Audacious/Strawberry GUI, cmus/ncmpcpp TUI.</li>
+<li>Communication: Telegram Desktop, Discord, Element, Fractal, Nheko,
+SchildiChat, Cinny, Gomuks, Signal Desktop, Mattermost in chooser,
+WeeChat (no irssi).</li>
+<li>Coding editors: VSCodium + VS Code side by side where possible,
+Cursor, Zed, JetBrains Toolbox, Android Studio, Neovim/Helix/Emacs; AI
+extensions/plugins configured for vault and egress.</li>
+<li>Remote desktop: Remmina + FreeRDP, RustDesk, TigerVNC,
+<code>wayvnc</code>.</li>
+<li>Windows compatibility: Wine, Winetricks, Bottles, Lutris,
+Steam/Proton, DXVK/VKD3D, Vulkan drivers, Proton-GE selectable.</li>
+<li><code>btop</code>, <code>htop</code>, <code>ncdu</code>,
+<code>smartmontools</code>, <code>nvme-cli</code>, <code>rsync</code>,
+<code>ddrescue</code> (disk recovery only), archive/repair
+utilities.</li>
+<li>Optional profiles: local models (<code>llama.cpp</code>/Ollama),
+cloud/IaC CLIs, TeX Live, Jupyter/data-science stack, additional
+languages.</li>
+</ul>
+<h3 id="virtual-machines-and-application-compatibility">11.7 Virtual
+machines and application compatibility</h3>
+<ul>
+<li>QEMU/KVM, libvirt, virt-manager, optional GNOME Boxes, OVMF/UEFI,
+swtpm, SPICE/virt-viewer, virtio drivers, guest tools, nested
+virtualization, optional VFIO/GPU passthrough and Looking Glass.</li>
+<li>VM storage locations: internal pendrive (<code>@tools/vms</code>),
+mounted external drives, or second pendrives with sufficient space;
+selected per VM, never auto-mounted. Supports Windows, Linux, Android,
+and Hackintosh/macOS guests (user-supplied media and Apple licensing
+responsibility).</li>
+<li>Windows application compatibility: Wine, Winetricks, Bottles,
+Lutris, Steam Play/Proton, DXVK/VKD3D, Proton-GE; VMs with passthrough
+for stronger isolation.</li>
+</ul>
+<h3 id="exclusions">11.8 Exclusions</h3>
+<ul>
+<li>Pentesting/hacking/forensics suites and Kali repos (per previous
+decision).</li>
+<li>Qubes/dom0/qrexec packages/keys on the live image (builder tooling
+only in isolated VM/container).</li>
+<li>Host SSH host keys, credentials, tokens, browser cookies/passwords,
+or any secret inside the ISO or logs.</li>
+<li>Bundled AI harnesses other than Pi and OpenCode initially.</li>
+<li>Automatic mounting of internal/external storage (devices are visible
+and user-mounted by click or right-click RO/RW choice).</li>
+<li>irssi is not included (WeeChat is the IRC TUI).</li>
+<li>Bundled proprietary OS/media images (Windows, macOS/Hackintosh,
+Android images are user-supplied; free Linux/Android test images may be
+fetched).</li>
+</ul>
+<hr />
+<h2 id="boot-service-minimalism">12. Boot Service Minimalism</h2>
+<p><strong>Starts automatically at boot (necessary only):</strong></p>
+<ul>
+<li>systemd/journald, udev, basic kernel/filesystem mounts, LUKS unlock
+prompt.</li>
+<li>NetworkManager (host networking; no VPN/Tor/Tailscale
+auto-connect).</li>
+<li>Display manager and the selected desktop/WM session.</li>
+<li><code>ai-tray</code> inside the user desktop session.</li>
+<li>No agents, no browsers, no VPN namespaces, no Tor, no rclone mounts,
+no containers, no Tailscale daemon.</li>
+</ul>
+<p><strong>On demand / disabled by default:</strong></p>
+<ul>
+<li><code>egressd</code> namespace creation, Tor, Proton/Riseup/WARP
+tunnels, Tor-over-VPN, and VPN-over-Tor.</li>
+<li><code>vaultd</code> (socket-activated; vault unlock is
+user-triggered).</li>
+<li>Tailscale daemon and authentication.</li>
+<li>rclone/restic/borg backups and mounts.</li>
+<li>Podman/Distrobox containers, Android emulator, local model
+servers.</li>
+<li>VM guests, Wine/Proton prefix managers, remote-desktop servers.</li>
+<li>Bluetooth/Wi-Fi file-sharing servers and <code>ai-share</code>
+listeners.</li>
+<li>Additional storage mounts (visible in file manager, never
+auto-mounted).</li>
+</ul>
+<p>Users can enable persistent services once after boot; these
+preferences live in encrypted <code>@profile</code> and are applied on
+later boots, without adding them to the signed read-only image.</p>
+<hr />
+<h2 id="repository-structure">13. Repository Structure</h2>
+<pre class="text"><code>ai-pendrive/
+├── SPECIFICATION.md          # requirements, constraints, quality gates
+├── ARCHITECTURE.md           # this document
+├── HANDBOOK.md               # build, boot, usage, recovery
+├── TOOLS-AND-APPLICATIONS.md # full planned GUI/TUI app and tool catalog
+├── PROJECT_CONTEXT.md        # state snapshot, build state, targets
+├── ROADMAP.md                # phased implementation and acceptance gates
+├── auto/                     # live-build auto scripts
+├── config/
+│   ├── package-lists/        # core, dev, desktop, browser, network, android
+│   ├── includes.chroot/      # /etc/ai, systemd units, wrappers, menus
+│   ├── hooks/                # image prep, signing manifests, verification
+│   ├── chooser/              # application chooser HTML + CSV/XLSX catalog
+│   └── scripts/              # boot, LUKS, storage, persistence helpers
+├── runtime/
+│   ├── ai-net/               # egressd, provider adapters, ai-net
+│   ├── ai-dns/               # resolver profiles, UI config, leak tests
+│   ├── ai-vault/             # vaultd, ai-vault, age envelopes
+│   ├── ai-run/               # universal network/secret/app launcher
+│   ├── ai-browser/           # browser launchers, per-egress profiles
+│   ├── ai-agent/             # uniform AI config adapter (Pi, OpenCode)
+│   ├── ai-app/               # app installer/rollback
+│   ├── ai-control/           # GUI control center
+│   ├── ai-chooser/           # app/theme selection apply helper
+│   ├── ai-wallpaper/         # shared wallpaper picker/cycler
+│   ├── ai-share/             # Bluetooth/Wi-Fi/USB sharing
+│   ├── ai-mount/             # visible-device user mount helper
+│   ├── ai-vm/                # VM manager and storage placement
+│   ├── ai-compat/            # Wine/Proton/Bottles/Lutris manager
+│   ├── ai-rdp/               # remote desktop launcher
+│   ├── ai-remote/            # rclone/restic/borg
+│   ├── ai-stick/             # verify/update/backup/wipe
+│   └── ai-tray/              # SNI/AppIndicator + Waybar/panel output
+├── providers/
+│   ├── direct/  airgap/
+│   ├── proton/  riseup/  warp/  tor/
+│   └── tailscale/            # installed, disabled by default
+├── profiles/
+│   ├── core/  dev/  android/  browser/  ai/
+│   └── desktop-xfce/  desktop-kde/  desktop-sway/  desktop-hyprland/
+├── assets/                   # icons, themes, menu entries
+│   └── wallpapers/           # shared wallpapers for all desktops/WMs
+├── scripts/                  # build, signing, fetch/stream, keys, CI helpers
+├── secrets/                  # gitignored local private keys/credentials
+├── testbed/                  # QEMU/libvirt domains and verification scripts
+└── logs/                     # Rule 22f ledgers + runtime log subdirectories</code></pre>
+<p>Directories below are scaffolded with placeholder markers;
+runtime/build source files are still to be implemented. Source modules
+stay under 150 lines per workspace Rule 13; the project is isolated
+under Rule 21.</p>
+<hr />
+<h2 id="error-handling-and-fail-closed-behavior">14. Error Handling and
+Fail-Closed Behavior</h2>
+<ul>
+<li><strong>Network tunnel loss:</strong> namespace loses default
+route/DNS; no direct fallback; UI/tray reports blocked state; reconnect
+only when user requests or auto-reconnect is explicitly configured.</li>
+<li><strong>DNS/leak hazard:</strong> per-namespace resolver config; no
+host resolver inside VPN/Tor namespaces; no DHCP/ISP DNS fallback; IPv6
+default deny; leak checks available in <code>ai-net test-leak</code>,
+<code>ai-dns</code>, and GUI Network Doctor.</li>
+<li><strong>VPN-over-Tor transport unsupported:</strong> if the selected
+VPN cannot run over Tor’s TCP path, launch fails closed with an
+explanatory dialog; never silently switches to Tor-over-VPN, direct, or
+non-Tor VPN.</li>
+<li><strong>Tor unavailable:</strong> apps in Tor/Tor-over-VPN profiles
+fail closed; no fallback to direct or VPN direct path.</li>
+<li><strong>Vault locked:</strong> commands needing secrets fail with
+clear prompt; no plaintext fallback to <code>~/.keys</code>; lock clears
+tmpfs.</li>
+<li><strong>RiseupVPN containment failure:</strong> if official
+client/helper cannot be confined to its namespace in QEMU validation,
+the adapter is not shipped in a form that silently uses a host-wide
+tunnel; fix/wrap or defer.</li>
+<li><strong>Boot verification failure:</strong> Secure
+Boot/dm-verity/signature failure refuses normal boot with a clear
+diagnostic; non-Secure Boot reports unverified state.</li>
+<li><strong>Persistence corruption/tampering:</strong> authenticated
+LUKS/dm-integrity failure refuses mount with recovery instructions; no
+silent data loss.</li>
+<li><strong>Storage mount failure:</strong> explicit user-facing error;
+never auto-mount or fall back to exposing unmounted media;
+locked/encrypted media prompts for credentials and does not retry
+automatically.</li>
+<li><strong>VM storage unavailable:</strong> VM refuses to start with a
+clear message if its disk path (external/pendrive) is unmounted; prompts
+user to mount storage, never auto-mounts or relocates the disk
+silently.</li>
+<li><strong>Sharing failure:</strong> Bluetooth/Wi-Fi/USB transfer
+errors are surfaced with device name and reason; no silent fallback to
+an open network service.</li>
+<li><strong>Broken shell:</strong> bash fallback and rescue mode remain
+usable.</li>
+</ul>
+<hr />
+<h2 id="verification-and-cross-references">15. Verification and
+Cross-References</h2>
+<p>Implementation acceptance gates are tracked in
+<code>ROADMAP.md</code> (Phase 6). Open and deferred decisions are
+tracked in <code>SPECIFICATION.md</code> Section 2.4. This document
+defines the design; it does not duplicate checklists or decision
+registers.</p>
+<hr />
+<h2 id="problem-context">16. Problem Context</h2>
+<p>This project creates a portable, encrypted, signed,
+privacy-respecting Linux workstation that boots from USB, keeps the
+host’s normal network untouched unless the user selects an egress
+profile, provides uniform AI configuration across harnesses, and gives
+the user full freedom to install tools and follow their own
+legal/ethical responsibilities. The system supplies secure isolation and
+verification mechanisms; it does not enforce user conduct or provider
+business rules.</p>
+</body>
+</html>

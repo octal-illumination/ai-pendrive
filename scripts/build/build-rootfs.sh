@@ -1,0 +1,47 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Build one profile rootfs in an isolated Debian 13 environment.
+
+set -euo pipefail
+# shellcheck source=common.sh
+. "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+
+PROFILE="${1:?usage: build-rootfs.sh <profile> <version> <work-dir> <bundle-dir>}"
+VERSION="$2"
+WORK_DIR="$3"
+BUNDLE_DIR="$4"
+[[ "$PROFILE" =~ ^[a-z0-9-]+$ && "$VERSION" =~ ^[A-Za-z0-9._-]+$ ]] \
+  || die "invalid profile or version"
+is_isolated_build_env || die "build must run inside an isolated Debian 13 VM/container"
+require_cmd lb
+
+require_file "$ROOT/config/package-lists/core.list.chroot"
+[[ "$PROFILE" == "core" ]] || require_file "$ROOT/profiles/$PROFILE/packages.list.chroot"
+ensure_clean_dir "$WORK_DIR"
+ensure_clean_dir "$BUNDLE_DIR"
+mkdir -p "$WORK_DIR/config" "$WORK_DIR/auto"
+cp -a "$ROOT/config/." "$WORK_DIR/config/"
+cp -a "$ROOT/auto/." "$WORK_DIR/auto/" 2>/dev/null || true
+if [[ "$PROFILE" != "core" ]]; then
+  cp "$ROOT/profiles/$PROFILE/packages.list.chroot" \
+    "$WORK_DIR/config/package-lists/ai-profile.list.chroot"
+fi
+
+(
+  cd "$WORK_DIR"
+  lb config --distribution trixie --architecture amd64 \
+    --binary-images iso-hybrid --mode debian --system live \
+    --archive-areas "main contrib non-free-firmware" \
+    --debian-installer none --bootappend-live "boot=live components"
+  lb build
+)
+ROOTFS="$WORK_DIR/binary/live/filesystem.squashfs"
+require_file "$ROOTFS"
+cp -- "$ROOTFS" "$BUNDLE_DIR/rootfs.squashfs"
+
+if [[ "$PROFILE" == "core" ]]; then
+  mkdir -p "$BUNDLE_DIR/boot"
+  tar -C "$WORK_DIR/binary" --exclude='live/filesystem.squashfs' -cf - . \
+    | tar -C "$BUNDLE_DIR/boot" -xf -
+fi
+log "rootfs bundle ready for profile=$PROFILE version=$VERSION: $BUNDLE_DIR"

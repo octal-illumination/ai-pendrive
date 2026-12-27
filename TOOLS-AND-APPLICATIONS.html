@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TOOLS-AND-APPLICATIONS</title>
+  <style>
+  /* Override pandoc default template styles */
+  html{margin:0!important}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;padding:2em;line-height:1.6;color:#1a1a1a;background:#fff;max-width:none!important;width:100%!important}
+  h1,h2,h3,h4{margin-top:1.5em;margin-bottom:0.5em}
+  code{background:#f0f0f0;padding:.2em .4em;border-radius:3px;font-size:.9em}
+  pre code{background:none;padding:0}
+  pre{background:#f5f5f5;padding:1em;border-radius:5px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;table-layout:fixed}
+  th,td{border:1px solid #ddd;padding:.5em;text-align:left;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word;white-space:normal}
+  th{background:#f0f0f0;font-weight:600;position:sticky;top:0;z-index:1}
+  th:nth-child(1),td:nth-child(1){width:4%;min-width:50px}
+  th:nth-child(2),td:nth-child(2){width:12%;min-width:120px}
+  th:nth-child(3),td:nth-child(3){width:22%;min-width:200px}
+  th:nth-child(4),td:nth-child(4){width:18%;min-width:180px}
+  th:nth-child(5),td:nth-child(5){width:44%;min-width:400px}
+  tr:nth-child(even){background:#fafafa}
+  tr:hover{background:#f0f4f8}
+  a{color:#0366d6}
+  blockquote{border-left:4px solid #ddd;padding-left:1em;color:#666}
+  @media(prefers-color-scheme:dark){
+  body{color:#e1e1e1;background:#1a1a1a}
+  code{background:#2d2d2d}
+  pre{background:#2d2d2d}
+  th{background:#2d2d2d}
+  th,td{border-color:#444}
+  a{color:#58a6ff}
+  blockquote{border-left-color:#555;color:#aaa}
+  tr:nth-child(even){background:#252525}
+  tr:hover{background:#2a2a2a}
+  }
+  /* Pandoc's own extras, kept because the template's default style block is stripped below:
+     these are the visible ones (smallcaps, column layout, pre-wrap code). */
+  code{white-space:pre-wrap}
+  span.smallcaps{font-variant:small-caps}
+  div.columns{display:flex;gap:min(4vw,1.5em)}
+  div.column{flex:auto;overflow-x:auto}
+  </style>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    document.addEventListener('DOMContentLoaded', () => {
+      // Pandoc outputs <pre class="mermaid"><code>...</code></pre>. 
+      // Mermaid expects the text directly inside the element.
+      document.querySelectorAll('pre.mermaid code').forEach((el) => {
+        const pre = el.parentElement;
+        pre.textContent = el.textContent; // Strip the code tag
+      });
+      mermaid.initialize({ 
+        startOnLoad: true,
+        theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'
+      });
+    });
+  </script>
+</head>
+<body>
+<div style="background-color: #fff3cd; color: #856404; padding: 10px 15px; margin-bottom: 20px; border-radius: 4px; border: 1px solid #ffeeba; text-align: center; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    ⚠️ Note: All documentation and code in this project are purely AI-generated.
+</div>
+<header id="title-block-header">
+<h1 class="title">TOOLS-AND-APPLICATIONS</h1>
+</header>
+<!-- HTML sibling: regenerate ONLY via the workspace docs generator script — Rule 18c left-aligned CSS. Never hand-roll pandoc. -->
+<h1
+id="portable-ai-workstation-usb-tools-and-applications-catalog">Portable
+AI Workstation USB — Tools and Applications Catalog</h1>
+<blockquote>
+<p><strong>Note:</strong> All documentation and code in this project are
+purely AI-generated.</p>
+</blockquote>
+<h2 id="purpose-and-status">Purpose and Status</h2>
+<p>This is the single planned inventory of all GUI and TUI applications
+and tools to be installed or offered in the portable AI workstation
+image. <strong>Nothing in this catalog is installed yet</strong>; the
+image build, runtime commands, and package lists are still to be
+implemented per <code>ROADMAP.md</code>. Use this Markdown file with any
+Markdown reader (<code>glow</code>, <code>mdcat</code>,
+<code>bat</code>, <code>less</code>, Zathura/Okular) or view the HTML
+sibling. The same catalog feeds the chooser in
+<code>config/chooser/</code> (<code>applications.html</code>,
+<code>applications.csv</code>, <code>applications.xlsx</code>).</p>
+<p>Default / GUI / TUI columns indicate the intended surface. Items
+marked “Chooser” are offered for selection and may not all be
+preinstalled; items marked “Installed” are part of the planned default
+image. Vim is the default TUI editor. Irssi is intentionally
+<strong>not</strong> included; WeeChat is the IRC TUI.</p>
+<h2 id="file-managers">1. File Managers</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI</td>
+<td>Thunar</td>
+<td>Installed default (Xfce); context-menu sharing, conversion, egress
+launch, device actions</td>
+</tr>
+<tr class="even">
+<td>GUI</td>
+<td>Dolphin</td>
+<td>Installed for KDE Plasma; same shared context actions</td>
+</tr>
+<tr class="odd">
+<td>GUI</td>
+<td>Nautilus, Nemo, PCManFM-Qt</td>
+<td>Chooser options</td>
+</tr>
+<tr class="even">
+<td>TUI</td>
+<td>Yazi</td>
+<td>Installed default TUI candidate; fast previews, image/archive
+preview support</td>
+</tr>
+<tr class="odd">
+<td>TUI</td>
+<td>ranger, nnn, mc</td>
+<td>Installed/chooser alternatives; complete CLI fallback</td>
+</tr>
+<tr class="even">
+<td>CLI</td>
+<td>coreutils, findutils, fd, fzf, ripgrep, bat, tree, eza, lf</td>
+<td>Installed terminal helpers</td>
+</tr>
+</tbody>
+</table>
+<h2 id="text-editors-coding-editors-and-ides">2. Text Editors, Coding
+Editors and IDEs</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TUI</td>
+<td>Vim</td>
+<td><strong>Default TUI editor</strong></td>
+</tr>
+<tr class="even">
+<td>TUI</td>
+<td>Neovim, Helix, Emacs (terminal), nano</td>
+<td>Installed/chooser alternatives</td>
+</tr>
+<tr class="odd">
+<td>GUI</td>
+<td>Kate, Mousepad, gedit-class editor</td>
+<td>Installed/chooser basic editors</td>
+</tr>
+<tr class="even">
+<td>GUI/IDE</td>
+<td>VSCodium</td>
+<td>Installed where packaging allows, side by side with VS Code; AI
+extensions use vault credentials and chosen egress</td>
+</tr>
+<tr class="odd">
+<td>GUI/IDE</td>
+<td>Visual Studio Code</td>
+<td>Installed where permitted, side by side with VSCodium; AI extensions
+configured the same way</td>
+</tr>
+<tr class="even">
+<td>GUI/IDE</td>
+<td>Cursor, Zed, JetBrains Toolbox (IDEA/PyCharm/etc.), Android
+Studio</td>
+<td>Chooser/optional installers</td>
+</tr>
+<tr class="odd">
+<td>AI assistant extensions</td>
+<td>Cline/Roo-class, Continue-class, harness-specific extensions</td>
+<td>Installed/chooser with keys from vault and selected egress;
+Pi/OpenCode remain first-class harnesses</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tui-applications-and-document-readers">3. TUI Applications and
+Document Readers</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TUI docs</td>
+<td>glow, mdcat, bat, less, lesspipe</td>
+<td>Installed; Markdown and text reading</td>
+</tr>
+<tr class="even">
+<td>TUI docs</td>
+<td>pdftotext + less, w3m/lynx</td>
+<td>Installed/chooser; PDF/HTML reading in terminal</td>
+</tr>
+<tr class="odd">
+<td>TUI images</td>
+<td>chafa, viu, timg</td>
+<td>Installed; terminal image previews</td>
+</tr>
+<tr class="even">
+<td>TUI system</td>
+<td>btop, htop, ncdu, ranger/yazi, lazydocker (optional),
+tig/lazygit</td>
+<td>Installed; monitoring and file/navigation</td>
+</tr>
+<tr class="odd">
+<td>TUI network</td>
+<td>nmtui, nethogs/iftop, bandwhich (optional), iw, ethtool,
+mtr/traceroute, dig</td>
+<td>Installed</td>
+</tr>
+<tr class="even">
+<td>TUI files</td>
+<td>lf, mc, nnn</td>
+<td>Chooser/fallback</td>
+</tr>
+</tbody>
+</table>
+<h2 id="documents-and-document-conversion">4. Documents and Document
+Conversion</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI reader</td>
+<td>Okular</td>
+<td>Installed; PDF, EPUB, DjVu, CHM, images, and other formats via
+plugins</td>
+</tr>
+<tr class="even">
+<td>GUI reader</td>
+<td>Zathura, Evince</td>
+<td>Installed/chooser PDF/DjVu/EPUB readers</td>
+</tr>
+<tr class="odd">
+<td>GUI suite</td>
+<td>LibreOffice (Writer, Calc, Impress, Draw, Math)</td>
+<td>Installed; all common office formats</td>
+</tr>
+<tr class="even">
+<td>GUI ebook</td>
+<td>Calibre</td>
+<td>Installed; ebook library and format conversion</td>
+</tr>
+<tr class="odd">
+<td>CLI conversion</td>
+<td>Pandoc</td>
+<td>Installed; Markdown/DOCX/HTML/EPUB/LaTeX/ODT conversions</td>
+</tr>
+<tr class="even">
+<td>CLI conversion</td>
+<td>LibreOffice headless (<code>--convert-to</code>)</td>
+<td>Installed; office document conversion</td>
+</tr>
+<tr class="odd">
+<td>CLI conversion</td>
+<td>ebook-convert (Calibre)</td>
+<td>Installed; ebook formats</td>
+</tr>
+<tr class="even">
+<td>CLI/PDF</td>
+<td>poppler-utils (<code>pdftotext</code>, <code>pdftoppm</code>,
+<code>pdfinfo</code>, <code>pdfunite</code>), qpdf, Ghostscript</td>
+<td>Installed; extraction, split/merge, repair</td>
+</tr>
+<tr class="odd">
+<td>OCR</td>
+<td>Tesseract OCR + OCRmyPDF (optional)</td>
+<td>Installed/chooser; scan-to-text</td>
+</tr>
+<tr class="even">
+<td>CLI office helpers</td>
+<td>antiword, catdoc, unrtf, pandoc filters</td>
+<td>Chooser/optional for legacy formats</td>
+</tr>
+</tbody>
+</table>
+<h2 id="images-and-graphics">5. Images and Graphics</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI viewer</td>
+<td>qimgv</td>
+<td>Candidate default; lightweight, fast, scrolls through folders,
+supports animated/wide formats</td>
+</tr>
+<tr class="even">
+<td>GUI viewer</td>
+<td>nomacs</td>
+<td>Candidate default/chooser; lightweight, broad codec support,
+slideshow and scrolling</td>
+</tr>
+<tr class="odd">
+<td>GUI viewer</td>
+<td>imv, nsxiv, feh, gThumb, Gwenview</td>
+<td>Chooser alternatives</td>
+</tr>
+<tr class="even">
+<td>TUI viewer</td>
+<td>chafa, viu, timg</td>
+<td>Installed terminal previews</td>
+</tr>
+<tr class="odd">
+<td>Codecs</td>
+<td>WebP, AVIF, HEIF, JPEG XL, RAW, TIFF, SVG, PNG, JPEG</td>
+<td><code>libwebp</code>, <code>libavif</code>, <code>libheif</code>,
+<code>libjxl</code>, <code>libraw</code>, <code>librsvg</code>,
+ImageMagick/GraphicsMagick delegates installed where available</td>
+</tr>
+<tr class="even">
+<td>Editing</td>
+<td>GIMP (chooser/optional), ImageMagick, GraphicsMagick</td>
+<td>Installed CLI; GUI optional</td>
+</tr>
+</tbody>
+</table>
+<h2 id="video-players-and-tools">6. Video Players and Tools</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI</td>
+<td>mpv</td>
+<td>Default video player</td>
+</tr>
+<tr class="even">
+<td>GUI</td>
+<td>VLC, Haruna</td>
+<td>Installed/chooser alternatives</td>
+</tr>
+<tr class="odd">
+<td>TUI/CLI</td>
+<td>mpv –vo=tct / tplay, ffplay, ffmpeg, yt-dlp</td>
+<td>Installed CLI media tools</td>
+</tr>
+<tr class="even">
+<td>Editing</td>
+<td>Kdenlive, Shotcut (chooser/optional), HandBrake (optional),
+MKVToolNix</td>
+<td>Chooser/optional; ffmpeg installed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="music-and-audio">7. Music and Audio</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI</td>
+<td>Audacious, Strawberry</td>
+<td>Installed/chooser music players</td>
+</tr>
+<tr class="even">
+<td>TUI</td>
+<td>cmus, ncmpcpp</td>
+<td>Installed TUI players</td>
+</tr>
+<tr class="odd">
+<td>CLI/tools</td>
+<td>ffmpeg, sox (optional), mpv, pipewire/wireplumber, pavucontrol</td>
+<td>Installed audio stack</td>
+</tr>
+<tr class="even">
+<td>Other</td>
+<td>Rhythmbox, Elisa, Clementine (chooser)</td>
+<td>Chooser options</td>
+</tr>
+</tbody>
+</table>
+<h2 id="web-browsers">8. Web Browsers</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI</td>
+<td>Google Chrome, Chromium, ungoogled-chromium, Brave, Tor Browser</td>
+<td>Installed; per-egress isolated <code>--user-data-dir</code>; Tor
+Browser primary for Tor</td>
+</tr>
+<tr class="even">
+<td>Chooser</td>
+<td>Firefox/Floorp/LibreWolf</td>
+<td>Chooser options with same egress isolation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="communication-and-collaboration">9. Communication and
+Collaboration</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI</td>
+<td>Telegram Desktop</td>
+<td>Installed; egress-selectable, vault credentials</td>
+</tr>
+<tr class="even">
+<td>GUI</td>
+<td>Discord</td>
+<td>Installed; egress-selectable</td>
+</tr>
+<tr class="odd">
+<td>GUI/Matrix</td>
+<td>Element</td>
+<td>Installed default Matrix client</td>
+</tr>
+<tr class="even">
+<td>GUI/Matrix</td>
+<td>Fractal, Nheko, SchildiChat, Cinny</td>
+<td>Installed/chooser Matrix alternatives</td>
+</tr>
+<tr class="odd">
+<td>TUI/Matrix</td>
+<td>Gomuks</td>
+<td>Chooser/optional TUI Matrix client</td>
+</tr>
+<tr class="even">
+<td>GUI</td>
+<td>Signal Desktop</td>
+<td>Installed; egress-selectable</td>
+</tr>
+<tr class="odd">
+<td>GUI/chooser</td>
+<td>Mattermost</td>
+<td>Listed in chooser (not necessarily preinstalled)</td>
+</tr>
+<tr class="even">
+<td>TUI/IRC</td>
+<td>WeeChat</td>
+<td>Installed IRC TUI; irssi is intentionally excluded</td>
+</tr>
+<tr class="odd">
+<td>Chooser</td>
+<td>HexChat, Thunderbird, other Matrix/chat clients</td>
+<td>Optional chooser entries</td>
+</tr>
+</tbody>
+</table>
+<h2 id="remote-desktop-and-remote-access">10. Remote Desktop and Remote
+Access</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI</td>
+<td>Remmina + FreeRDP</td>
+<td>Installed; RDP/VNC/SPICE client</td>
+</tr>
+<tr class="even">
+<td>GUI</td>
+<td>RustDesk</td>
+<td>Installed; self-hostable remote desktop client/server; no auto-start
+daemon</td>
+</tr>
+<tr class="odd">
+<td>GUI/VNC</td>
+<td>TigerVNC, wayvnc</td>
+<td>Installed/chooser; server only on explicit enable</td>
+</tr>
+<tr class="even">
+<td>CLI</td>
+<td>xfreerdp, remmina –connect, vncviewer, ssh, mosh, rsync</td>
+<td>Installed helpers</td>
+</tr>
+</tbody>
+</table>
+<h2 id="file-sharing-and-device-transfer">11. File Sharing and Device
+Transfer</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI/context</td>
+<td>LocalSend</td>
+<td>Installed; Wi-Fi/LAN sharing to Android, iPhone, Linux, macOS,
+Windows</td>
+</tr>
+<tr class="even">
+<td>GUI/context</td>
+<td>KDE Connect / GSConnect</td>
+<td>Installed; Android integration</td>
+</tr>
+<tr class="odd">
+<td>GUI/browser</td>
+<td>PairDrop, OpenDrop</td>
+<td>Chooser/optional browser-based transfer</td>
+</tr>
+<tr class="even">
+<td>GUI/context</td>
+<td>Blueman + BlueZ/OBEX</td>
+<td>Installed; Bluetooth send/receive (iOS Bluetooth limits
+documented)</td>
+</tr>
+<tr class="odd">
+<td>USB Android</td>
+<td>mtp-tools, gvfs-mtp, jmtpfs, go-mtpfs</td>
+<td>Installed</td>
+</tr>
+<tr class="even">
+<td>USB iPhone</td>
+<td>libimobiledevice, usbmuxd, ifuse</td>
+<td>Installed</td>
+</tr>
+<tr class="odd">
+<td>TUI/CLI</td>
+<td>croc, qrcp, magic-wormhole, scp, rsync, smbclient, sshfs</td>
+<td>Installed/chooser fallbacks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="virtual-machines-and-windows-compatibility">12. Virtual Machines
+and Windows Compatibility</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI</td>
+<td>virt-manager, GNOME Boxes (optional)</td>
+<td>Installed/chooser; QEMU/KVM/libvirt backend</td>
+</tr>
+<tr class="even">
+<td>GUI/CLI</td>
+<td>QEMU/KVM, libvirt, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer</td>
+<td>Installed; Windows, Linux, Android, Hackintosh/macOS guests</td>
+</tr>
+<tr class="odd">
+<td>Storage</td>
+<td>internal pendrive, mounted external drive, second pendrive</td>
+<td>Selected per VM; never auto-mounted</td>
+</tr>
+<tr class="even">
+<td>Windows apps</td>
+<td>Wine, Winetricks, Bottles, Lutris, Steam Play/Proton, DXVK/VKD3D,
+Vulkan, Proton-GE</td>
+<td>Installed/selectable; managed prefixes, stronger isolation via
+GPU-passthrough VM</td>
+</tr>
+<tr class="odd">
+<td>Android guests</td>
+<td>Android-x86/emulator/Waydroid-compatible options</td>
+<td>Installed/chooser; user-supplied media</td>
+</tr>
+<tr class="even">
+<td>Remote/optional</td>
+<td>Looking Glass, VFIO GPU passthrough</td>
+<td>Optional where hardware supports IOMMU</td>
+</tr>
+</tbody>
+</table>
+<h2 id="networking-vpn-tor-and-dns">13. Networking, VPN, Tor and
+DNS</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GUI/tray</td>
+<td><code>ai-control</code>, <code>ai-tray</code>, NetworkManager
+connection editor</td>
+<td>Installed planned runtime; GUI-first control plane</td>
+</tr>
+<tr class="even">
+<td>CLI/TUI</td>
+<td><code>ai-net</code>, <code>ai-dns</code>, <code>nmcli</code>,
+<code>nmtui</code>, <code>dig</code>, <code>mtr</code>,
+<code>nft</code>, <code>ip</code>, <code>wg</code>,
+<code>openvpn</code></td>
+<td>Installed</td>
+</tr>
+<tr class="odd">
+<td>Egress</td>
+<td>Proton (WireGuard), RiseupVPN, Tor, Cloudflare WARP, direct, airgap,
+Tailscale (manual), <code>tor+vpn:&lt;provider&gt;</code>,
+<code>vpn+tor:&lt;provider&gt;</code></td>
+<td>Installed planned; VPN-over-Tor requires TCP-capable transport and
+fails closed otherwise</td>
+</tr>
+<tr class="even">
+<td>DNS</td>
+<td>Quad9 DoH/DoT default; Cloudflare, Google, Mullvad, NextDNS, custom,
+explicit ISP DNS only by manual UI/text choice</td>
+<td>Installed; never automatic ISP/DHCP DNS; fail closed;
+<code>ai-dns test</code>/Network Doctor</td>
+</tr>
+<tr class="odd">
+<td>Tor</td>
+<td>tor, privoxy, torsocks, Tor Browser</td>
+<td>Installed; universal egress with <code>socks5h</code>/Tor
+DNSPort</td>
+</tr>
+</tbody>
+</table>
+<h2 id="development-tools">14. Development Tools</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Tools</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Core/kernel</td>
+<td>build-essential, GCC, Clang/LLVM/LLD, linux-headers/source, gdb,
+lldb, strace, ltrace, perf, bpftrace, pahole, sparse, coccinelle,
+checkpatch, cmake, meson, ninja, pkg-config, git, quilt, patch,
+ccache</td>
+<td>Installed planned</td>
+</tr>
+<tr class="even">
+<td>Debian</td>
+<td>dpkg-dev, debhelper, devscripts, debootstrap, sbuild, pbuilder,
+lintian, piuparts</td>
+<td>Installed planned</td>
+</tr>
+<tr class="odd">
+<td>RPM/Gentoo</td>
+<td>rpmbuild, mock, rpmdevtools; catalyst, Portage/stage tooling
+docs</td>
+<td>Installed/docs; builds in isolated VM/container</td>
+</tr>
+<tr class="even">
+<td>Qubes</td>
+<td>Qubes builder/Qubes-builder-v2 tooling in dedicated builder
+VM/container; no dom0 packages on live image</td>
+<td>Documented/isolated</td>
+</tr>
+<tr class="odd">
+<td>BSD</td>
+<td>bmake, Clang/LLD, QEMU system emulation, BSD dev notes</td>
+<td>Installed/docs; isolated VMs/containers</td>
+</tr>
+<tr class="even">
+<td>Languages</td>
+<td>C/C++, Rust, Go, Node 24/pnpm/Bun, Python 3.13/uv/pipx, Ruby,
+PHP/Composer, Lua, Perl, R, .NET, Java Temurin 17/21, Kotlin, Gradle,
+HTML/CSS, SQL/PostgreSQL/MariaDB/SQLite/Redis</td>
+<td>Installed planned</td>
+</tr>
+<tr class="odd">
+<td>Android</td>
+<td>SDK command-line tools, platform-tools, emulator, build-tools, NDK,
+system images/AVD, repo, adb, fastboot, Android Studio optional</td>
+<td>Installed/chooser; KVM recommended</td>
+</tr>
+<tr class="even">
+<td>Apple</td>
+<td>Cross-build notes, <code>ai-remote</code> macOS/Tailscale
+helper</td>
+<td>Docs/remote workflow; building/notarizing requires real Mac</td>
+</tr>
+<tr class="odd">
+<td>Containers</td>
+<td>Podman, Buildah, Skopeo, Distrobox, bubblewrap, slirp4netns,
+libvirt/QEMU/virt-manager</td>
+<td>Installed planned</td>
+</tr>
+</tbody>
+</table>
+<h2 id="shell-desktop-terminal-and-system-utilities">15. Shell, Desktop,
+Terminal and System Utilities</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Tool</th>
+<th>Status / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shell</td>
+<td>fish (default profile), bash (fallback/rescue), less, vim</td>
+<td>Installed</td>
+</tr>
+<tr class="even">
+<td>Desktops</td>
+<td>Xfce (default/no-GPU), KDE Plasma Wayland, Sway, Hyprland</td>
+<td>Installed profiles; research-backed final default/theme in chooser
+phase</td>
+</tr>
+<tr class="odd">
+<td>Window modes</td>
+<td>Free (default KDE-like floating/snapping), Floating, Tiled,
+WM-specific layouts</td>
+<td>Installed helpers; switch via tray/context menu/hotkeys</td>
+</tr>
+<tr class="even">
+<td>Terminals</td>
+<td>Konsole, Xfce Terminal, foot, Alacritty, WezTerm</td>
+<td>Installed/chooser</td>
+</tr>
+<tr class="odd">
+<td>Tray/menu</td>
+<td><code>ai-tray</code> SNI/AppIndicator,
+Whisker/Kickoff/Wofi/fuzzel/Waybar integration</td>
+<td>Installed planned</td>
+</tr>
+<tr class="even">
+<td>Wallpapers</td>
+<td><code>assets/wallpapers/</code> shared folder;
+<code>ai-wallpaper</code> next/prev/random/auto</td>
+<td>Installed planned; context menu/tray/hotkeys/TUI</td>
+</tr>
+<tr class="odd">
+<td>Backups/storage</td>
+<td>restic, borgbackup, rclone, rsync, udisks2, gvfs, cryptsetup,
+btrfs-progs, smartmontools, nvme-cli</td>
+<td>Installed</td>
+</tr>
+<tr class="even">
+<td>Diagnostics</td>
+<td>btop, htop, ncdu, smartmontools, nvme-cli, ddrescue (recovery only),
+journalctl, dmesg</td>
+<td>Installed</td>
+</tr>
+<tr class="odd">
+<td>Local models (optional)</td>
+<td>llama.cpp, Ollama</td>
+<td>Optional profile/chooser</td>
+</tr>
+</tbody>
+</table>
+<h2 id="application-chooser-and-custom-entries">16. Application Chooser
+and Custom Entries</h2>
+<p>The chooser is available in <code>config/chooser/</code>:</p>
+<ul>
+<li><code>applications.html</code> — interactive offline form with
+category tables, default candidates, custom application name and
+URL/link boxes, and JSON export.</li>
+<li><code>applications.csv</code> — spreadsheet-importable catalog.</li>
+<li><code>applications.xlsx</code> — Excel-compatible workbook of the
+same catalog.</li>
+</ul>
+<p>Use the custom name/link boxes for any app not listed (for example a
+personal tool or GitHub release). <code>ai-chooser</code> (planned)
+applies selections to the profile generator. <code>ai-app</code>
+(planned) installs chosen optional apps with signature checks. The
+chooser is data/config only at this stage; no installer runs until
+implemented.</p>
+<h2 id="wallpapers-themes-and-window-modes">17. Wallpapers, Themes and
+Window Modes</h2>
+<ul>
+<li>Place wallpaper images (PNG/JPEG/WebP/AVIF/SVG) in
+<code>assets/wallpapers/</code>.</li>
+<li>Desktops/WMs read the same folder; cycle manually
+(next/previous/random) or automatically via <code>ai-wallpaper</code>,
+desktop/tray context menu, or hotkeys.</li>
+<li>Default window mode is <strong>Free</strong> (KDE-like
+floating/snapping with optional tiling); choose Floating, Tiled, or
+WM-specific layouts from the same menu.</li>
+<li>Final desktop/theme/wallpaper defaults are selected in the
+research/chooser phase (upstream docs, GitHub activity, r/unixporn,
+wider web).</li>
+</ul>
+<h2 id="catalog-maintenance">18. Catalog Maintenance</h2>
+<ul>
+<li>Update this file, <code>ARCHITECTURE.md</code> Section 11, and
+<code>config/chooser/</code> together whenever a tool is added or
+removed (SPECIFICATION LL-018).</li>
+<li>Keep TUI defaults: Vim editor, Yazi file-manager candidate; WeeChat
+instead of irssi; VSCodium and VS Code side by side where possible.</li>
+<li>No secrets, credentials, or personal links belong in this catalog or
+chooser.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,77 @@
+name: Assemble release image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version label matching built components
+        required: true
+        default: "0.1.0"
+      profile:
+        description: Profile to assemble
+        required: true
+        default: core
+        type: choice
+        options:
+          - core
+          - ai
+          - android
+          - browser
+          - desktop-hyprland
+          - desktop-kde
+          - desktop-sway
+          - desktop-xfce
+          - dev
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assemble-release-${{ inputs.version }}-${{ inputs.profile }}
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free runner disk space
+        env:
+          AI_PENDRIVE_ALLOW_RUNNER_CLEANUP: "1"
+        run: bash scripts/ci/cleanup-runner.sh
+      - name: Download components, assemble ISO, and split chunks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          set -euo pipefail
+          WORK="tmp/release-work"
+          mkdir -p "$WORK/core" "$WORK/core-extracted"
+          bash scripts/ci/github-release.sh download "build-${VERSION}-core" "$WORK/core"
+          bash scripts/build/join-artifact.sh "$WORK/core" "$WORK/core.tar.zst"
+          tar -C "$WORK/core-extracted" -xf "$WORK/core.tar.zst"
+          if [[ "$PROFILE" == "core" ]]; then
+            PROFILE_DIR="$WORK/core-extracted"
+          else
+            mkdir -p "$WORK/profile" "$WORK/profile-extracted"
+            bash scripts/ci/github-release.sh download "build-${VERSION}-${PROFILE}" "$WORK/profile"
+            bash scripts/build/join-artifact.sh "$WORK/profile" "$WORK/profile.tar.zst"
+            tar -C "$WORK/profile-extracted" -xf "$WORK/profile.tar.zst"
+            PROFILE_DIR="$WORK/profile-extracted"
+          fi
+          bash scripts/build/assemble-iso.sh \
+            --version "$VERSION" --profile "$PROFILE" \
+            --core-dir "$WORK/core-extracted" --profile-dir "$PROFILE_DIR" \
+            --out-dir "$WORK/iso" --work-dir "$WORK/assemble"
+          ISO="$WORK/iso/ai-pendrive-${VERSION}-${PROFILE}-amd64.iso"
+          mkdir -p "$WORK/release"
+          bash scripts/build/split-artifact.sh "$ISO" "$WORK/release" \
+            "$(basename "$ISO")" image "$PROFILE" "$VERSION" "$PROFILE"
+          TAG="v${VERSION}-${PROFILE}"
+          bash scripts/ci/github-release.sh upload "$TAG" \
+            "AI Pendrive ${VERSION} (${PROFILE})" \
+            "$WORK/release/manifest.json" "$WORK/release/SHA256SUMS" \
+            "$WORK/release"/*.part.*

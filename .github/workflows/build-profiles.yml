@@ -1,0 +1,96 @@
+name: Build profile components
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version label
+        required: true
+        default: "0.1.0"
+      profile:
+        description: Profile to build
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - ai
+          - android
+          - browser
+          - desktop-hyprland
+          - desktop-kde
+          - desktop-sway
+          - desktop-xfce
+          - dev
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-profiles-${{ inputs.version }}-${{ inputs.profile }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        profile:
+          - ai
+          - android
+          - browser
+          - desktop-hyprland
+          - desktop-kde
+          - desktop-sway
+          - desktop-xfce
+          - dev
+    steps:
+      - name: Select profile
+        id: select
+        run: |
+          if [[ "${{ inputs.profile }}" == "all" || "${{ inputs.profile }}" == "${{ matrix.profile }}" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.select.outputs.enabled == 'true'
+      - name: Free runner disk space
+        if: steps.select.outputs.enabled == 'true'
+        env:
+          AI_PENDRIVE_ALLOW_RUNNER_CLEANUP: "1"
+        run: bash scripts/ci/cleanup-runner.sh
+      - name: Build profile bundle in Debian 13 container
+        if: steps.select.outputs.enabled == 'true'
+        env:
+          VERSION: ${{ inputs.version }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          docker run --rm --privileged \
+            -e AI_PENDRIVE_BUILD_ENV=1 \
+            -e VERSION="$VERSION" \
+            -e PROFILE="$PROFILE" \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            debian:trixie-slim bash -c '
+              set -euo pipefail
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                ca-certificates coreutils python3 live-build debootstrap squashfs-tools tar xorriso zstd xz-utils mtools dosfstools grub-efi-amd64-bin grub-pc-bin syslinux-common isolinux syslinux-efi
+              bash scripts/build/build-component.sh "$PROFILE" "$VERSION" /work/out/components
+            '
+      - name: Upload chunked component to draft release
+        if: steps.select.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          TAG="build-${VERSION}-${PROFILE}"
+          DIR="out/components/${PROFILE}/${VERSION}"
+          bash scripts/ci/github-release.sh upload "$TAG" \
+            "Component build ${VERSION} (${PROFILE})" \
+            "$DIR/manifest.json" "$DIR/SHA256SUMS" "$DIR"/*.part.*

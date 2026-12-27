@@ -1,0 +1,14 @@
+# Note: This code is purely AI-generated.
+# Minimal development toolchain profile skeleton.
+build-essential
+git
+vim
+python3
+python3-venv
+shellcheck
+golang-go
+rustc
+cargo
+cmake
+pkg-config
+gdb

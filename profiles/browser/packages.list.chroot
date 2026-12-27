@@ -1,0 +1,7 @@
+# Note: This code is purely AI-generated.
+# Minimal browser profile skeleton.
+chromium
+firefox-esr
+tor
+proxychains4
+ca-certificates

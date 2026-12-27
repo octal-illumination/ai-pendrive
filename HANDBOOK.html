@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>HANDBOOK</title>
+  <style>
+  /* Override pandoc default template styles */
+  html{margin:0!important}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;padding:2em;line-height:1.6;color:#1a1a1a;background:#fff;max-width:none!important;width:100%!important}
+  h1,h2,h3,h4{margin-top:1.5em;margin-bottom:0.5em}
+  code{background:#f0f0f0;padding:.2em .4em;border-radius:3px;font-size:.9em}
+  pre code{background:none;padding:0}
+  pre{background:#f5f5f5;padding:1em;border-radius:5px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;table-layout:fixed}
+  th,td{border:1px solid #ddd;padding:.5em;text-align:left;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word;white-space:normal}
+  th{background:#f0f0f0;font-weight:600;position:sticky;top:0;z-index:1}
+  th:nth-child(1),td:nth-child(1){width:4%;min-width:50px}
+  th:nth-child(2),td:nth-child(2){width:12%;min-width:120px}
+  th:nth-child(3),td:nth-child(3){width:22%;min-width:200px}
+  th:nth-child(4),td:nth-child(4){width:18%;min-width:180px}
+  th:nth-child(5),td:nth-child(5){width:44%;min-width:400px}
+  tr:nth-child(even){background:#fafafa}
+  tr:hover{background:#f0f4f8}
+  a{color:#0366d6}
+  blockquote{border-left:4px solid #ddd;padding-left:1em;color:#666}
+  @media(prefers-color-scheme:dark){
+  body{color:#e1e1e1;background:#1a1a1a}
+  code{background:#2d2d2d}
+  pre{background:#2d2d2d}
+  th{background:#2d2d2d}
+  th,td{border-color:#444}
+  a{color:#58a6ff}
+  blockquote{border-left-color:#555;color:#aaa}
+  tr:nth-child(even){background:#252525}
+  tr:hover{background:#2a2a2a}
+  }
+  /* Pandoc's own extras, kept because the template's default style block is stripped below:
+     these are the visible ones (smallcaps, column layout, pre-wrap code). */
+  code{white-space:pre-wrap}
+  span.smallcaps{font-variant:small-caps}
+  div.columns{display:flex;gap:min(4vw,1.5em)}
+  div.column{flex:auto;overflow-x:auto}
+  </style>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    document.addEventListener('DOMContentLoaded', () => {
+      // Pandoc outputs <pre class="mermaid"><code>...</code></pre>. 
+      // Mermaid expects the text directly inside the element.
+      document.querySelectorAll('pre.mermaid code').forEach((el) => {
+        const pre = el.parentElement;
+        pre.textContent = el.textContent; // Strip the code tag
+      });
+      mermaid.initialize({ 
+        startOnLoad: true,
+        theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'
+      });
+    });
+  </script>
+</head>
+<body>
+<div style="background-color: #fff3cd; color: #856404; padding: 10px 15px; margin-bottom: 20px; border-radius: 4px; border: 1px solid #ffeeba; text-align: center; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    ⚠️ Note: All documentation and code in this project are purely AI-generated.
+</div>
+<header id="title-block-header">
+<h1 class="title">HANDBOOK</h1>
+</header>
+<!-- HTML sibling: regenerate ONLY via the workspace docs generator script — Rule 18c left-aligned CSS. Never hand-roll pandoc. -->
+<h1 id="portable-ai-workstation-usb-handbook">Portable AI Workstation
+USB — Handbook</h1>
+<blockquote>
+<p><strong>Note:</strong> All documentation and code in this project are
+purely AI-generated.</p>
+</blockquote>
+<h2 id="status">Status</h2>
+<p>This handbook describes the current and planned user/developer
+interface. The architecture, specification, roadmap, scaffold, chooser
+assets, backup tooling, signing-key tooling, and chunked GitHub-release
+pipeline exist. The actual live-build image configuration and runtime
+tools are <strong>not implemented yet</strong>. Commands marked
+<strong>(planned)</strong> are the intended interface and will be
+implemented in later roadmap phases.</p>
+<h2 id="build-and-write-the-image-developer">Build and Write the Image
+(Developer)</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Debian 13 (trixie) build host inside an isolated VM/container (never
+build directly on the daily host).</li>
+<li>Root/sudo only inside the isolated build environment.</li>
+<li>Project signing keys and enrollment certificate available only in
+that environment; never committed to the repository.</li>
+<li>A USB pendrive whose entire contents may be destroyed; confirm the
+exact block device before writing.</li>
+</ul>
+<h3 id="planned-build-workflow">Planned build workflow</h3>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (planned — scripts not present yet)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> the project root</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build-image.sh <span class="at">--profile</span> core <span class="at">--version</span> 0.1.0</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/verify-release.sh out/ai-pendrive-0.1.0-amd64.iso</span></code></pre></div>
+<p>Current pipeline release artifacts are chunked
+(<code>&lt;1.9 GiB</code> each):</p>
+<ul>
+<li><code>ai-pendrive-&lt;version&gt;-&lt;profile&gt;-amd64.iso.part.000...</code></li>
+<li><code>manifest.json</code>, <code>SHA256SUMS</code>,
+<code>SHA256SUMS.sig</code></li>
+<li>planned SBOM and build manifest additions</li>
+</ul>
+<h3 id="building-and-releasing-with-limited-local-disk">Building and
+releasing with limited local disk</h3>
+<p>The release pipeline separates building, assembly, signing, and
+distribution:</p>
+<ul>
+<li><p><strong>Cloud assembly (recommended, no local storage):</strong>
+trigger <code>build-core.yml</code>, <code>build-profiles.yml</code>,
+then <code>assemble-release.yml</code>. Hosted runners build unsigned
+components and assemble/split the ISO into a draft GitHub Release.
+<code>scripts/ci/sign-published-release.sh &lt;tag&gt;</code> signs only
+the metadata locally; add <code>--publish</code> after verification.
+Hosted runners have about 14 GB usable disk and a 6-hour job limit, so a
+very large final ISO may still need local or self-hosted
+assembly.</p></li>
+<li><p><strong>Assembly backed by an external volume:</strong> mount the
+volume yourself (never automatic), place component bundles on it, and
+point all heavy paths at it:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">P</span><span class="op">=</span><span class="st">&quot;/media/&lt;user&gt;/&lt;volume&gt;/ai-pendrive&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build-image.sh <span class="at">--version</span> 0.1.0 <span class="at">--profile</span> core <span class="at">--assemble-only</span> <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--components-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/components&quot;</span> <span class="at">--work-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/work&quot;</span> <span class="at">--out-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/out&quot;</span> <span class="at">--sign</span></span></code></pre></div>
+<p>This keeps staging and chunks off the host disk; the host scripts
+still need the component bundles downloaded/extracted under
+<code>$P/components</code>.</p></li>
+<li><p><strong>gdrive-crypt is already encrypted:</strong>
+uploads/backups go directly to <code>gdrive-crypt:ai-pendrive/</code>
+without extra encryption. gdrive has no compute, so assembly is not
+performed there; it stores credentials, manifests, and signed release
+chunks.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/sync-gdrive-release.sh 0.1.0 core <span class="op">&lt;</span>signed-release-dir<span class="op">&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/fetch-image.sh <span class="at">--stream-rclone</span> <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  gdrive-crypt:ai-pendrive/images/0.1.0/core <span class="dt">\</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dest-dir</span> /media/<span class="op">&lt;</span>user<span class="op">&gt;</span>/<span class="op">&lt;</span>volume<span class="op">&gt;</span>/ai-pendrive</span></code></pre></div></li>
+<li><p><strong>Streaming verified download from GitHub:</strong>
+downloads each chunk directly into the final ISO on the destination
+volume, verifying every chunk and the full image against the signed
+manifest without staging chunks:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/fetch-image.sh <span class="at">--repo</span> OWNER/REPO <span class="at">--tag</span> v0.1.0-core <span class="at">--stream</span> <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dest-dir</span> /media/<span class="op">&lt;</span>user<span class="op">&gt;</span>/<span class="op">&lt;</span>volume<span class="op">&gt;</span>/ai-pendrive</span></code></pre></div></li>
+<li><p><strong>Signing keys:</strong>
+<code>scripts/keys/generate-keys.sh</code> creates the local MOK boot
+key and Ed25519 release key; public material lands in
+<code>config/signing/</code> and private material in gitignored
+<code>secrets/</code>. Back up with
+<code>scripts/keys/backup-credentials.sh</code> to
+<code>gdrive-crypt:ai-pendrive/credentials/</code>; restore with
+<code>scripts/keys/restore-credentials.sh</code>. Private keys never
+leave the trusted local environment or enter GitHub-hosted CI.</p></li>
+</ul>
+<h3 id="planned-write-workflow">Planned write workflow</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (planned — verify device path first; this destroys the target device)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lsblk</span> <span class="at">-o</span> NAME,SIZE,MODEL,TRAN</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/write-usb.sh /dev/sdX out/ai-pendrive-0.1.0-amd64.iso</span></code></pre></div>
+<p>No write tool may run automatically or guess a device path. Hardware
+writes require explicit user confirmation in the current session.</p>
+<h3 id="package-contents">Package contents</h3>
+<p>See <code>ARCHITECTURE.md</code> Section 11 for the full
+package/tooling inventory and <code>TOOLS-AND-APPLICATIONS.md</code> for
+the categorized GUI/TUI application catalog (intended for Markdown
+readers such as glow/mdcat or any viewer):</p>
+<ul>
+<li>Base: Debian 13 live, Xfce default, plus KDE Plasma Wayland, Sway,
+Hyprland; window modes Free (default KDE-like), Floating, Tiled, and
+WM-specific layouts.</li>
+<li>AI: Pi and OpenCode only initially, sharing one universal
+rules/config tree.</li>
+<li>Browsers: Google Chrome, Chromium, ungoogled-chromium, Brave, Tor
+Browser.</li>
+<li>Providers: Proton, RiseupVPN, Tor, Cloudflare WARP, Tor-over-VPN
+(<code>tor+vpn</code>), VPN-over-Tor (<code>vpn+tor</code>, TCP
+transport); direct host path; Tailscale installed but disabled at
+boot.</li>
+<li>DNS: Quad9 DoH/DoT default; Cloudflare, Google, Mullvad, NextDNS,
+custom, and explicit ISP DNS selectable; never automatic DHCP/ISP
+DNS.</li>
+<li>Apps: Telegram, Discord, Element + Matrix clients, Signal, WeeChat
+(no irssi), Vim default TUI editor, Yazi/ranger/nnn/mc, VSCodium + VS
+Code side by side, Cursor/Zed/JetBrains/Android Studio options,
+LibreOffice/Okular/Zathura/ Calibre/Pandoc, lightweight image viewers,
+image/video/music tools, remote desktop (Remmina/RustDesk/TigerVNC), and
+sharing tools (LocalSend/KDE
+Connect/BlueZ/Blueman/OBEX/MTP/libimobiledevice).</li>
+<li>VMs/compat: QEMU/KVM/libvirt/virt-manager, OVMF/swtpm,
+Windows/Linux/Android/ Hackintosh guests on internal/external/pendrive
+storage; Wine/Proton/Bottles/ Lutris.</li>
+<li>Dev: C/C++, Rust, JS/TS, Python, Java, Kotlin, PHP, HTML/CSS,
+SQL/databases, Android SDK/NDK/emulator, Linux/BSD/Qubes/Debian/Gentoo
+build tooling, Apple cross-build notes.</li>
+<li>Runtime: <code>ai-net</code>, <code>ai-dns</code>,
+<code>ai-vault</code>, <code>ai-run</code>, <code>ai-browser</code>,
+<code>ai-agent</code>, <code>ai-app</code>, <code>ai-control</code>,
+<code>ai-chooser</code>, <code>ai-wallpaper</code>,
+<code>ai-share</code>, <code>ai-mount</code>, <code>ai-vm</code>,
+<code>ai-compat</code>, <code>ai-rdp</code>, <code>ai-remote</code>,
+<code>ai-stick</code>, <code>ai-tray</code>.</li>
+</ul>
+<h2 id="boot-and-first-use">Boot and First Use</h2>
+<h3 id="boot-menu-and-secure-boot">Boot menu and Secure Boot</h3>
+<p>The image is planned to boot with UEFI Secure Boot enabled via a
+signed shim, GRUB/UKI, and project certificate, and also with Secure
+Boot disabled (the boot environment reports reduced assurance).</p>
+<p>If Secure Boot is enabled and the project certificate is not yet
+trusted:</p>
+<ol type="1">
+<li>Enter firmware setup or the one-time boot menu.</li>
+<li>Select the USB device and start MOK/certificate enrollment if
+prompted.</li>
+<li>Enroll the project public certificate from the provided enrollment
+medium.</li>
+<li>Reboot with Secure Boot enabled and verify the signed image
+starts.</li>
+<li>If the image is tampered with or option overrides are unsigned, boot
+must refuse or report failure rather than silently downgrade.</li>
+</ol>
+<h3 id="boot-modes-planned">Boot modes (planned)</h3>
+<ul>
+<li><strong>Ephemeral</strong> — no persistent writes; RAM-only
+session.</li>
+<li><strong>Persistent</strong> — unlock LUKS2 encrypted Btrfs
+persistence, normal workstation.</li>
+<li><strong>Snapshot</strong> — boot persistent data read-only or as a
+temporary snapshot layer.</li>
+<li><strong>Rescue</strong> — minimal recovery shell/tools; encrypted
+persistence available.</li>
+<li><strong>Wipe</strong> — explicit, heavily confirmed erase of
+persistence (never default).</li>
+</ul>
+<h3 id="security-defaults-and-boot-overrides">Security defaults and boot
+overrides</h3>
+<ul>
+<li>IPv6 is <strong>blocked by default in all modes</strong>. Enable it
+only through the signed boot menu option.</li>
+<li>Wi-Fi/Ethernet MAC is randomized by default. Select the signed
+stable/permanent MAC boot option only when needed.</li>
+<li>Unsigned boot parameters are ignored by the signed Secure Boot
+configuration.</li>
+</ul>
+<h2 id="daily-use">Daily Use</h2>
+<h3 id="shells">Shells</h3>
+<ul>
+<li>fish is the default interactive shell using the current fish
+profile.</li>
+<li>bash is the fallback shell and rescue shell (<code>ai-shell</code>
+planned option).</li>
+<li>Planned fish tweaks: conditional <code>NODE_OPTIONS</code> heap
+size, vault-aware provider key loading, no plaintext keys by
+default.</li>
+</ul>
+<h3 id="runtime-commands-planned-interface">Runtime commands (planned
+interface)</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ai-net up proton [app]</code></td>
+<td>Start a fail-closed egress namespace for Proton</td>
+</tr>
+<tr class="even">
+<td><code>ai-net up riseup [app]</code></td>
+<td>Start RiseupVPN namespace after validation</td>
+</tr>
+<tr class="odd">
+<td><code>ai-net up tor [app]</code></td>
+<td>Start Tor egress usable by any app</td>
+</tr>
+<tr class="even">
+<td><code>ai-net up warp [app]</code></td>
+<td>Start Cloudflare WARP egress</td>
+</tr>
+<tr class="odd">
+<td><code>ai-net up tor+vpn:&lt;provider&gt; [app]</code></td>
+<td>Tor-over-VPN: app → VPN → Tor</td>
+</tr>
+<tr class="even">
+<td><code>ai-net up vpn+tor:&lt;provider&gt; [app]</code></td>
+<td>VPN-over-Tor: app → Tor → VPN (TCP transport only)</td>
+</tr>
+<tr class="odd">
+<td><code>ai-net up direct [app]</code></td>
+<td>Run app on the direct host path</td>
+</tr>
+<tr class="even">
+<td><code>ai-net up airgap [app]</code></td>
+<td>Run app with no network</td>
+</tr>
+<tr class="odd">
+<td><code>ai-net down [id]</code></td>
+<td>Tear down an egress namespace</td>
+</tr>
+<tr class="even">
+<td><code>ai-net status</code></td>
+<td>Show namespaces, routes, DNS, IPv6/MAC state</td>
+</tr>
+<tr class="odd">
+<td><code>ai-net test-leak</code></td>
+<td>Run DNS/route/IPv6/egress leak checks</td>
+</tr>
+<tr class="even">
+<td><code>ai-dns status\|set &lt;profile&gt; &lt;resolver&gt;</code></td>
+<td>Show/choose resolver (Quad9 default; never auto ISP DNS)</td>
+</tr>
+<tr class="odd">
+<td><code>ai-dns test</code></td>
+<td>Verify resolver identity and no DHCP/ISP fallback</td>
+</tr>
+<tr class="even">
+<td><code>ai-vault init</code></td>
+<td>Create encrypted vault</td>
+</tr>
+<tr class="odd">
+<td><code>ai-vault unlock</code></td>
+<td>Unlock vault for session</td>
+</tr>
+<tr class="even">
+<td><code>ai-vault add &lt;name&gt;</code></td>
+<td>Add a credential</td>
+</tr>
+<tr class="odd">
+<td><code>ai-vault remove &lt;name&gt;</code></td>
+<td>Remove a credential</td>
+</tr>
+<tr class="even">
+<td><code>ai-vault lock</code></td>
+<td>Clear materialized key material</td>
+</tr>
+<tr class="odd">
+<td><code>ai-vault list</code></td>
+<td>List credential names (not values)</td>
+</tr>
+<tr class="even">
+<td><code>ai-run --egress &lt;p&gt; --app &lt;cmd&gt;</code></td>
+<td>Run arbitrary app in chosen egress</td>
+</tr>
+<tr class="odd">
+<td><code>ai-browser --egress &lt;p&gt; --browser &lt;name&gt;</code></td>
+<td>Launch isolated browser</td>
+</tr>
+<tr class="even">
+<td><code>ai-agent --harness &lt;pi\|opencode&gt; --egress &lt;p&gt;</code></td>
+<td>Launch AI agent</td>
+</tr>
+<tr class="odd">
+<td><code>ai-app list</code> / <code>ai-app add &lt;name&gt;</code></td>
+<td>Show or install deferred apps</td>
+</tr>
+<tr class="even">
+<td><code>ai-control</code></td>
+<td>GUI control center for all operations</td>
+</tr>
+<tr class="odd">
+<td><code>ai-chooser</code></td>
+<td>Apply application/theme/wallpaper chooser selections</td>
+</tr>
+<tr class="even">
+<td><code>ai-wallpaper next\|prev\|random\|auto</code></td>
+<td>Shared wallpaper cycling for all desktops/WMs</td>
+</tr>
+<tr class="odd">
+<td><code>ai-share send &lt;target&gt; &lt;file&gt;</code></td>
+<td>Share via Bluetooth/Wi-Fi/USB; GUI uses context menu</td>
+</tr>
+<tr class="even">
+<td><code>ai-mount list\|ro &lt;dev&gt;\|rw &lt;dev&gt;\|umount &lt;dev&gt;</code></td>
+<td>User-initiated mount/unmount; devices visible unmounted</td>
+</tr>
+<tr class="odd">
+<td><code>ai-vm list\|create\|start\|stop</code></td>
+<td>Manage Windows/Linux/Android/Hackintosh VMs and storage</td>
+</tr>
+<tr class="even">
+<td><code>ai-compat add &lt;exe&gt;</code></td>
+<td>Launch/install Windows app via Wine/Proton/Bottles/Lutris</td>
+</tr>
+<tr class="odd">
+<td><code>ai-rdp [profile]</code></td>
+<td>Launch remote desktop (Remmina/RustDesk/VNC)</td>
+</tr>
+<tr class="even">
+<td><code>ai-remote --mac &lt;host&gt;</code></td>
+<td>Connect to macOS host for Apple builds/tests</td>
+</tr>
+<tr class="odd">
+<td><code>ai-stick status\|mount\|umount\|backup\|wipe</code></td>
+<td>Manage USB storage/backups</td>
+</tr>
+<tr class="even">
+<td><code>ai-tray</code></td>
+<td>Tray/StatusNotifier indicator for providers and vault</td>
+</tr>
+</tbody>
+</table>
+<p>Commands that stop/wipe services or storage require explicit user
+action and must never run automatically at boot.</p>
+<h3 id="gui-control-context-menus-and-dns">GUI control, context menus
+and DNS</h3>
+<ul>
+<li>Everything in the command table is reachable through
+<code>ai-control</code> pages, <code>ai-tray</code> menus, and
+right-click context menus (desktop, file manager, device icons, images,
+documents, media, archives). TUI/CLI is the complete fallback.</li>
+<li>Network Doctor shows current egress, resolver, leak-test results,
+and warnings.</li>
+<li><strong>DNS:</strong> default is Quad9 DoH/DoT. UI/text config lets
+you select Cloudflare, Google, Mullvad, NextDNS, custom DoH/DoT/plain,
+or explicitly labelled ISP DNS. Automatic DHCP/ISP DNS and silent
+fallback are never used; if the chosen resolver fails, DNS fails closed
+with a visible error.</li>
+<li><strong>VPN-over-Tor</strong> requires a TCP-capable VPN
+transport/proxy; WireGuard UDP over Tor fails closed with an explanatory
+dialog. <strong>Tor-over-VPN</strong> remains a separate profile.</li>
+</ul>
+<h3 id="remote-desktop-sharing-and-compatibility">Remote desktop,
+sharing and compatibility</h3>
+<ul>
+<li><code>ai-control</code> → Remote Desktop launches Remmina/FreeRDP,
+RustDesk, or TigerVNC/ wayvnc; server daemons are disabled until
+explicitly enabled.</li>
+<li>Sharing: right-click a file/image →
+<code>Share via Bluetooth</code>, <code>Share on Wi-Fi/LAN</code>
+(LocalSend/KDE Connect/PairDrop), or USB device transfer (Android MTP,
+iPhone libimobiledevice); CLI fallback <code>ai-share</code>/croc/qrcp.
+iPhone Bluetooth file transfer limits are documented.</li>
+<li>VMs: <code>ai-vm</code>/GUI creates Windows, Linux, Android, or
+Hackintosh guests using internal, external, or second-pendrive storage
+when mounted; QEMU/KVM, OVF/EFI, TPM, virtio, SPICE, optional
+VFIO/Looking Glass; no auto-mount or auto-start.</li>
+<li>Windows apps: launch with Wine/Proton/Bottles/Lutris via
+<code>ai-compat</code>; use a GPU-passthrough VM for stronger isolation.
+No Windows/macOS/Android media is bundled.</li>
+</ul>
+<h3 id="documents-images-media-communication-and-editors">Documents,
+images, media, communication and editors</h3>
+<ul>
+<li>Documents: LibreOffice, Okular, Zathura, Evince, Calibre; convert
+through GUI/ context menu or CLI (<code>pandoc</code>,
+<code>libreoffice --headless --convert-to</code>,
+<code>ebook-convert</code>, Poppler, Tesseract OCR, ImageMagick).</li>
+<li>Images: lightweight scrollable viewer (qimgv/nomacs candidates;
+imv/nsxiv/feh alternatives; chafa/viu TUI) with broad codec
+support.</li>
+<li>TUI defaults: <strong>Vim</strong> is the default editor; Yazi is
+the default file-manager candidate; ranger/nnn/mc selectable;
+glow/mdcat/bat and pdftotext+less for documents.</li>
+<li>Communication: Telegram, Discord, Element + Matrix clients, Signal,
+WeeChat (no irssi), Mattermost in chooser; credentials from vault and
+selected egress.</li>
+<li>Editors: VSCodium and VS Code side by side where possible, Cursor,
+Zed, JetBrains Toolbox, Android Studio, Neovim/Helix/Emacs; AI plugins
+use vault credentials and chosen egress.</li>
+</ul>
+<h3 id="ai-harnesses">AI harnesses</h3>
+<p>Pi and OpenCode are the only bundled harnesses initially. They
+receive identical universal rules/config and read credentials from the
+vault; subsequent harnesses can be installed from the booted pendrive
+later.</p>
+<h3 id="browsers">Browsers</h3>
+<p>Initial browsers: Google Chrome, Chromium, ungoogled-chromium, Brave,
+Tor Browser. Launching with <code>--egress</code> uses an isolated
+<code>--user-data-dir</code> per egress and binds the browser process to
+the selected namespace.</p>
+<h3 id="desktops-window-modes-wallpapers-and-chooser">Desktops, window
+modes, wallpapers and chooser</h3>
+<p>Xfce is the default profile (works without GPU acceleration); KDE
+Plasma Wayland, Sway, and Hyprland are supported desktop profiles. Final
+default desktop/theme selection is deferred to the research/chooser
+phase (upstream docs, GitHub activity, r/unixporn, wider web). All
+desktops show the same menu/theme, context-menu actions, and
+<code>ai-tray</code> SNI/StatusNotifier fallback.</p>
+<ul>
+<li><strong>Window modes:</strong> Free (default, KDE-like
+floating/snapping with optional tiling), Floating, Tiled, and
+WM-specific layouts. Switch via tray, context menu, or hotkeys.</li>
+<li><strong>Chooser:</strong> open
+<code>config/chooser/applications.html</code> (or the CSV/XLSX in a
+spreadsheet) to select apps per category and add custom app name/link;
+apply via <code>ai-chooser</code>.</li>
+<li><strong>Wallpapers:</strong> place images in
+<code>assets/wallpapers/</code>; all desktops/WMs read the folder. Use
+desktop/tray context menu, hotkey, or <code>ai-wallpaper</code> for
+next/previous/random and timed automatic cycling.</li>
+</ul>
+<h3 id="storage-device-sharing-and-persistence">Storage, device sharing
+and persistence</h3>
+<ul>
+<li>Persistence is encrypted LUKS2 + Btrfs; unlock with passphrase (TPM
+optional). Losing the passphrase/recovery key means data is
+unrecoverable.</li>
+<li>Internal storage and user-mounted extra drives are accessible to
+desktop, CLI, apps, agents, and VMs through the same paths.</li>
+<li><strong>No auto-mount.</strong> All detected storage appears in the
+file manager/device list unmounted. Click/primary action mounts
+read-write (with LUKS passphrase prompt if needed); right-click offers
+<code>Mount read-only</code>, <code>Mount read-write</code>,
+<code>Unmount</code>, and share actions.
+<code>ai-mount</code>/<code>ai-stick</code> are TUI fallbacks.</li>
+<li>VM disks and large data can live on internal pendrive, external
+drives, or a second pendrive when space is available, but only after the
+user mounts it.</li>
+<li>Sharing uses context menu or <code>ai-share</code>;
+Bluetooth/Wi-Fi/LAN/USB listeners start only on user action.</li>
+</ul>
+<h3 id="tailscale">Tailscale</h3>
+<p>Tailscale is installed by default but <strong>nothing auto-starts at
+boot</strong>. After boot, start it explicitly (for example with the
+planned <code>ai-net tailscale up</code> or standard
+<code>systemctl</code>) and optionally enable persistence only if
+intended.</p>
+<h3 id="development">Development</h3>
+<ul>
+<li>Build C/C++, Rust, JS/TS, Python, Java, Kotlin, PHP, HTML/CSS,
+SQL/database projects from the booted pendrive.</li>
+<li>Android: Android SDK, NDK, and virtual Android emulator; KVM
+acceleration requires virtualization support; software rendering is slow
+fallback.</li>
+<li>Apple platform notes: macOS/Xcode-safe tips are included, but
+building and notarizing Apple targets requires a real Mac/macOS host
+(optionally reached through <code>ai-remote</code> over Tailscale).</li>
+</ul>
+<h2 id="verify-backup-and-recovery">Verify, Backup, and Recovery</h2>
+<ul>
+<li>Verify image integrity before first use: checksum and detached
+signature.</li>
+<li>Keep a backup of the LUKS2 header and recovery passphrase in a
+separate secure location; consider exporting vault backups
+separately.</li>
+<li>Snapshot/backup commands (planned): <code>ai-stick backup</code>
+(rclone) and Btrfs snapshots; remote configs stay under the encrypted
+vault/config path.</li>
+<li>Recovery: boot Rescue mode; if integrity verification fails, use a
+known-good image; if firmware/hardware is compromised, Secure Boot alone
+cannot attest it.</li>
+<li>Wipe: boot Wipe mode or <code>ai-stick wipe</code> only after
+explicit confirmation.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Secure Boot refuses boot</td>
+<td>Verify project certificate/MOK enrollment and signed image hash</td>
+</tr>
+<tr class="even">
+<td>Boots but rootfs verification fails</td>
+<td>Image/rootfs was modified or media is corrupt; recreate verified
+USB</td>
+</tr>
+<tr class="odd">
+<td>No IPv6</td>
+<td>Expected default; use signed boot override if genuinely
+required</td>
+</tr>
+<tr class="even">
+<td>VPN/Tor app has no network</td>
+<td>Expected fail-closed behavior; check <code>ai-net status</code> and
+logs</td>
+</tr>
+<tr class="odd">
+<td>Browser opens under wrong egress</td>
+<td>Confirm distinct <code>--user-data-dir</code> was created and
+namespace is active</td>
+</tr>
+<tr class="even">
+<td>Tailscale not running</td>
+<td>Expected; start it after boot manually</td>
+</tr>
+<tr class="odd">
+<td>Extra drive not visible</td>
+<td>Expected: device icons are visible but unmounted; click the device
+(RW) or right-click → Mount read-only</td>
+</tr>
+<tr class="even">
+<td>DNS fails / no DNS</td>
+<td>Expected fail-closed if selected resolver is unreachable; check
+<code>ai-dns test</code> and Network Doctor; it will not fall back to
+ISP/DHCP DNS</td>
+</tr>
+<tr class="odd">
+<td>VPN-over-Tor fails</td>
+<td>WireGuard UDP cannot traverse Tor; use a TCP-capable VPN transport
+or choose Tor-over-VPN</td>
+</tr>
+<tr class="even">
+<td>iPhone share fails over Bluetooth</td>
+<td>iOS does not support Android-style OBEX file transfer; use
+LocalSend/PairDrop or USB libimobiledevice</td>
+</tr>
+<tr class="odd">
+<td>VM will not start</td>
+<td>Check VM disk storage is mounted and space is available; external VM
+storage is never auto-mounted</td>
+</tr>
+<tr class="even">
+<td>Android emulator slow</td>
+<td>Enable KVM/virtualization or use a physical device</td>
+</tr>
+</tbody>
+</table>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Secure Boot/dm-verity authenticate software and persistence; they
+cannot attest firmware/hardware or protect against physical
+coercion.</li>
+<li>Provider account limits and content policies are enforced by
+providers, not by this OS or its AI configuration.</li>
+<li>RiseupVPN namespace containment remains unverified until QEMU
+testing.</li>
+<li>Apple builds require macOS/Xcode on a Mac; Hackintosh/macOS guests
+need compatible hardware, user-supplied media, and Apple licensing
+compliance.</li>
+<li>VPN-over-Tor depends on a TCP-capable VPN transport; WireGuard UDP
+through Tor is not supported. iPhone Bluetooth file transfer is limited;
+use Wi-Fi/USB.</li>
+<li>Windows and Android guest media are user-supplied; GPU passthrough
+depends on hardware/IOMMU support.</li>
+<li>No image, runtime tools, or build scripts exist yet; this handbook
+is the approved planned interface and will be updated as each roadmap
+phase lands.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Note: This code is purely AI-generated.
+# Minimal Xfce desktop profile skeleton.
+xfce4
+xfce4-terminal
+lightdm
+lightdm-gtk-greeter
+thunar-archive-plugin
+mousepad

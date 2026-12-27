@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell scripts
+        run: |
+          find scripts -name '*.sh' -print0 | while IFS= read -r -d '' f; do
+            bash -n "$f"
+          done
+      - name: Validate Python scripts
+        run: python3 -m py_compile scripts/*.py scripts/backup/*.py
+      - name: Run secret and personal-path audit
+        run: |
+          bash scripts/keys/audit-secrets.sh
+          bash scripts/keys/audit-secrets.sh --history

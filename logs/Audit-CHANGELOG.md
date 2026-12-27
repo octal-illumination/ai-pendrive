@@ -1,0 +1,42 @@
+# ai-pendrive — Audit Change Log
+
+> **Note:** All documentation and code in this project are purely AI-generated.
+
+## 2026-12-27T03:05:00+05:30 — Documentation/scaffold audit baseline
+- Verified architecture decisions match approved requirements: signed Secure Boot
+  with non-SB fallback, IPv6/MAC deny/random defaults with signed overrides,
+  provider limits not OS-enforced, Tor universal, Tailscale disabled at boot,
+  universal storage with user-mounted extras, Pi/OpenCode only initially.
+- No secrets, keys, certificates, or ISO artifacts created or committed.
+- No build/sign/partition/USB/hardware action performed.
+- Secrets policy recorded in SPECIFICATION.md Section 3.2 / Section 6.
+
+## 2026-12-27T04:45:00+05:30 — Requirements expansion audit
+- Recorded security-critical policies: Quad9 DoH/DoT default; ISP/DHCP DNS never automatic and only explicit manual selection; fail closed on resolver failure; Tor DNS via SOCKS/Tor DNSPort; VPN-over-Tor requires TCP-capable transport and fails closed otherwise.
+- Recorded storage safety: all devices visible unmounted; click RW/right-click RO mount only on explicit user action; no auto-mount; VM disks on external media require prior user mount.
+- Recorded honest limits: WireGuard UDP cannot traverse Tor; Hackintosh requires compatible hardware + Apple licensing; no OS images bundled; iPhone Bluetooth transfer limits documented.
+- Verified no secrets/credentials/private URLs in catalog/chooser; no build/sign/partition/VM/USB/hardware action performed.
+- Ledger reconciliation: recorded root/linux context + HTML regeneration in their domain/workspace logs.
+
+## 2026-12-27T15:36:12+05:30 — Progress dashboard ETA audit
+- Change is read-only dashboard logic in `scripts/backup/progress.py`; no credentials, remote writes, mounts, or process-control changes.
+- Verified ETA calculations do not alter upload/verify scripts; live monitor output matches current resumable upload state.
+
+## 2026-12-27T16:02:50+05:30 — Git credential and repository hygiene audit
+- Verified `<github-token-file>` is used transiently (`GH_TOKEN` for GitHub API, temporary `GIT_ASKPASS` for push) and never embedded in remote URL, command arguments, repo files, or logs; helper is deleted after use.
+- Added ignore rules for `tmp/`, secrets/keys (`.env*`, `*.token`, `*.secret`, private key files, `*.p12`, `*.pfx`), Python cache, and disk/VM images.
+- Scanned all 78 candidate tracked files for token/private-key patterns (GitHub, AWS, OpenAI-style, private key blocks); no matches found. `tmp/`, `logs/backup-pipeline.log`, and runtime log dirs are ignored.
+- Verified private repository `<owner>/ai-pendrive` created; no secrets or private keys committed; no build/signing/mount/process-control action performed.
+
+## 2026-12-27T20:18:19+05:30 — Backup progress recovery + verification audit
+- No external storage mount/remount, credential printing, or secret writes; rclone continues using existing user config; verify-gdrive refuses root execution.
+- `flock` prevents duplicate gdrive verification; resumed chunks rely on prior verified log entries, while remaining chunks and full decompressed raw stream are verified with sha256/size checks.
+- Auto-start only launches when copy/upload completion markers exist and no verification is running/complete/failed.
+
+## 2026-12-27T20:58:26+05:30
+- Dashboard-only change in `scripts/backup/progress.py`: separated chunk and overall progress/ETA reporting; no backup/verification logic altered.
+
+## 2026-12-27T21:36:01+05:30 — Release pipeline and repository hygiene audit
+- Added workflows and scripts that keep all private signing material out of hosted CI; only public certs/pubkey in `config/signing/` are tracked and `secrets/` is gitignored.
+- Verified `scripts/keys/audit-secrets.sh` (`--tracked`) passes after boundary fix and doc/log scrub; public visibility still requires one-time history rewrite/push.
+- Checked all new shell scripts with `bash -n` and `shellcheck -S warning -x` (clean); YAML workflows parse and pass yamllint; Python helpers compile; split/sign/verify/join/fetch self-test passed. No secrets printed or embedded.
