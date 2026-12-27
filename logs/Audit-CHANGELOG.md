@@ -78,3 +78,7 @@
 ## 2026-12-28T04:02:51+05:30 — CI audit verification
 - Verified tracked and historical secret/personal-path audits pass locally after history rewrite (`b98f009`).
 - GitHub Actions CI run 12 (`b98f009`) succeeded; workflow `validate` job passed both audit invocations.
+
+## 2026-12-28T04:59:24+05:30 — GitHub token and dispatch audit
+- Confirmed `~/.keys/github` is a valid fine-grained PAT for `octal-illumination`; `workflow_dispatch` endpoint accepted permission requirement `actions=write` but token lacks it (HTTP 403).
+- Confirmed `repository_dispatch` endpoint succeeds (HTTP 204) with existing token; no token values were printed or written to tracked files.

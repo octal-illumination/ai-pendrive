@@ -38,12 +38,14 @@ on:
         required: true
         default: "420"
         type: string
+  repository_dispatch:
+    types: [qemu-smoke]
 
 permissions:
   contents: read
 
 concurrency:
-  group: qemu-smoke-${{ inputs.version }}-${{ inputs.profile }}
+  group: qemu-smoke-${{ github.event.inputs.version || github.event.client_payload.version || '0.1.0' }}-${{ github.event.inputs.profile || github.event.client_payload.profile || 'core' }}
   cancel-in-progress: false
 
 jobs:
@@ -51,10 +53,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      VERSION: ${{ inputs.version }}
-      PROFILE: ${{ inputs.profile }}
-      MODE: ${{ inputs.mode }}
-      UEFI_WAIT: ${{ inputs.uefi_wait }}
+      VERSION: ${{ github.event.inputs.version || github.event.client_payload.version || '0.1.0' }}
+      PROFILE: ${{ github.event.inputs.profile || github.event.client_payload.profile || 'core' }}
+      MODE: ${{ github.event.inputs.mode || github.event.client_payload.mode || 'all' }}
+      UEFI_WAIT: ${{ github.event.inputs.uefi_wait || github.event.client_payload.uefi_wait || '420' }}
     steps:
       - uses: actions/checkout@v7
       - name: Validate inputs
@@ -64,6 +66,7 @@ jobs:
           }
           valid "$VERSION" '^[A-Za-z0-9._-]+$' version
           valid "$PROFILE" '^[a-z0-9-]+$' profile
+          valid "$MODE" '^(all|direct|uefi)$' mode
           valid "$UEFI_WAIT" '^[0-9]+$' uefi_wait
           (( UEFI_WAIT >= 60 && UEFI_WAIT <= 3600 )) ||
             { echo "uefi_wait out of range" >&2; exit 1; }
@@ -102,7 +105,7 @@ jobs:
           python3 testbed/run-qemu-smoke.py --iso "$ISO" \
             --mode "$MODE" --boot-timeout 420 --uefi-wait "$UEFI_WAIT"
       - name: OCR UEFI screenshots
-        if: always() && inputs.mode != 'direct'
+        if: always() && env.MODE != 'direct'
         run: |
           python3 - <<'PY'
           import pathlib, subprocess

@@ -144,3 +144,7 @@
 ## 2026-12-28T04:02:51+05:30 — CI restored green after personal-path sanitization
 - Force-pushed rewritten commit `b98f009` with sanitized `logs/commands-log.md`; local `audit-secrets.sh --tracked` and `--history` both pass.
 - GitHub Actions CI run 12 on `b98f009` completed successfully (https://github.com/octal-illumination/ai-pendrive/actions/runs/52181622812).
+
+## 2026-12-28T04:59:24+05:30 — Enable repository_dispatch fallback for QEMU smoke
+- Verified `~/.keys/github` authenticates as `octal-illumination`, but `workflow_dispatch` returns HTTP 403 because the fine-grained token lacks `actions:write`.
+- Added `repository_dispatch` event type `qemu-smoke` to `.github/workflows/qemu-smoke.yml` with client payload defaults and mode validation, preserving manual `workflow_dispatch` inputs.
