@@ -190,22 +190,27 @@ For each mode, boot options are selectable from the signed boot menu:
   public key live in `config/signing/`.
 - **Build jobs:** `build-core.yml` and `build-profiles.yml` build unsigned
   component bundles on separate standard hosted runners (4 vCPU, 16 GB RAM,
-  14 GB SSD, 6-hour limit) and upload `<1.9 GiB` chunks to draft releases.
+  14 GB SSD, 6-hour limit) and upload direct artifacts when <=1.9 GiB or
+  `<1.9 GiB` chunks otherwise to draft releases.
 - **Assembly job:** `assemble-release.yml` downloads components on a clean
-  runner, assembles the ISO, splits it into `<1.9 GiB` chunks, and uploads the
-  unsigned draft release. Release splits solve GitHub asset limits, not runner
-  disk limits: images too large for one runner are assembled locally or on a
-  self-hosted runner with external storage.
+  runner, assembles the ISO, and publishes it direct when it fits within the
+  per-asset limit (default 1900 MiB) or splits it into `<1.9 GiB` chunks when
+  larger, then uploads the unsigned draft release. Asset selection follows the
+  manifest chunk list (`release-asset-paths.sh`), not a `*.part.*` glob. Release
+  splits solve GitHub asset limits, not runner disk limits: images too large
+  for one runner are assembled locally or on a self-hosted runner with external
+  storage.
 - **Local signing:** `sign-published-release.sh` downloads only metadata,
   signs `SHA256SUMS` with the local Ed25519 key, uploads `SHA256SUMS.sig`, and
   optionally publishes the draft. Hosted CI never sees private keys.
-- **Encrypted mirror:** `sync-gdrive-release.sh` copies signed chunks and
-  metadata to `gdrive-crypt:ai-pendrive/images/<version>/<profile>/` with no
+- **Encrypted mirror:** `sync-gdrive-release.sh` copies signed release assets
+  (direct ISO or chunks) and metadata to
+  `gdrive-crypt:ai-pendrive/images/<version>/<profile>/` with no
   additional encryption layer (the remote is already encrypted).
-- **Streaming verified fetch:** `fetch-path` downloads chunks from GitHub or
-  gdrive-crypt directly into one destination ISO, verifying each chunk and the
-  final SHA-256 against the signed manifest; only small metadata is staged
-  locally. gdrive-crypt has no compute, so assembly happens on a runner or
+- **Streaming verified fetch:** `fetch-path` downloads direct ISO or chunks
+  from GitHub or gdrive-crypt directly into one destination ISO, verifying each
+  chunk/asset and the final SHA-256 against the signed manifest; only small
+  metadata is staged locally. gdrive-crypt has no compute, so assembly happens on a runner or
   local/external-disk host, not inside gdrive.
 
 ---

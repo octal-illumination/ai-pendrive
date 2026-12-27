@@ -45,10 +45,14 @@ is_isolated_build_env() {
   return 1
 }
 
-split_limit_bytes() {
+split_limit_mib() {
   # Keep each release asset below GitHub's 2 GiB per-asset limit.
   local mib="${AI_PENDRIVE_CHUNK_MIB:-1900}"
   [[ "$mib" =~ ^[0-9]+$ ]] || die "AI_PENDRIVE_CHUNK_MIB must be numeric"
   (( mib > 0 && mib < 2048 )) || die "chunk size must be between 1 and 2047 MiB"
-  printf '%sM' "$mib"
+  printf '%s' "$mib"
+}
+
+split_limit_bytes() {
+  printf '%sM' "$(split_limit_mib)"
 }

@@ -111,3 +111,10 @@
 - Downloaded all draft assets to persistent local storage and verified `sha256sum -c SHA256SUMS` (manifest.json and ISO chunk both OK); `file` reports ISO 9660 bootable volume `AI_PEND_0_1_0`.
 - Signed `SHA256SUMS` locally with the Ed25519 release key via `scripts/ci/sign-published-release.sh v0.1.0-core --publish`, uploaded `SHA256SUMS.sig`, and published `v0.1.0-core`; verified the signature locally with `scripts/verify-release.sh --meta-only`.
 - Updated `HANDBOOK.md` status, `PROJECT_CONTEXT.md` build state/features, `SPECIFICATION.md` LL-023, and `ROADMAP.md` minimal live-build checkbox; regenerated HTML siblings.
+
+## 2026-12-28T00:08:52+05:30 — Conditional direct/chunked release publishing
+- `scripts/build/split-artifact.sh` now publishes artifacts <= `AI_PENDRIVE_CHUNK_MIB` (default 1900 MiB) directly as one asset; larger artifacts remain `.part.NNN` chunks. Manifests add `delivery` and `chunk_count`; direct manifests list the ISO itself as the one chunk so verify/fetch/sign paths stay unified.
+- Added `scripts/ci/release-asset-paths.sh` to select assets from manifest chunk names; updated upload workflows, `upload-release-dir.sh`, `sync-gdrive-release.sh`, `join-artifact.sh`, and fetch/verify comments for direct or chunked assets. `split-artifact.sh` removes stale `SHA256SUMS.sig` on republish.
+- Removed an unused `EXPECT_SIZE` shellcheck warning in `scripts/backup/copy-compress.sh` by logging source size.
+- Updated `HANDBOOK.md`, `SPECIFICATION.md` (LL-024), `ARCHITECTURE.md`, and `PROJECT_CONTEXT.md`; regenerated HTML siblings. Existing published `v0.1.0-core` remains a valid one-chunk release.
+- Verified direct and chunked local and fake-GitHub streaming fetch, join, signature verification, asset selection, syntax/shellcheck, Python compile, repository audit, and docs `--check`. Updated release body text to mention direct-or-chunked unsigned artifact builds.

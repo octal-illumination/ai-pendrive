@@ -1,6 +1,6 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Sign a published GitHub release's SHA256SUMS without downloading image chunks.
+# Sign a published GitHub release's SHA256SUMS without downloading image assets.
 
 set -euo pipefail
 # shellcheck source=../build/common.sh

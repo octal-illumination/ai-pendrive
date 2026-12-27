@@ -1,6 +1,6 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Fetch, verify, and reassemble a chunked release artifact without mounting drives.
+# Fetch, verify, and reassemble a direct or chunked release artifact without mounting drives.
 
 set -euo pipefail
 # shellcheck source=build/common.sh

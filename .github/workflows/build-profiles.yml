@@ -94,7 +94,7 @@ jobs:
                 ca-certificates coreutils python3 live-build debootstrap squashfs-tools tar xorriso zstd xz-utils mtools dosfstools grub-efi-amd64-bin grub-pc-bin syslinux-common isolinux syslinux-efi
               bash scripts/build/build-component.sh "$PROFILE" "$VERSION" /work/out/components
             '
-      - name: Upload chunked component to draft release
+      - name: Upload component to draft release
         if: steps.select.outputs.enabled == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -102,8 +102,11 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
           PROFILE: ${{ matrix.profile }}
         run: |
+          set -euo pipefail
           TAG="build-${VERSION}-${PROFILE}"
           DIR="out/components/${PROFILE}/${VERSION}"
+          mapfile -t ASSETS < <(bash scripts/ci/release-asset-paths.sh "$DIR")
+          [[ ${#ASSETS[@]} -gt 0 ]] || { echo "no release assets found in $DIR" >&2; exit 1; }
           bash scripts/ci/github-release.sh upload "$TAG" \
             "Component build ${VERSION} (${PROFILE})" \
-            "$DIR/manifest.json" "$DIR/SHA256SUMS" "$DIR"/*.part.*
+            "$DIR/manifest.json" "$DIR/SHA256SUMS" "${ASSETS[@]}"

@@ -35,10 +35,14 @@ bash scripts/build-image.sh --profile core --version 0.1.0
 bash scripts/verify-release.sh out/ai-pendrive-0.1.0-amd64.iso
 ```
 
-Current pipeline release artifacts are chunked (`<1.9 GiB` each):
+Current pipeline release artifacts are published directly when the ISO fits
+under the per-asset limit (default 1900 MiB, safely below GitHub's 2 GiB asset
+cap), or chunked (`<1.9 GiB` each) when larger:
 
-- `ai-pendrive-<version>-<profile>-amd64.iso.part.000...`
-- `manifest.json`, `SHA256SUMS`, `SHA256SUMS.sig`
+- direct mode: `ai-pendrive-<version>-<profile>-amd64.iso`
+- chunked mode: `ai-pendrive-<version>-<profile>-amd64.iso.part.000...`
+- `manifest.json` (delivery mode + asset/chunk names and hashes), `SHA256SUMS`,
+  `SHA256SUMS.sig`
 - planned SBOM and build manifest additions
 
 ### Building and releasing with limited local disk
@@ -47,8 +51,8 @@ The release pipeline separates building, assembly, signing, and distribution:
 
 - **Cloud assembly (recommended, no local storage):** trigger
   `build-core.yml`, `build-profiles.yml`, then `assemble-release.yml`. Hosted
-  runners build unsigned components and assemble/split the ISO into a draft
-  GitHub Release. `scripts/ci/sign-published-release.sh <tag>` signs only the
+  runners build unsigned components and assemble/publish the ISO (direct when
+  <=1900 MiB, otherwise split into chunks) into a draft GitHub Release. `scripts/ci/sign-published-release.sh <tag>` signs only the
   metadata locally; add `--publish` after verification. Hosted runners have
   about 14 GB usable disk and a 6-hour job limit, so a very large final ISO may
   still need local or self-hosted assembly.
@@ -59,21 +63,22 @@ The release pipeline separates building, assembly, signing, and distribution:
   bash scripts/build-image.sh --version 0.1.0 --profile core --assemble-only \
     --components-dir "$P/components" --work-dir "$P/work" --out-dir "$P/out" --sign
   ```
-  This keeps staging and chunks off the host disk; the host scripts still need
+  This keeps staging and release assets off the host disk; the host scripts still need
   the component bundles downloaded/extracted under `$P/components`.
 - **gdrive-crypt is already encrypted:** uploads/backups go directly to
   `gdrive-crypt:ai-pendrive/` without extra encryption. gdrive has no compute,
   so assembly is not performed there; it stores credentials, manifests, and
-  signed release chunks.
+  signed release assets (direct ISO or chunks).
   ```bash
   bash scripts/ci/sync-gdrive-release.sh 0.1.0 core <signed-release-dir>
   bash scripts/fetch-image.sh --stream-rclone \
     gdrive-crypt:ai-pendrive/images/0.1.0/core \
     --dest-dir /media/<user>/<volume>/ai-pendrive
   ```
-- **Streaming verified download from GitHub:** downloads each chunk directly
-  into the final ISO on the destination volume, verifying every chunk and the
-  full image against the signed manifest without staging chunks:
+- **Streaming verified download from GitHub:** downloads the direct ISO or each
+  chunk directly into the final ISO on the destination volume, verifying every
+  asset/chunk and the full image against the signed manifest without staging
+  full artifacts locally:
   ```bash
   bash scripts/fetch-image.sh --repo OWNER/REPO --tag v0.1.0-core --stream \
     --dest-dir /media/<user>/<volume>/ai-pendrive

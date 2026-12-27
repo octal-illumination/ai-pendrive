@@ -1,6 +1,6 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Minimal GitHub Releases API helper for large chunked assets on hosted runners.
+# Minimal GitHub Releases API helper for direct or chunked assets on hosted runners.
 
 set -euo pipefail
 # shellcheck source=../build/common.sh
@@ -39,7 +39,7 @@ ensure_release() {
   payload="$(python3 - "$tag" "$title" <<'PY'
 import json, sys
 print(json.dumps({"tag_name": sys.argv[1], "name": sys.argv[2], "draft": True,
-                  "body": "Automated chunked build. Signing is local-only."}))
+                  "body": "Automated unsigned artifact build (direct or chunked). Signing is local-only."}))
 PY
 )"
   id="$(curl -fsS -X POST "${AUTH[@]}" -H "Content-Type: application/json" \

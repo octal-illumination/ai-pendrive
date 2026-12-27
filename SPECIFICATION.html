@@ -344,19 +344,20 @@ secrets in ISO, logs, or process args</td>
 <tr class="even">
 <td>Repository/release</td>
 <td>Public GitHub repository; standard hosted CI for unsigned component
-builds/assembly; local-only signing; signed chunks &lt;1.9 GiB to GitHub
-Releases and encrypted <code>gdrive-crypt:ai-pendrive/</code>
-mirror</td>
-<td>Free public CI minutes; no private keys in hosted CI; chunking
-avoids release asset limits; encrypted remote needs no extra encryption
+builds/assembly; local-only signing; direct artifact when &lt;=1.9 GiB,
+otherwise <code>&lt;1.9 GiB</code> chunks, to GitHub Releases and
+encrypted <code>gdrive-crypt:ai-pendrive/</code> mirror</td>
+<td>Free public CI minutes; no private keys in hosted CI; direct
+publishing avoids unnecessary splitting while chunking still handles
+GitHub asset limits; encrypted remote needs no extra encryption
 layer</td>
 </tr>
 <tr class="odd">
 <td>Image fetch</td>
 <td>Streaming verified download from GitHub or gdrive-crypt into final
-destination; metadata signature checked before chunks</td>
-<td>Avoid local chunk staging; verify chunk and whole-image hashes;
-supports external-volume destination</td>
+destination; metadata signature checked before assets/chunks</td>
+<td>Avoid staging full artifacts locally; verify each asset/chunk and
+whole-image hash; supports external-volume destination</td>
 </tr>
 </tbody>
 </table>
@@ -852,6 +853,14 @@ no second encryption layer, and it has no compute for assembly.</li>
 Chunk streaming with per-chunk and whole-image hash verification plus
 signed metadata avoids doubling local storage and writes a verified ISO
 directly to the destination.</li>
+<li><strong>LL-024 — Direct publish when the artifact fits; split only
+above the asset limit.</strong> <code>split-artifact.sh</code> uses
+<code>AI_PENDRIVE_CHUNK_MIB</code> (default 1900 MiB) as the threshold:
+direct releases get one ISO asset and a one-entry manifest chunk list;
+larger artifacts get <code>.part.NNN</code> chunks. Upload/asset
+selection must read manifest chunk names rather than glob
+<code>*.part.*</code>, and verification must work identically for both
+delivery modes.</li>
 <li><strong>LL-023 — Hosted assembly needs explicit tools, draft-aware
 API handling, and ISO9660-safe labels.</strong>
 <code>ubuntu-24.04</code> lacks <code>xorriso</code>; install assembly

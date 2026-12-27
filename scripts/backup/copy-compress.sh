@@ -13,6 +13,7 @@ SRC="${AI_PENDRIVE_BACKUP_SRC:?set AI_PENDRIVE_BACKUP_SRC to the source block de
 EXPECT_SIZE="$(blockdev --getsize64 "$SRC")"
 
 echo "=== copy_compress start $(date -Is) ===" | tee "$LOG"
+echo "source_size=$EXPECT_SIZE" | tee -a "$LOG"
 START=$(date +%s)
 sudo dd if="$SRC" bs=2M iflag=direct status=progress 2>"$W/dd-copy.stderr" \
   | tee >(sha256sum | awk '{print $1}' > "$W/raw-image.sha256.tmp") \

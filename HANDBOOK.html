@@ -102,12 +102,17 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> the project root</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build-image.sh <span class="at">--profile</span> core <span class="at">--version</span> 0.1.0</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/verify-release.sh out/ai-pendrive-0.1.0-amd64.iso</span></code></pre></div>
-<p>Current pipeline release artifacts are chunked
-(<code>&lt;1.9 GiB</code> each):</p>
+<p>Current pipeline release artifacts are published directly when the
+ISO fits under the per-asset limit (default 1900 MiB, safely below
+GitHub’s 2 GiB asset cap), or chunked (<code>&lt;1.9 GiB</code> each)
+when larger:</p>
 <ul>
-<li><code>ai-pendrive-&lt;version&gt;-&lt;profile&gt;-amd64.iso.part.000...</code></li>
-<li><code>manifest.json</code>, <code>SHA256SUMS</code>,
-<code>SHA256SUMS.sig</code></li>
+<li>direct mode:
+<code>ai-pendrive-&lt;version&gt;-&lt;profile&gt;-amd64.iso</code></li>
+<li>chunked mode:
+<code>ai-pendrive-&lt;version&gt;-&lt;profile&gt;-amd64.iso.part.000...</code></li>
+<li><code>manifest.json</code> (delivery mode + asset/chunk names and
+hashes), <code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code></li>
 <li>planned SBOM and build manifest additions</li>
 </ul>
 <h3 id="building-and-releasing-with-limited-local-disk">Building and
@@ -118,7 +123,8 @@ distribution:</p>
 <li><p><strong>Cloud assembly (recommended, no local storage):</strong>
 trigger <code>build-core.yml</code>, <code>build-profiles.yml</code>,
 then <code>assemble-release.yml</code>. Hosted runners build unsigned
-components and assemble/split the ISO into a draft GitHub Release.
+components and assemble/publish the ISO (direct when &lt;=1900 MiB,
+otherwise split into chunks) into a draft GitHub Release.
 <code>scripts/ci/sign-published-release.sh &lt;tag&gt;</code> signs only
 the metadata locally; add <code>--publish</code> after verification.
 Hosted runners have about 14 GB usable disk and a 6-hour job limit, so a
@@ -131,23 +137,23 @@ point all heavy paths at it:</p>
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">P</span><span class="op">=</span><span class="st">&quot;/media/&lt;user&gt;/&lt;volume&gt;/ai-pendrive&quot;</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build-image.sh <span class="at">--version</span> 0.1.0 <span class="at">--profile</span> core <span class="at">--assemble-only</span> <span class="dt">\</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--components-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/components&quot;</span> <span class="at">--work-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/work&quot;</span> <span class="at">--out-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/out&quot;</span> <span class="at">--sign</span></span></code></pre></div>
-<p>This keeps staging and chunks off the host disk; the host scripts
-still need the component bundles downloaded/extracted under
+<p>This keeps staging and release assets off the host disk; the host
+scripts still need the component bundles downloaded/extracted under
 <code>$P/components</code>.</p></li>
 <li><p><strong>gdrive-crypt is already encrypted:</strong>
 uploads/backups go directly to <code>gdrive-crypt:ai-pendrive/</code>
 without extra encryption. gdrive has no compute, so assembly is not
 performed there; it stores credentials, manifests, and signed release
-chunks.</p>
+assets (direct ISO or chunks).</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/sync-gdrive-release.sh 0.1.0 core <span class="op">&lt;</span>signed-release-dir<span class="op">&gt;</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/fetch-image.sh <span class="at">--stream-rclone</span> <span class="dt">\</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  gdrive-crypt:ai-pendrive/images/0.1.0/core <span class="dt">\</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dest-dir</span> /media/<span class="op">&lt;</span>user<span class="op">&gt;</span>/<span class="op">&lt;</span>volume<span class="op">&gt;</span>/ai-pendrive</span></code></pre></div></li>
 <li><p><strong>Streaming verified download from GitHub:</strong>
-downloads each chunk directly into the final ISO on the destination
-volume, verifying every chunk and the full image against the signed
-manifest without staging chunks:</p>
+downloads the direct ISO or each chunk directly into the final ISO on
+the destination volume, verifying every asset/chunk and the full image
+against the signed manifest without staging full artifacts locally:</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/fetch-image.sh <span class="at">--repo</span> OWNER/REPO <span class="at">--tag</span> v0.1.0-core <span class="at">--stream</span> <span class="dt">\</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dest-dir</span> /media/<span class="op">&lt;</span>user<span class="op">&gt;</span>/<span class="op">&lt;</span>volume<span class="op">&gt;</span>/ai-pendrive</span></code></pre></div></li>

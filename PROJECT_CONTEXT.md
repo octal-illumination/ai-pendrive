@@ -32,11 +32,11 @@ x86_64; project repository is standalone and public on GitHub.
 | `scripts/generate-chooser-html.py` | Renders chooser HTML from CSV catalog | 147 |
 | `scripts/generate-chooser-xlsx.py` | Renders XLSX chooser from CSV catalog | 92 |
 | `scripts/backup/` | Chunked external volume copy/verify, resumable gdrive upload/verify, restore templates, progress dashboard | 11 scripts |
-| `.github/workflows/` | CI, core/profile component builds, release assembly/split | 4 workflows |
+| `.github/workflows/` | CI, core/profile component builds, release assembly (direct or chunked) | 4 workflows |
 | `scripts/keys/` | Local key generation, secret audit, credentials backup/restore | 4 scripts |
-| `scripts/ci/` | Runner cleanup, release API, local signing, gdrive mirror | 6 scripts |
+| `scripts/ci/` | Runner cleanup, release API, asset selection, local signing, gdrive mirror | 7 scripts |
 | `scripts/fetch-image.sh` | Fetch/verify/reassemble or stream-verify release to destination | 129 lines |
-| `scripts/fetch-stream-repo.sh` | Stream GitHub release chunks directly into verified ISO | 91 lines |
+| `scripts/fetch-stream-repo.sh` | Stream GitHub release assets (direct ISO or chunks) directly into verified ISO | 91 lines |
 | `logs/CHANGELOG.md` | Project change history | live |
 | `logs/Audit-CHANGELOG.md` | Project security/architecture audit log | live |
 | `logs/Action-History.md` | Request/response audit log | live |
@@ -89,8 +89,11 @@ content live in persistence or user-mounted external media.
   verified locally).
 - Component draft release: `build-0.1.0-core` contains one core bundle chunk
   (`component-core.tar.zst.part.000`, 940,568,877 B) + manifest/SHA256SUMS.
-- Release artifacts: chunked `<1.9 GiB` ISO chunks + `manifest.json`,
-  `SHA256SUMS`, `SHA256SUMS.sig`; streaming fetch writes verified final ISO.
+- Release artifacts: direct ISO when <=1900 MiB, otherwise `<1.9 GiB` chunks,
+  plus `manifest.json`, `SHA256SUMS`, `SHA256SUMS.sig`; streaming fetch writes
+  verified final ISO for either delivery mode. Existing `v0.1.0-core` remains
+  a one-chunk release from the prior unconditional-split pipeline; future
+  builds use conditional direct/chunked publishing.
 - Artifact directories/out/ are gitignored; hosted GitHub runners build
   unsigned components and assemble chunks, local trusted host signs metadata
   (done for `v0.1.0-core`), optional gdrive-crypt mirror via
@@ -121,8 +124,8 @@ content live in persistence or user-mounted external media.
   `origin`); personal paths/usernames scrubbed from docs/logs/history; runtime
   and secret paths ignored via `.gitignore`.
 - Local signing keys generated and backed up to gdrive-crypt; release pipeline
-  workflows, chunker/assembler, streaming verified fetch, and gdrive release
-  mirror scripts present; minimal core live-build succeeds in CI and published
+  workflows, conditional direct/chunked publisher, streaming verified fetch,
+  and gdrive release mirror scripts present; minimal core live-build succeeds in CI and published
   `v0.1.0-core` as a verified, signed public release. Full runtime image
   implementation and other profiles remain pending.
 
@@ -170,4 +173,4 @@ Ordered work is in `ROADMAP.md`:
 
 ## 10. Last Updated
 
-2026-12-27T23:04:24+05:30 — build agent (GitHub core build, ISO assembly, local signing, v0.1.0-core published)
+2026-12-28T00:08:52+05:30 — build agent (conditional direct/chunked release publishing)

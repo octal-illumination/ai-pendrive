@@ -1,6 +1,6 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Stream a GitHub release's chunks into one verified image without staging chunks.
+# Stream a GitHub release's assets into one verified image without staging intermediates.
 
 set -euo pipefail
 # shellcheck source=build/common.sh

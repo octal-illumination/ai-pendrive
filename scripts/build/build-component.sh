@@ -1,6 +1,6 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Build and split one component bundle for chunked release storage.
+# Build and publish one component bundle as a direct or chunked release artifact.
 
 set -euo pipefail
 # shellcheck source=common.sh

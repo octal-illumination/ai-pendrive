@@ -1,6 +1,6 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Local orchestrator: build/assemble, split into release chunks, and optionally sign.
+# Local orchestrator: build/assemble, publish direct or chunked release assets, and optionally sign.
 
 set -euo pipefail
 # shellcheck source=build/common.sh

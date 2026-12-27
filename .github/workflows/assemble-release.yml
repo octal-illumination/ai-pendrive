@@ -71,7 +71,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xorriso
           xorriso --version
-      - name: Download components, assemble ISO, and split chunks
+      - name: Download components, assemble ISO, and publish release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -102,7 +102,9 @@ jobs:
           bash scripts/build/split-artifact.sh "$ISO" "$WORK/release" \
             "$(basename "$ISO")" image "$PROFILE" "$VERSION" "$PROFILE"
           TAG="v${VERSION}-${PROFILE}"
+          mapfile -t ASSETS < <(bash scripts/ci/release-asset-paths.sh "$WORK/release")
+          [[ ${#ASSETS[@]} -gt 0 ]] || { echo "no release assets found in $WORK/release" >&2; exit 1; }
           bash scripts/ci/github-release.sh upload "$TAG" \
             "AI Pendrive ${VERSION} (${PROFILE})" \
             "$WORK/release/manifest.json" "$WORK/release/SHA256SUMS" \
-            "$WORK/release"/*.part.*
+            "${ASSETS[@]}"

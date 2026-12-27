@@ -185,7 +185,8 @@ restore templates, progress dashboard</td>
 </tr>
 <tr class="odd">
 <td><code>.github/workflows/</code></td>
-<td>CI, core/profile component builds, release assembly/split</td>
+<td>CI, core/profile component builds, release assembly (direct or
+chunked)</td>
 <td style="text-align: right;">4 workflows</td>
 </tr>
 <tr class="even">
@@ -195,8 +196,9 @@ restore templates, progress dashboard</td>
 </tr>
 <tr class="odd">
 <td><code>scripts/ci/</code></td>
-<td>Runner cleanup, release API, local signing, gdrive mirror</td>
-<td style="text-align: right;">6 scripts</td>
+<td>Runner cleanup, release API, asset selection, local signing, gdrive
+mirror</td>
+<td style="text-align: right;">7 scripts</td>
 </tr>
 <tr class="even">
 <td><code>scripts/fetch-image.sh</code></td>
@@ -205,7 +207,8 @@ restore templates, progress dashboard</td>
 </tr>
 <tr class="odd">
 <td><code>scripts/fetch-stream-repo.sh</code></td>
-<td>Stream GitHub release chunks directly into verified ISO</td>
+<td>Stream GitHub release assets (direct ISO or chunks) directly into
+verified ISO</td>
 <td style="text-align: right;">91 lines</td>
 </tr>
 <tr class="even">
@@ -294,10 +297,13 @@ SHA256
 <li>Component draft release: <code>build-0.1.0-core</code> contains one
 core bundle chunk (<code>component-core.tar.zst.part.000</code>,
 940,568,877 B) + manifest/SHA256SUMS.</li>
-<li>Release artifacts: chunked <code>&lt;1.9 GiB</code> ISO chunks +
-<code>manifest.json</code>, <code>SHA256SUMS</code>,
-<code>SHA256SUMS.sig</code>; streaming fetch writes verified final
-ISO.</li>
+<li>Release artifacts: direct ISO when &lt;=1900 MiB, otherwise
+<code>&lt;1.9 GiB</code> chunks, plus <code>manifest.json</code>,
+<code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code>; streaming fetch
+writes verified final ISO for either delivery mode. Existing
+<code>v0.1.0-core</code> remains a one-chunk release from the prior
+unconditional-split pipeline; future builds use conditional
+direct/chunked publishing.</li>
 <li>Artifact directories/out/ are gitignored; hosted GitHub runners
 build unsigned components and assemble chunks, local trusted host signs
 metadata (done for <code>v0.1.0-core</code>), optional gdrive-crypt
@@ -344,11 +350,11 @@ raw sha256 pass); detached watcher runs <code>finalize.py</code> after
 paths/usernames scrubbed from docs/logs/history; runtime and secret
 paths ignored via <code>.gitignore</code>.</li>
 <li>Local signing keys generated and backed up to gdrive-crypt; release
-pipeline workflows, chunker/assembler, streaming verified fetch, and
-gdrive release mirror scripts present; minimal core live-build succeeds
-in CI and published <code>v0.1.0-core</code> as a verified, signed
-public release. Full runtime image implementation and other profiles
-remain pending.</li>
+pipeline workflows, conditional direct/chunked publisher, streaming
+verified fetch, and gdrive release mirror scripts present; minimal core
+live-build succeeds in CI and published <code>v0.1.0-core</code> as a
+verified, signed public release. Full runtime image implementation and
+other profiles remain pending.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <p>Ordered work is in <code>ROADMAP.md</code>:</p>
@@ -405,7 +411,7 @@ the workspace VM (TCG only; no KVM); no target configured yet.</li>
 <li>Remote Mac for Apple builds: none configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-27T23:04:24+05:30 — build agent (GitHub core build, ISO
-assembly, local signing, v0.1.0-core published)</p>
+<p>2026-12-28T00:08:52+05:30 — build agent (conditional direct/chunked
+release publishing)</p>
 </body>
 </html>

@@ -62,8 +62,8 @@ Full component design, data flow, pseudocode, and package inventory live in
 | Development | C/C++, Rust, JS/TS, Python, Java, Kotlin, PHP, HTML/CSS, SQL/databases, Android SDK/NDK/emulator, Apple cross-platform notes | Portable workstation scope |
 | Vault | Encrypted vault via `ai-vault` credential helper; no secrets in ISO, logs, or process args | Key isolation while keeping uniform harness config |
 | Tray parity | SNI appindicator + fallback tray behavior for all desktops | Consistent status/controls across desktops |
-| Repository/release | Public GitHub repository; standard hosted CI for unsigned component builds/assembly; local-only signing; signed chunks <1.9 GiB to GitHub Releases and encrypted `gdrive-crypt:ai-pendrive/` mirror | Free public CI minutes; no private keys in hosted CI; chunking avoids release asset limits; encrypted remote needs no extra encryption layer |
-| Image fetch | Streaming verified download from GitHub or gdrive-crypt into final destination; metadata signature checked before chunks | Avoid local chunk staging; verify chunk and whole-image hashes; supports external-volume destination |
+| Repository/release | Public GitHub repository; standard hosted CI for unsigned component builds/assembly; local-only signing; direct artifact when <=1.9 GiB, otherwise `<1.9 GiB` chunks, to GitHub Releases and encrypted `gdrive-crypt:ai-pendrive/` mirror | Free public CI minutes; no private keys in hosted CI; direct publishing avoids unnecessary splitting while chunking still handles GitHub asset limits; encrypted remote needs no extra encryption layer |
+| Image fetch | Streaming verified download from GitHub or gdrive-crypt into final destination; metadata signature checked before assets/chunks | Avoid staging full artifacts locally; verify each asset/chunk and whole-image hash; supports external-volume destination |
 
 ### 2.2 Rejected Alternatives
 
@@ -422,6 +422,12 @@ Every modification must pass the workspace pre-commit checklist:
 - **LL-022 — Stream final images, do not stage chunks.** Chunk streaming with
   per-chunk and whole-image hash verification plus signed metadata avoids
   doubling local storage and writes a verified ISO directly to the destination.
+- **LL-024 — Direct publish when the artifact fits; split only above the asset
+  limit.** `split-artifact.sh` uses `AI_PENDRIVE_CHUNK_MIB` (default 1900 MiB)
+  as the threshold: direct releases get one ISO asset and a one-entry manifest
+  chunk list; larger artifacts get `.part.NNN` chunks. Upload/asset selection
+  must read manifest chunk names rather than glob `*.part.*`, and verification
+  must work identically for both delivery modes.
 - **LL-023 — Hosted assembly needs explicit tools, draft-aware API handling, and
   ISO9660-safe labels.** `ubuntu-24.04` lacks `xorriso`; install assembly
   packages explicitly in workflows. Draft releases are invisible to the

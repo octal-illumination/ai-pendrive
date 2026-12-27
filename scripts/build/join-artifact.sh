@@ -1,6 +1,6 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Verify and join chunked artifacts back into the original file.
+# Verify and join direct or chunked artifacts back into the original file.
 
 set -euo pipefail
 # shellcheck source=common.sh
@@ -31,9 +31,20 @@ ARTIFACT_NAME="${META[0]}"
 EXPECTED_SHA="${META[1]}"
 CHUNKS=("${META[@]:2}")
 [[ "$ARTIFACT_NAME" =~ ^[A-Za-z0-9._-]+$ ]] || die "invalid artifact name in manifest"
+DIRECT=0
+if [[ ${#CHUNKS[@]} -eq 1 && "${CHUNKS[0]}" == "$ARTIFACT_NAME" && -f "$DIR/$ARTIFACT_NAME" ]]; then
+  DIRECT=1
+fi
+
 OUT="${2:-$DIR/$ARTIFACT_NAME}"
 mkdir -p -- "$(dirname "$OUT")"
 OUT="$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"
+if [[ "$DIRECT" -eq 1 && "$OUT" == "$DIR/$ARTIFACT_NAME" ]]; then
+  ACTUAL_SHA="$(file_sha256 "$OUT")"
+  [[ "$ACTUAL_SHA" == "$EXPECTED_SHA" ]] || die "artifact hash mismatch"
+  log "verified direct artifact: $OUT"
+  exit 0
+fi
 [[ ! -e "$OUT" ]] || die "refusing to overwrite: $OUT"
 (
   cd "$DIR"

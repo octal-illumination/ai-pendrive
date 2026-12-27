@@ -134,3 +134,12 @@
   **Reason:** Regenerate all updated core-doc HTML siblings and verify doc-zone pointer compliance.
 - **Command:** `bash -n scripts/ci/sign-published-release.sh scripts/verify-release.sh scripts/keys/audit-secrets.sh; shellcheck -S warning -x ...; python3 -m py_compile scripts/*.py scripts/backup/*.py; yamllint -d relaxed .github/workflows/*.yml; bash scripts/keys/audit-secrets.sh --tracked`
   **Reason:** Run post-modification syntax, lint, secret/path audit, and compilation checks before committing release documentation.
+
+- **Command:** `bash scripts/build/split-artifact.sh ...` (direct default and `AI_PENDRIVE_CHUNK_MIB=1` chunked) plus local/fake-github `fetch-image.sh`/`fetch-stream-repo.sh` tests
+  **Reason:** Verify direct and chunked manifests, asset selection, join/verify, and streaming fetch behavior end to end.
+- **Command:** `for f in $(find scripts -name '*.sh'); do bash -n "$f"; done; shellcheck -S warning -x $(find scripts -name '*.sh'); yamllint -d relaxed .github/workflows; python3 -m py_compile scripts/*.py scripts/backup/*.py`
+  **Reason:** Post-modification syntax and lint verification for modified scripts and workflows.
+- **Command:** `bash scripts/keys/audit-secrets.sh --tracked; bash ~/Projects/scripts/generate-docs-html.sh --check .`
+  **Reason:** Confirm no tracked secret/path leaks and HTML sibling compliance after documentation updates.
+- **Command:** `bash -n scripts/ci/github-release.sh && shellcheck -S warning -x scripts/ci/github-release.sh scripts/build/split-artifact.sh scripts/build/join-artifact.sh scripts/ci/release-asset-paths.sh scripts/ci/upload-release-dir.sh scripts/ci/sync-gdrive-release.sh scripts/backup/copy-compress.sh && git diff --check`
+  **Reason:** Verify final release-help text tweak and modified scripts after lint cleanup (2026-12-28T00:10:09+05:30).
