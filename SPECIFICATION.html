@@ -885,6 +885,15 @@ only with KVM and <code>-cpu max</code> for TCG, and OCR upscaled UEFI
 screenshots to assert boot text rather than nonblank pixels. Hosted
 smoke complements, but cannot replace, physical hardware
 certification.</li>
+<li><strong>LL-026 — UEFI smoke must enter the boot menu and wait for
+asynchronous screendumps.</strong> OVMF GRUB pauses at the Debian live
+menu indefinitely unless a boot key (<code>sendkey ret</code>) is sent;
+<code>screendump</code> returns from the QEMU monitor before the PPM
+file is complete, so poll for a readable file before PNG conversion. OCR
+markers must exclude text present in the boot menu (<code>debian</code>,
+<code>trixie</code>, <code>live-boot</code>) or a hung menu produces a
+false pass; require live system evidence such as <code>login:</code>,
+<code>linux version</code>, or <code>systemd</code>.</li>
 </ul>
 <h2 id="official-references">9. Official References</h2>
 <ul>

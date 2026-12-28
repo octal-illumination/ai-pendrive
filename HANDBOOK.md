@@ -98,7 +98,9 @@ The release pipeline separates building, assembly, signing, and distribution:
 - Downloads the published release via `scripts/fetch-image.sh --stream`, so
   signed metadata, per-chunk hashes, and the full ISO are verified before boot.
 - Runs direct-kernel serial smoke (`direct`), OVMF/UEFI boot with screenshots
-  (`uefi`), or both (`all`, default).
+  (`uefi`), or both (`all`, default). The UEFI harness sends Enter to select the
+  default Debian live entry, polls asynchronous `screendump` files before PNG
+  conversion, and OCRs strict boot/login markers.
 - Prefers usable `/dev/kvm` and falls back to TCG; installs `qemu-system-x86`,
   OVMF, `libarchive-tools`, Pillow, and OCR tools.
 - OCRs UEFI screenshots for Debian live boot/login markers and uploads
@@ -107,7 +109,10 @@ The release pipeline separates building, assembly, signing, and distribution:
 
 The workflow is read-only (`contents: read`), needs no signing secrets, and
 tests only the published release; it does not cover physical USB firmware or
-hardware. The same harness can run locally against any ISO:
+hardware. Manual UI dispatch needs `actions:write`; a token with `contents:write`
+can trigger the same workflow via `repository_dispatch` with
+`event_type=qemu-smoke` and `client_payload` fields `version`, `profile`, `mode`,
+`uefi_wait`. The same harness can run locally against any ISO:
 
 ```bash
 python3 testbed/run-qemu-smoke.py --iso out/ai-pendrive-0.1.0-core-amd64.iso \

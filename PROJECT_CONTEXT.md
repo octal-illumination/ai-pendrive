@@ -29,7 +29,7 @@ VMs, Windows compatibility, and Android development. Platform: Debian GNU/Linux 
 | `.github/workflows/` | CI, core/profile component builds, release assembly, hosted QEMU smoke test | 5 workflows |
 | `testbed/run-qemu-smoke.py` | QEMU smoke coordinator: direct/UEFI/all modes, acceleration selection, run directory | 47 |
 | `testbed/qemu_serial_smoke.py` | Direct-kernel serial boot and core-tool smoke test | 117 |
-| `testbed/qemu_uefi_smoke.py` | OVMF/UEFI boot, firmware discovery, screenshot capture | 106 |
+| `testbed/qemu_uefi_smoke.py` | OVMF/UEFI boot, firmware discovery, boot-key entry, screenshot capture | 127 |
 | `scripts/keys/`, `scripts/ci/` | Local key generation/secret audit/backup; runner cleanup, release API/signing/mirror helpers | 11 scripts |
 | `scripts/fetch-image.sh`, `scripts/fetch-stream-repo.sh` | Fetch/verify/reassemble or stream-verify GitHub release assets | 220 |
 | `assets/wallpapers/` | Shared wallpaper folder consumed by all desktop/WM profiles | README |
@@ -101,8 +101,11 @@ content live in persistence or user-mounted external media.
   screenshot runs with firmware discovery and automatic KVM/TCG selection.
   Read-only hosted workflow `.github/workflows/qemu-smoke.yml` downloads and
   verifies the release, runs direct/UEFI/all modes, OCRs UEFI screenshots, and
-  uploads artifacts. Local direct serial smoke passed on `v0.1.0-core`; local
-  UEFI boot was interrupted; hosted workflow has not yet been dispatched.
+  uploads artifacts. Hosted QEMU smoke passed on `v0.1.0-core` in run
+  `52191057618` (KVM): direct checks all true, UEFI 7 nonblank PNGs, OCR
+  detected `debian login: user (automatic login)`; local UEFI run incomplete.
+  Programmatic dispatch uses `repository_dispatch` event `qemu-smoke` because
+  the available fine-grained token lacks `actions:write`.
 
 ## 7. Pending / In-Progress
 
@@ -114,7 +117,7 @@ Ordered work is in `ROADMAP.md`:
 3. Phase 3 — egress namespaces/providers (both Tor/VPN dirs), DNS policy, Tailscale manual.
 4. Phase 4 — desktops/window modes, GUI control/context menus, chooser/wallpapers, browsers, comms/docs/media, sharing/remote desktop, AI runtime, app manager.
 5. Phase 5 — QEMU/KVM VMs, Wine/Proton compatibility, dev/Android/Linux/BSD/distro toolchains.
-6. Phase 6 — QEMU and physical hardware verification gates; hosted QEMU smoke workflow ready for manual dispatch, local UEFI screenshot run incomplete.
+6. Phase 6 — QEMU and physical hardware verification gates; hosted QEMU smoke workflow passed (run `52191057618`), local UEFI screenshot run incomplete.
 
 ## 8. Known Issues
 
@@ -130,9 +133,11 @@ Ordered work is in `ROADMAP.md`:
   directly); unsupported configs fail closed. Hackintosh/macOS guests depend on
   compatible hardware, KVM, and Apple licensing; no OS media supplied.
 - Fish profile suggestions (conditional Node heap, vault key hook) are not yet implemented.
-- Hosted QEMU smoke newly added but not yet run; first run must confirm KVM
-  availability (or TCG timing) and UEFI screenshot OCR reliability. OCR is a
-  boot-text heuristic, not a full graphical-session or hardware test.
+- Hosted QEMU smoke passed on `ubuntu-24.04` with KVM available in run
+  `52191057618`; UEFI harness sends Enter to the Debian boot menu and OCR is a
+  boot-text heuristic, not a full graphical-session or hardware test. The
+  available fine-grained token lacks `actions:write`; use `repository_dispatch`
+  (`event_type=qemu-smoke`) instead of the Actions dispatch endpoint.
 
 ## 9. Connected Targets
 
@@ -140,10 +145,10 @@ Ordered work is in `ROADMAP.md`:
   development: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no `/dev/kvm`, rootful
   podman, ~17G free home, ~72G volatile root, `swtpm` absent.
 - Emulator/test: QEMU 9.2.4 + `edk2-ovmf` in workspace VM (TCG only; no KVM).
-  Hosted QEMU smoke configured for `ubuntu-24.04` Actions runners (KVM when
-  accessible, TCG fallback; not yet dispatched).
+  Hosted QEMU smoke runs on `ubuntu-24.04` Actions runners (KVM available and
+  verified in run `52191057618`; TCG fallback configured).
 - Physical USB/device: none attached or written. Remote Mac for Apple builds: none configured.
 
 ## 10. Last Updated
 
-2026-12-28T03:30:00+05:30 — build agent (hosted QEMU smoke workflow and harness)
+2026-12-28T05:34:00+05:30 — build agent (QEMU smoke run 52191057618 passed; UEFI harness fix)

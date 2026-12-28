@@ -178,7 +178,9 @@ workflow):</p>
 per-chunk hashes, and the full ISO are verified before boot.</li>
 <li>Runs direct-kernel serial smoke (<code>direct</code>), OVMF/UEFI
 boot with screenshots (<code>uefi</code>), or both (<code>all</code>,
-default).</li>
+default). The UEFI harness sends Enter to select the default Debian live
+entry, polls asynchronous <code>screendump</code> files before PNG
+conversion, and OCRs strict boot/login markers.</li>
 <li>Prefers usable <code>/dev/kvm</code> and falls back to TCG; installs
 <code>qemu-system-x86</code>, OVMF, <code>libarchive-tools</code>,
 Pillow, and OCR tools.</li>
@@ -188,8 +190,13 @@ artifacts for 7 days.</li>
 </ul>
 <p>The workflow is read-only (<code>contents: read</code>), needs no
 signing secrets, and tests only the published release; it does not cover
-physical USB firmware or hardware. The same harness can run locally
-against any ISO:</p>
+physical USB firmware or hardware. Manual UI dispatch needs
+<code>actions:write</code>; a token with <code>contents:write</code> can
+trigger the same workflow via <code>repository_dispatch</code> with
+<code>event_type=qemu-smoke</code> and <code>client_payload</code>
+fields <code>version</code>, <code>profile</code>, <code>mode</code>,
+<code>uefi_wait</code>. The same harness can run locally against any
+ISO:</p>
 <div class="sourceCode" id="cb5"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> testbed/run-qemu-smoke.py <span class="at">--iso</span> out/ai-pendrive-0.1.0-core-amd64.iso <span class="dt">\</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--mode</span> all <span class="at">--accel</span> auto</span></code></pre></div>

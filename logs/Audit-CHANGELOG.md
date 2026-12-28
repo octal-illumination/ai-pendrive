@@ -87,3 +87,7 @@
 - Run 52188555024: `direct` passed all checks; `uefi` returned `alive_before_quit=True` with `screenshots=[]`; `uefi-*.ppm` files were captured but never converted due to a file-existence race.
 - Screenshot 420s showed the Debian boot menu, not the live system, so the test needed to send Enter and the OCR markers needed tightening to prevent a false-positive pass from menu text.
 - No credentials were exposed in logs or artifacts; artifacts contain only QEMU/smoke output.
+
+## 2026-12-28T05:37:33+05:30 — Hosted QEMU smoke success audit
+- Run 52191057618 passed on hosted `ubuntu-24.04` with KVM; workflow permissions remain read-only (`contents: read`), no signing secrets used, and artifacts contain only QEMU/OCR smoke output.
+- Verified UEFI screenshots show the Debian live system login on tty1 rather than the boot menu; OCR guard now rejects menu-only text.

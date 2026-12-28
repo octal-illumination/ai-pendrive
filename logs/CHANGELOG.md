@@ -153,3 +153,9 @@
 - Run 52188555024 failed after direct checks passed: UEFI stayed at the Debian boot menu and screenshots were left as `uefi-*.ppm` because `screendump` file creation was checked immediately after the monitor prompt.
 - `testbed/qemu_uefi_smoke.py`: send Enter to the firmware boot menu during startup, poll for complete PPM writes before converting to PNG, and remove PPM only after successful conversion.
 - `.github/workflows/qemu-smoke.yml`: OCR accepts PNG or PPM frames, fails when no screenshots exist, and uses strict boot markers (`login:`, `linux version`, `systemd`) that the boot menu cannot satisfy.
+
+## 2026-12-28T05:37:33+05:30 — Hosted QEMU smoke run 52191057618 passed
+- Dispatched `qemu-smoke` on `v0.1.0-core` at `e6ccb15`; workflow run 52191057618 completed successfully.
+- Hosted runner had KVM: direct checks (`debian_trixie`, `live_cmdline`, `live_rootfs`, `all_core_tools`) all true; UEFI run was alive before quit with 7 nonblank PNG screenshots at 60–420s; OCR detected `debian login: user (automatic login)`, `Linux debian 6.12.122+deb13-amd64`, and shell prompts, matching the strict boot markers.
+- Updated `PROJECT_CONTEXT.md`, `HANDBOOK.md`, `SPECIFICATION.md` (LL-026) and regenerated their HTML siblings; `generate-docs-html.sh --check .` passed.
+- Updated `logs/SESSION_STATE.md` with final successful-run facts and handoff instructions.

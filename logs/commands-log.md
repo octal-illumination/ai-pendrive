@@ -263,3 +263,18 @@
 
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 -m py_compile testbed/qemu_uefi_smoke.py testbed/run-qemu-smoke.py && wc -l testbed/qemu_uefi_smoke.py && yamllint -d relaxed .github/workflows/qemu-smoke.yml`
   **Reason:** Verify Python syntax and workflow YAML after the UEFI harness fix (2026-12-28T05:23:50+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && TOKEN="$(tr -d '\r\n' < ~/.keys/github)" && curl ... /dispatches -d '{"event_type":"qemu-smoke",...}' && sleep 4 && GH_TOKEN="$TOKEN" gh run list --workflow qemu-smoke.yml --limit 3 ...`
+  **Reason:** Re-dispatch QEMU smoke after pushing the UEFI harness fix and identify the queued run (2026-12-28T05:37:33+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && TOKEN="$(tr -d '\r\n' < ~/.keys/github)" && for i in $(seq 1 45); do DATA=$(GH_TOKEN="$TOKEN" gh run view 52191057618 --repo octal-illumination/ai-pendrive --json status,conclusion,jobs ...); ... sleep 20; done`
+  **Reason:** Monitor QEMU smoke run 52191057618 until completion; it completed success (2026-12-28T05:37:33+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && TOKEN="$(tr -d '\r\n' < ~/.keys/github)" && GH_TOKEN="$TOKEN" gh run view 52191057618 --repo octal-illumination/ai-pendrive --log > /tmp/qemu-success.log 2>&1; grep -nE "Selected acceleration|...|login:|Linux version|systemd|OCR|nonblank|Process completed" /tmp/qemu-success.log | tail -120`
+  **Reason:** Inspect successful run logs to confirm KVM, direct checks, UEFI screenshots, and OCR boot markers (2026-12-28T05:37:33+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh PROJECT_CONTEXT.md HANDBOOK.md SPECIFICATION.md && find . -name '*.html' -not -path './out/*' | sort && bash ~/Projects/scripts/generate-docs-html.sh --check .`
+  **Reason:** Regenerate documentation HTML siblings after doc updates and verify the docs zone (2026-12-28T05:37:33+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git diff --stat`
+  **Reason:** Review pending documentation updates before committing and pushing (2026-12-28T05:37:33+05:30).

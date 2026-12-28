@@ -446,6 +446,13 @@ Every modification must pass the workspace pre-commit checklist:
   with KVM and `-cpu max` for TCG, and OCR upscaled UEFI screenshots to assert
   boot text rather than nonblank pixels. Hosted smoke complements, but cannot
   replace, physical hardware certification.
+- **LL-026 — UEFI smoke must enter the boot menu and wait for asynchronous
+  screendumps.** OVMF GRUB pauses at the Debian live menu indefinitely unless a
+  boot key (`sendkey ret`) is sent; `screendump` returns from the QEMU monitor
+  before the PPM file is complete, so poll for a readable file before PNG
+  conversion. OCR markers must exclude text present in the boot menu (`debian`,
+  `trixie`, `live-boot`) or a hung menu produces a false pass; require live
+  system evidence such as `login:`, `linux version`, or `systemd`.
 
 ## 9. Official References
 
