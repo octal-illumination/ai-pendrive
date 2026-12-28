@@ -278,3 +278,12 @@
 
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git diff --stat`
   **Reason:** Review pending documentation updates before committing and pushing (2026-12-28T05:37:33+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN="$(tr -d '\r\n' < ~/.keys/github)" && git add HANDBOOK.md HANDBOOK.html PROJECT_CONTEXT.md PROJECT_CONTEXT.html SPECIFICATION.md SPECIFICATION.html logs/CHANGELOG.md logs/Audit-CHANGELOG.md logs/Action-History.md logs/commands-log.md logs/SESSION_STATE.md && git commit -q -m "docs: record QEMU smoke success and UEFI harness lessons" && git push origin main && git log -2 --oneline && gh run list --limit 5 ...`
+  **Reason:** Commit and push documentation/log updates after QEMU smoke success and inspect newly triggered CI run (2026-12-28T05:39:53+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && TOKEN="$(tr -d '\r\n' < ~/.keys/github)" && for i in $(seq 1 30); do DATA=$(GH_TOKEN="$TOKEN" gh run view 52192716286 --repo octal-illumination/ai-pendrive --json status,conclusion,jobs ...); ... sleep 20; done`
+  **Reason:** Monitor CI run 52192716286 for the docs commit; validate job completed success (2026-12-28T05:39:53+05:30).
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && STAMP="$(date -Iseconds)" && cat >> logs/... && git add logs && git commit -q -m "logs: record final QEMU smoke and CI success" && git push origin main && git log -1 --oneline`
+  **Reason:** Commit final log sync after QEMU smoke and CI validation success (2026-12-28T05:39:53+05:30).

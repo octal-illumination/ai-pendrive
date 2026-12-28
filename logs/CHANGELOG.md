@@ -159,3 +159,7 @@
 - Hosted runner had KVM: direct checks (`debian_trixie`, `live_cmdline`, `live_rootfs`, `all_core_tools`) all true; UEFI run was alive before quit with 7 nonblank PNG screenshots at 60–420s; OCR detected `debian login: user (automatic login)`, `Linux debian 6.12.122+deb13-amd64`, and shell prompts, matching the strict boot markers.
 - Updated `PROJECT_CONTEXT.md`, `HANDBOOK.md`, `SPECIFICATION.md` (LL-026) and regenerated their HTML siblings; `generate-docs-html.sh --check .` passed.
 - Updated `logs/SESSION_STATE.md` with final successful-run facts and handoff instructions.
+
+## 2026-12-28T05:39:53+05:30 — CI validation of QEMU smoke documentation update
+- Push of docs commit `4858800` triggered CI run 52192716286; validate job completed success.
+- Recorded final successful run details in `logs/SESSION_STATE.md`; committed log sync.
