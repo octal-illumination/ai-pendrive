@@ -376,3 +376,7 @@
 
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git diff --cached --check && bash scripts/keys/audit-secrets.sh --tracked && git commit -m "build: add runtime helpers, boot menu, and virtualization layers"`
   **Reason:** Commit runtime helpers, boot menu, shared virtualization/build/Android layers, tests, docs/HTML, and logs locally as one logical change; no push executed.
+
+## 2026-12-29T05:17:40+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -3 && podman/docker engine + image + disk + remote checks; gh run list`
+  **Reason:** Answer whether the pinned Debian 13 build environment runs locally or on GitHub and verify local container/disk readiness plus latest CI runs.

@@ -294,3 +294,10 @@ Also make sure qemu kvm and other virtualisation tools for launching/tetsting li
 
 #### Verbatim Output Response
 Added shared `profiles/shared/virtualization.list.chroot` to all non-core profiles (QEMU/KVM x86/ARM/RISC-V, qemu-user, libvirt, virt-manager/virtinst/virt-viewer, OVMF/OVMF-IA32, swtpm-tools, SPICE, libguestfs, osinfo, dnsmasq-base, xorriso/mtools/disk tools), plus `live-build-tooling` and `android-dev` layers for dev/android/desktop profiles; fixed Android profile package names and validated all shared/core/desktop-xfce packages against the pinned snapshot. Enhanced `ai-vm` (`check/list/start/stop/manager/create/android`), disabled libvirt auto-start in the hook, added user group setup, expanded runtime/VM tests, made QEMU direct checks profile/virtualization-aware, and documented limitations (no Hyprland/Qubes/Android Emulator/NDK in Debian trixie snapshot; post-boot/isolated builder procedures). Updated docs/HTML/logs; did not build, assemble ISO, partition/mount, write USB, or push.
+
+## 2026-12-29T05:17:40+05:30
+#### User Request
+Debian 13 environemnt locally or on github?
+
+#### Verbatim Output Response
+Clarified both: local builds run inside the pinned Debian 13 container via `scripts/build/run-in-build-env.sh` (podman is usable locally; pinned image not yet built; 16G free on /home, 70G on /); GitHub Actions `build-core.yml`/`build-profiles.yml` run the same wrapper on `ubuntu-24.04` runners. Recommended GitHub cloud assembly for core/profile builds/releases; local container for isolated validation. No push or build executed; awaiting explicit instruction.
