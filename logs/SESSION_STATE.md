@@ -1,7 +1,7 @@
 # Session State — AI Pendrive Pinned Build Environment
 
 ## 1. Timestamp
-2026-12-28T23:41:53+05:30
+2026-12-29T01:12:07+05:30
 
 ## 2. Current Objective
 Phase 1 pinned isolated Debian 13 build environment implemented, validated statically, committed, and pushed for CI validation.
@@ -35,7 +35,8 @@ Phase 1 pinned isolated Debian 13 build environment implemented, validated stati
 - GitHub fine-grained token lacks `actions:write`; use `repository_dispatch` for QEMU smoke dispatch.
 
 ## 7. Pending Work
-- CI run `52355435916` passed for build-environment commit `a6f8a6c`.
+- Latest CI run `52355661890` passed for `755cf70`; hosted KVM QEMU smoke run `52191057618` passed; `v0.1.0-core` published as direct ISO baseline.
+- Phase 1 remaining: LUKS2/Btrfs + dm-verity partitioning, signed UEFI shim/GRUB/UKI + MOK media, non-Secure-Boot path, boot menu modes, signed IPv6/MAC overrides, complete build-image/verify-release/write-usb.
 - Next Phase 1 items: LUKS2/Btrfs partitioning + dm-verity root; signed shim/GRUB/UKI boot chain and MOK media; non-Secure-Boot path; boot menu modes and signed overrides; full image/verify/write-usb scripts.
 - Later phases 2–6 remain per `ROADMAP.md`.
 

@@ -173,3 +173,7 @@
 
 ## 2026-12-28T23:43:44+05:30 — CI passed for pinned build environment
 - Pushed build-environment commit `a6f8a6c`; GitHub Actions CI run `52355435916` completed success.
+
+## 2026-12-29T01:11:16+05:30 — Status audit of CI, QEMU smoke, and published core ISO
+- Verified latest CI runs success through `755cf70`; QEMU smoke run `52191057618` success; release `v0.1.0-core` contains direct ISO `ai-pendrive-0.1.0-core-amd64.iso` (963,864,576 B), `manifest.json`, `SHA256SUMS`, and `SHA256SUMS.sig`.
+- Recorded that the published ISO is a real bootable core baseline (37-package `core.list.chroot`) but not the full discussed product; Phase 1-6 feature work remains per `ROADMAP.md`.

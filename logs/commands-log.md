@@ -325,3 +325,11 @@
 ## 2026-12-28T23:43:44+05:30
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && GH_TOKEN="$(tr -d '\r\n' < ~/.keys/github)" gh run list --repo octal-illumination/ai-pendrive --limit 5 --json databaseId,headSha,status,conclusion,displayTitle,workflowName,createdAt --jq '.[] | [.databaseId,.workflowName,.headSha[0:7],.status,.conclusion,.displayTitle] | @tsv'`
 - **Reason:** Verify GitHub Actions CI result for pushed build-environment commit.
+
+- **Timestamp:** 2026-12-29T01:11:16+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -6 && tail -80 ROADMAP.md`
+- **Reason:** Confirm clean tree, latest commits, and remaining Phase 1-6 roadmap items for status answer.
+- **Command:** `gh run list --repo octal-illumination/ai-pendrive --limit 12` and `gh release list/view`
+- **Reason:** Verify all GitHub Actions conclusions and published release asset state.
+- **Command:** `find config -maxdepth 3 -type f; wc -l config/package-lists/*.list.chroot; sed -n '1,60p' .github/workflows/assemble-release.yml`
+- **Reason:** Determine what the published core ISO actually contains and how it is assembled.
