@@ -287,3 +287,9 @@
 
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && STAMP="$(date -Iseconds)" && cat >> logs/... && git add logs && git commit -q -m "logs: record final QEMU smoke and CI success" && git push origin main && git log -1 --oneline`
   **Reason:** Commit final log sync after QEMU smoke and CI validation success (2026-12-28T05:39:53+05:30).
+
+## 2026-12-28T12:32:41+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -8 && ls .github/workflows && ls testbed`
+- **Reason:** Confirm current repo state, workflows, and testbed files before answering status questions.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add logs/commands-log.md logs/Action-History.md && git commit -m "logs: record core pipeline status Q&A"`
+- **Reason:** Record the status query and command evidence per Rules 9 and 10.

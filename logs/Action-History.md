@@ -237,3 +237,10 @@ dispatch monitor, analyse and fix if failure or error or bug, monitor and fix un
 
 #### Verbatim Output Response
 QEMU smoke run 52191057618 passed with KVM (direct checks true; UEFI 7 nonblank PNGs; OCR confirmed Debian live login). Docs and logs were updated and pushed; CI run 52192716286 for the docs commit passed. Final log sync committed.
+
+## 2026-12-28T12:32:41+05:30
+#### User Request
+so all github actionns and kvm done? anything pending? ALso Is this ISO everythign we discussed or just a test?
+
+#### Verbatim Output Response
+Answered: GitHub Actions core build/release and hosted KVM QEMU smoke passed for the minimal core; full profiles are not built and the local host lacks KVM. Summarized pending roadmap phases and clarified that v0.1.0-core is a minimal Debian live-build smoke/foundation ISO, not the full discussed AI workstation.
