@@ -177,3 +177,11 @@
 ## 2026-12-29T01:11:16+05:30 — Status audit of CI, QEMU smoke, and published core ISO
 - Verified latest CI runs success through `755cf70`; QEMU smoke run `52191057618` success; release `v0.1.0-core` contains direct ISO `ai-pendrive-0.1.0-core-amd64.iso` (963,864,576 B), `manifest.json`, `SHA256SUMS`, and `SHA256SUMS.sig`.
 - Recorded that the published ISO is a real bootable core baseline (37-package `core.list.chroot`) but not the full discussed product; Phase 1-6 feature work remains per `ROADMAP.md`.
+
+## 2026-12-29T02:41:43+05:30 — Phase 1 integrity, boot-signing, and persistence helpers
+- Added helper scripts: `make-verity.sh` (live-boot dm-verity hash tree, bare-hex roothash, optional PKCS#7 root-hash signature), `sign-boot.sh` (MOK PE/COFF signing with sbverify check and `boot-signatures.json` manifest), and `make-persistence.sh` (explicit-target LUKS2 authenticated integrity + Btrfs subvolumes `@`, `@home`, `@state`, `@snapshots`).
+- Wired `assemble-iso.sh` to generate verity sidecars, include public MOK enrollment media under `/live/mok/`, and when local signing material exists sign kernel/UKI + roothash and add `dm-verity-enforce-roothash-signature` to GRUB kernel lines; unsigned hosted builds omit signatures/enforcement.
+- Added `config/mok/ENROLL.txt`; enabled `--uefi-secure-boot enable` in `build-rootfs.sh`; added `cryptsetup-bin`, `sbsigntool`, `openssl` to build tools and release workflow.
+- Added offline stub tests `testbed/test-phase1-helpers.sh` and `testbed/test-assemble-iso.sh`; wired both into `.github/workflows/ci.yml`.
+- Updated `ARCHITECTURE.md`, `SPECIFICATION.md` (LL-027), `HANDBOOK.md`, `ROADMAP.md`, and `PROJECT_CONTEXT.md`; regenerated their HTML siblings via workspace docs generator.
+- Verified `bash -n`, `shellcheck -S warning`, YAML parse, yamllint clean on changed workflows, docs `--check`, both offline test suites, and repository secret/path audits. No full image build, ISO assembly, partition, mount, or USB write was run.

@@ -8,12 +8,12 @@
 This handbook describes the current and planned user/developer interface. The
 architecture, specification, roadmap, scaffold, chooser assets, backup tooling,
 signing-key tooling, pinned Debian 13 build environment, minimal `live-build`
-core configuration, and chunked GitHub-release pipeline exist. The minimal core
-image has been built on hosted GitHub runners, assembled, signed locally, and
-published as `v0.1.0-core` (runtime tools, signed UEFI boot, dm-verity, LUKS2
-partitioning, and boot modes remain **not implemented yet**). Commands marked
-**(planned)** are the intended interface and will be implemented in later
-roadmap phases.
+core configuration, Phase 1 integrity/signing helpers, and chunked GitHub-release
+pipeline exist. The published `v0.1.0-core` release is a minimal unsigned core
+baseline built on hosted GitHub runners; runtime tools, end-to-end signed UEFI
+boot validation, LUKS2 partitioning/write-USB flow, and boot modes remain
+**not implemented yet**. Commands marked **(planned)** are the intended
+interface and will be implemented in later roadmap phases.
 
 ## Build and Write the Image (Developer)
 
@@ -55,6 +55,42 @@ cap), or chunked (`<1.9 GiB` each) when larger:
 - `manifest.json` (delivery mode + asset/chunk names and hashes), `SHA256SUMS`,
   `SHA256SUMS.sig`
 - planned SBOM and build manifest additions
+
+### Phase 1 integrity and signing helpers
+
+`scripts/build/assemble-iso.sh` always runs `make-verity.sh` on the profile
+`filesystem.squashfs`, producing `.verity`, bare-hex `.roothash`, and (when
+local signing material exists) `.roothash.p7s`. If
+`config/signing/boot-signing-cert.pem`, `secrets/signing/boot-signing.key`, and
+optional `secrets/credentials/mok.pass` are present, assembly also signs
+`/live/vmlinuz` and any `EFI/Linux/*.efi` UKI with `sign-boot.sh`, copies public
+MOK media to `/live/mok/`, and adds `dm-verity-enforce-roothash-signature` to
+GRUB kernel lines. Hosted CI has no private key, so its assembled ISO stays
+unsigned and does not enforce root-hash signatures.
+
+Standalone helper usage (explicit paths and confirmations only):
+
+```bash
+# Rootfs verity (signature optional):
+bash scripts/build/make-verity.sh <rootfs.squashfs> \
+  --sign config/signing/boot-signing-cert.pem secrets/signing/boot-signing.key \
+  --passphrase-file secrets/credentials/mok.pass
+# PE/COFF boot signing + manifest:
+bash scripts/build/sign-boot.sh --cert config/signing/boot-signing-cert.pem \
+  --key secrets/signing/boot-signing.key \
+  --passphrase-file secrets/credentials/mok.pass --out-dir out/signed vmlinuz
+# Explicit LUKS2 authenticated-integrity + Btrfs persistence target:
+sudo bash scripts/build/make-persistence.sh --target /dev/sdXN --yes-destroy-target
+# Or a preallocated image file:
+sudo bash scripts/build/make-persistence.sh --target out/persist.img \
+  --size 8G --yes-destroy-target
+```
+
+`make-persistence.sh` refuses missing destructive confirmation, targets under
+256 MiB, ambiguous block devices, mounted targets, and non-root runs; it never
+auto-guesses a device or auto-mounts external storage. Offline stub tests run
+via `bash testbed/test-phase1-helpers.sh` and
+`bash testbed/test-assemble-iso.sh`.
 
 ### Building and releasing with limited local disk
 
@@ -176,9 +212,11 @@ See `ARCHITECTURE.md` Section 11 for the full package/tooling inventory and
 
 ### Boot menu and Secure Boot
 
-The image is planned to boot with UEFI Secure Boot enabled via a signed shim,
-GRUB/UKI, and project certificate, and also with Secure Boot disabled (the boot
-environment reports reduced assurance).
+The target design is UEFI Secure Boot enabled via shim/GRUB/UKI and the project
+MOK certificate, plus a clear reduced-assurance non-Secure-Boot path. The
+assembly scripts now support signed local builds and MOK enrollment media, but
+the signed secure-boot image has not yet been built and hardware/QEMU validated
+end-to-end; published hosted builds remain unsigned baselines.
 
 If Secure Boot is enabled and the project certificate is not yet trusted:
 

@@ -38,6 +38,7 @@ fi
   cd "$WORK_DIR"
   lb config --distribution trixie --architecture amd64 \
     --binary-images iso-hybrid --mode debian --system live \
+    --uefi-secure-boot enable \
     --archive-areas "main contrib non-free-firmware" \
     --mirror-bootstrap "$SNAPSHOT_MAIN" \
     --mirror-chroot "$SNAPSHOT_MAIN" \

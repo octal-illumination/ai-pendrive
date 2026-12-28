@@ -259,3 +259,17 @@ so all github actionns and kvm done? anything pending? ALso Is this ISO everythi
 
 #### Verbatim Output Response
 Status audit: GitHub Actions CI green through `755cf70` (run 52355661890); hosted KVM QEMU smoke passed (run 52191057618); `v0.1.0-core` release exists with signed metadata and direct ISO asset. Pending Phase 1 items: LUKS2/Btrfs + dm-verity partitioning, signed UEFI shim/GRUB/UKI + MOK media, non-Secure-Boot path, boot menu modes, signed overrides, complete build-image/verify-release/write-usb. Published ISO is a real bootable 0.1.0 core baseline (37-package list), not the full discussed AI workstation feature set. No file changes beyond ledger updates.
+
+## 2026-12-29T02:43:13+05:30
+#### User Request
+implement changes
+
+#### Verbatim Output Response
+Implemented Phase 1 integrity/signing/persistence foundation: added `make-verity.sh`, `sign-boot.sh`, and `make-persistence.sh`; wired verity sidecars, public MOK media, local boot/roothash signing, and `dm-verity-enforce-roothash-signature` into `assemble-iso.sh` while preserving the unsigned hosted path; enabled UEFI Secure Boot in `build-rootfs.sh`; added release/build tooling packages and `config/mok/ENROLL.txt`. Added offline stub tests for helpers and assembly and wired them into CI. Updated architecture/spec/handbook/roadmap/project-context docs, regenerated HTML siblings, and recorded ledgers. Fixed `make-persistence.sh --size` handling for new image files and test stub logging. Verified bash syntax, shellcheck, YAML parse/yamllint, docs check, both test suites, and secret/path audits. Committed locally only; no image build, ISO assembly, partition, mount, or push executed.
+
+## 2026-12-29T02:43:13+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Continued validation and completion of the same Phase 1 changes: added and passed `testbed/test-assemble-iso.sh` (signed and unsigned assembly paths), added it to CI, updated documentation and logs, regenerated HTML, and ran final shell/YAML/doc/secret audits. Signed Secure Boot end-to-end build/QEMU validation, UKI creation, boot modes, signed overrides, and write-usb remain pending.

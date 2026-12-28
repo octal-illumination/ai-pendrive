@@ -25,7 +25,7 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n "$VERSION" && -n "$PROFILE" && -n "$CORE_DIR" && -n "$PROFILE_DIR" && -n "$OUT_DIR" ]] \
   || die "required: --version --profile --core-dir --profile-dir --out-dir"
-require_cmd xorriso tar
+require_cmd xorriso tar python3
 require_dir "$CORE_DIR/boot"
 require_file "$PROFILE_DIR/rootfs.squashfs"
 [[ -n "$WORK_DIR" ]] || WORK_DIR="$OUT_DIR/.assemble-work"
@@ -34,6 +34,66 @@ STAGE="$WORK_DIR/iso"
 mkdir -p "$STAGE/live"
 cp -a -- "$CORE_DIR/boot/." "$STAGE/"
 cp -- "$PROFILE_DIR/rootfs.squashfs" "$STAGE/live/filesystem.squashfs"
+
+SIGN_CERT="$ROOT/config/signing/boot-signing-cert.pem"
+SIGN_DER="$ROOT/config/signing/boot-signing-cert.der"
+SIGN_KEY="$ROOT/secrets/signing/boot-signing.key"
+MOK_PASS="$ROOT/secrets/credentials/mok.pass"
+SIGNING_READY=0
+if [[ -f "$SIGN_CERT" && -f "$SIGN_KEY" ]]; then
+  SIGNING_READY=1
+fi
+
+ARGS=("$STAGE/live/filesystem.squashfs")
+if [[ "$SIGNING_READY" -eq 1 ]]; then
+  ARGS+=(--sign "$SIGN_CERT" "$SIGN_KEY")
+  [[ -f "$MOK_PASS" ]] && ARGS+=(--passphrase-file "$MOK_PASS")
+fi
+bash "$ROOT/scripts/build/make-verity.sh" "${ARGS[@]}"
+if [[ -f "$SIGN_CERT" || -f "$SIGN_DER" ]]; then
+  mkdir -p "$STAGE/live/mok"
+  [[ -f "$SIGN_CERT" ]] && cp -- "$SIGN_CERT" "$STAGE/live/mok/boot-signing-cert.pem"
+  [[ -f "$SIGN_DER" ]] && cp -- "$SIGN_DER" "$STAGE/live/mok/boot-signing-cert.der"
+  [[ -f "$ROOT/config/mok/ENROLL.txt" ]] && cp -- "$ROOT/config/mok/ENROLL.txt" "$STAGE/live/mok/ENROLL.txt"
+fi
+if [[ "$SIGNING_READY" -eq 1 ]]; then
+  SIGN_OUT="$WORK_DIR/sign-boot"
+  mkdir -p "$SIGN_OUT"
+  SB_ARGS=(--cert "$SIGN_CERT" --key "$SIGN_KEY" --out-dir "$SIGN_OUT")
+  [[ -f "$MOK_PASS" ]] && SB_ARGS+=(--passphrase-file "$MOK_PASS")
+  BOOT_FILES=("$STAGE/live/vmlinuz")
+  shopt -s nullglob
+  for uki in "$STAGE"/EFI/Linux/*.efi; do
+    BOOT_FILES+=("$uki")
+  done
+  shopt -u nullglob
+  bash "$ROOT/scripts/build/sign-boot.sh" "${SB_ARGS[@]}" "${BOOT_FILES[@]}"
+  for f in "${BOOT_FILES[@]}"; do
+    cp -- "$SIGN_OUT/$(basename "$f").signed" "$f"
+  done
+  cp -- "$SIGN_OUT/boot-signatures.json" "$STAGE/live/boot-signatures.json"
+  python3 - "$STAGE" <<'PY'
+import pathlib, sys
+stage = pathlib.Path(sys.argv[1])
+flag = "dm-verity-enforce-roothash-signature"
+for cfg in stage.rglob("*.cfg"):
+    try:
+        lines = cfg.read_text(encoding="utf-8").splitlines(keepends=True)
+    except (UnicodeDecodeError, OSError):
+        continue
+    changed = False
+    out = []
+    for line in lines:
+        stripped = line.lstrip()
+        if stripped.startswith(("linux ", "linuxefi ")) and "/live/vmlinuz" in line and flag not in line:
+            line = line.rstrip("\n") + " " + flag + "\n"
+            changed = True
+        out.append(line)
+    if changed:
+        cfg.write_text("".join(out), encoding="utf-8")
+PY
+  log "Secure Boot artifacts signed with project MOK certificate"
+fi
 
 ISO_NAME="ai-pendrive-${VERSION}-${PROFILE}-amd64.iso"
 VOLID="$(printf 'AI_PEND_%s' "${VERSION//[^A-Za-z0-9]/_}" | tr '[:lower:]' '[:upper:]' | cut -c1-16)"

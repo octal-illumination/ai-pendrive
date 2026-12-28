@@ -98,3 +98,10 @@
 - No signing keys or passphrases are copied into the build container; CI remains keyless and local signing stays outside hosted workflows.
 - Snapshot Release expiry checks disabled only for pinned snapshot apt inputs; build commands still run in an isolated privileged Debian 13 container, not on the host.
 - No container build, image build, USB write, mount, or partition action performed in this step.
+
+## 2026-12-29T02:41:43+05:30 — Phase 1 integrity/signing/persistence security audit
+- dm-verity output follows live-boot sidecar names (`filesystem.squashfs.verity`, bare-hex `.roothash`, optional `.roothash.p7s`); signed local builds enforce root-hash signature via GRUB kernel flag, while hosted unsigned builds omit signatures and enforcement.
+- Private MOK key/passphrase paths remain gitignored under `secrets/`; only public MOK cert/der and enrollment text are included in the ISO/repo. Hosted release workflows never receive private keys.
+- `make-persistence.sh` requires root + explicit `--yes-destroy-target`, refuses <256 MiB, ambiguous/unpartitioned/mounted block devices, never auto-guesses devices, and does not mount external storage automatically; formatting is below 256 MiB guard but destructive action was not executed during this change.
+- Offline tests use stub commands/temp paths and dummy key material; no real private key material or personal paths added; `audit-secrets.sh --tracked` and `--history` passed.
+- Residual risk: signed Secure Boot chain has not been built/booted end-to-end; UKI creation and MOK enrollment are not yet hardware/QEMU validated.

@@ -289,8 +289,11 @@ distros/ai-pendrive/
   is the shared local/CI entrypoint; `config/apt/apt.conf` disables expired
   Release checks for pinned snapshots.
 - Use Debian snapshot pinning, recorded package versions, and generated SBOM.
-- Build/release interface and user steps live in `HANDBOOK.md`; release
-  pipeline helpers exist, while live-build image configuration remains planned.
+- Build/release interface and user steps live in `HANDBOOK.md`; minimal
+  live-build core configuration and Phase 1 integrity/signing helpers exist
+  (`make-verity.sh`, `sign-boot.sh`, `make-persistence.sh`, wired through
+  `assemble-iso.sh`), while full signed image assembly and runtime layers remain
+  pending.
 - Release pipeline: public GitHub Actions build unsigned components and assemble
   chunks on hosted runners; signing is local-only; signed chunks plus
   `manifest.json`, `SHA256SUMS`, and `SHA256SUMS.sig` are published to GitHub
@@ -458,6 +461,13 @@ Every modification must pass the workspace pre-commit checklist:
   conversion. OCR markers must exclude text present in the boot menu (`debian`,
   `trixie`, `live-boot`) or a hung menu produces a false pass; require live
   system evidence such as `login:`, `linux version`, or `systemd`.
+- **LL-027 — dm-verity and persistence helpers must follow live-boot and
+  consent contracts.** live-boot expects `filesystem.squashfs.verity`,
+  `filesystem.squashfs.roothash` (bare hex, no trailing newline), and
+  `filesystem.squashfs.roothash.p7s`; only signed local builds may enforce
+  `dm-verity-enforce-roothash-signature`. Persistence formatting requires root
+  plus explicit `--yes-destroy-target` on an unambiguous partition or image,
+  never auto-guesses devices, and never mounts external media automatically.
 
 ## 9. Official References
 

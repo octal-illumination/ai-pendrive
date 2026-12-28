@@ -681,8 +681,11 @@ checks for pinned snapshots.</li>
 <li>Use Debian snapshot pinning, recorded package versions, and
 generated SBOM.</li>
 <li>Build/release interface and user steps live in
-<code>HANDBOOK.md</code>; release pipeline helpers exist, while
-live-build image configuration remains planned.</li>
+<code>HANDBOOK.md</code>; minimal live-build core configuration and
+Phase 1 integrity/signing helpers exist (<code>make-verity.sh</code>,
+<code>sign-boot.sh</code>, <code>make-persistence.sh</code>, wired
+through <code>assemble-iso.sh</code>), while full signed image assembly
+and runtime layers remain pending.</li>
 <li>Release pipeline: public GitHub Actions build unsigned components
 and assemble chunks on hosted runners; signing is local-only; signed
 chunks plus <code>manifest.json</code>, <code>SHA256SUMS</code>, and
@@ -901,6 +904,16 @@ markers must exclude text present in the boot menu (<code>debian</code>,
 <code>trixie</code>, <code>live-boot</code>) or a hung menu produces a
 false pass; require live system evidence such as <code>login:</code>,
 <code>linux version</code>, or <code>systemd</code>.</li>
+<li><strong>LL-027 — dm-verity and persistence helpers must follow
+live-boot and consent contracts.</strong> live-boot expects
+<code>filesystem.squashfs.verity</code>,
+<code>filesystem.squashfs.roothash</code> (bare hex, no trailing
+newline), and <code>filesystem.squashfs.roothash.p7s</code>; only signed
+local builds may enforce
+<code>dm-verity-enforce-roothash-signature</code>. Persistence
+formatting requires root plus explicit <code>--yes-destroy-target</code>
+on an unambiguous partition or image, never auto-guesses devices, and
+never mounts external media automatically.</li>
 </ul>
 <h2 id="official-references">9. Official References</h2>
 <ul>

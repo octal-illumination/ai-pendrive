@@ -1,48 +1,52 @@
-# Session State — AI Pendrive Pinned Build Environment
+# Session State — AI Pendrive Phase 1 Helpers
 
 ## 1. Timestamp
-2026-12-29T01:12:07+05:30
+2026-12-29T02:43:13+05:30
 
 ## 2. Current Objective
-Phase 1 pinned isolated Debian 13 build environment implemented, validated statically, committed, and pushed for CI validation.
+Phase 1 integrity/signing/persistence helper scripts and assembly wiring implemented, tested offline, documented, and committed locally.
 
 ## 3. Discovered Facts
-- Debian snapshot `20261227T000000Z` serves valid signed Releases for `trixie`, `trixie-updates`, and `trixie-security`.
-- `debian:trixie-slim` pinned base index digest: `sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979`.
-- live-build supports `--mirror-bootstrap`, `--mirror-chroot`, `--mirror-chroot-security`, and copies `config/apt/apt.conf` into the chroot.
-- Snapshot security Release expires; `Acquire::Check-Valid-Until "false"` and `Acquire::Check-Date "false"` are required for future pinned builds.
-- No container image build or live-build execution was run locally; only static checks were run.
+- live-boot verity contract: `filesystem.squashfs.verity`, bare-hex `filesystem.squashfs.roothash` (no newline), optional `filesystem.squashfs.roothash.p7s`; `dm-verity-enforce-roothash-signature` panics if signature missing.
+- live-build `--uefi-secure-boot enable` requires/installs `shim-signed` and `grub-efi-amd64-signed`; builds remain unsigned in hosted CI because private keys are local-only.
+- Published release `v0.1.0-core` remains the minimal unsigned baseline; signed Secure Boot path has not been built/booted end-to-end.
+- Local signing material exists encrypted under `secrets/`; public cert/der in `config/signing/`; no private material in repo/ISO.
+- Local host lacks `/dev/kvm`; hosted QEMU smoke uses ubuntu-24.04 runners with KVM.
 
 ## 4. File Changes
-- `build-env/Containerfile` (new) — digest-pinned Debian 13 base and pinned build toolchain.
-- `build-env/SNAPSHOT` (new) — `20261227T000000Z` snapshot pin.
-- `build-env/debian.sources.in` (new) — snapshot main/updates/security apt sources.
-- `config/apt/apt.conf` (new) — snapshot expiry-check override for container and live-build chroot.
-- `scripts/build/run-in-build-env.sh` (new, 47 lines) — build/cache image and run commands isolated.
-- `scripts/build/build-rootfs.sh` — pass snapshot mirrors to `lb config`.
-- `.github/workflows/build-core.yml`, `.github/workflows/build-profiles.yml` — use wrapper; YAML lint clean.
-- `ARCHITECTURE.md`, `SPECIFICATION.md`, `HANDBOOK.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md` + `.html` siblings — document and check off pinned build env.
-- `logs/*` — CHANGELOG, Audit-CHANGELOG, Action-History, commands-log, researched-ideas, output-history, SESSION_STATE.
+- `scripts/build/make-verity.sh` (new, 68 lines) — dm-verity tree, roothash, optional PKCS7.
+- `scripts/build/sign-boot.sh` (new, 91 lines) — MOK PE signing + manifest.
+- `scripts/build/make-persistence.sh` (new, 98 lines) — explicit-target LUKS2 integrity + Btrfs.
+- `scripts/build/assemble-iso.sh` (modified, 114 lines) — verity/MOK/sign/cfg wiring, unsigned fallback.
+- `scripts/build/build-rootfs.sh` — adds `--uefi-secure-boot enable`.
+- `.github/workflows/ci.yml` — runs both offline test scripts.
+- `.github/workflows/assemble-release.yml` — installs `cryptsetup-bin`, `sbsigntool`, `openssl`; longer lines wrapped.
+- `build-env/Containerfile` — adds `cryptsetup-bin`, `sbsigntool`, `openssl`.
+- `config/mok/ENROLL.txt` (new) — MOK enrollment instructions.
+- `testbed/test-phase1-helpers.sh` (new, 128) and `testbed/test-assemble-iso.sh` (new, 123) — offline stubs.
+- Docs + HTML regenerated: `ARCHITECTURE.md/.html`, `SPECIFICATION.md/.html`, `HANDBOOK.md/.html`, `ROADMAP.md/.html`, `PROJECT_CONTEXT.md/.html`.
+- Logs updated: CHANGELOG, Audit-CHANGELOG, Action-History, commands-log, researched-ideas, output-history, SESSION_STATE.
 
 ## 5. Decisions & Rationale
-- One `build-env/` definition plus shared wrapper avoids duplicated inline Docker setup across workflows and keeps local/CI inputs identical.
-- Pin base image digest and snapshot timestamp; keep final image apt mirror default Debian while pinning build bootstrap/chroot mirrors.
-- Keep build execution separate from implementation; full image build still requires explicit user approval.
+- Keep hosted CI keyless and unsigned; signed local assembly only adds p7s/boot signatures/enforcement.
+- Public MOK media copied regardless of key presence so users can prepare enrollment; private key never leaves local env.
+- Persistence formatter requires explicit confirmation, root, and valid partition/image; refuses mounted/ambiguous devices; no auto-mount.
+- Tests use temp project copies and stubbed commands so CI can verify both signed and unsigned paths without kernel privileges or real keys.
 
 ## 6. Active Blockers
-- Explicit build consent needed before running `scripts/build/run-in-build-env.sh bash scripts/build/build-image.sh --profile core --version 0.1.0`.
-- Local host has no `/dev/kvm`; physical USB validation not started.
-- GitHub fine-grained token lacks `actions:write`; use `repository_dispatch` for QEMU smoke dispatch.
+- Full image build/signed ISO assembly requires explicit build consent and isolated Debian 13 environment.
+- End-to-end Secure Boot QEMU/hardware validation not run; UKI creation not implemented; MOK enrollment requires machine firmware.
+- No push performed in this step; push/CI run requires explicit go-ahead per Linux Rule 7 / consent policy.
 
 ## 7. Pending Work
-- Latest CI run `52355661890` passed for `755cf70`; hosted KVM QEMU smoke run `52191057618` passed; `v0.1.0-core` published as direct ISO baseline.
-- Phase 1 remaining: LUKS2/Btrfs + dm-verity partitioning, signed UEFI shim/GRUB/UKI + MOK media, non-Secure-Boot path, boot menu modes, signed IPv6/MAC overrides, complete build-image/verify-release/write-usb.
-- Next Phase 1 items: LUKS2/Btrfs partitioning + dm-verity root; signed shim/GRUB/UKI boot chain and MOK media; non-Secure-Boot path; boot menu modes and signed overrides; full image/verify/write-usb scripts.
+- Commit done locally; monitor CI after any push.
+- Phase 1 remaining: UKI generation, signed boot overrides (IPv6/MAC), non-Secure-Boot reduced-assurance reporting, boot menu modes (Ephemeral/Persistent/Snapshot/Rescue/Wipe), write-usb.sh, full build-image/verify-release/write-usb integration, end-to-end signed build + QEMU/hardware validation.
 - Later phases 2–6 remain per `ROADMAP.md`.
 
 ## 8. Full Context Dump
-- Verification passed: `bash -n`, `shellcheck -S warning`, `yamllint -d relaxed .github/workflows/build-core.yml .github/workflows/build-profiles.yml`, YAML parse, `generate-docs-html.sh --check .` (`CHECK OK (1 dir(s))`), `audit-secrets.sh` tracked/history.
-- Validation command example: `bash scripts/build/run-in-build-env.sh bash scripts/build/build-image.sh --profile core --version 0.1.0`.
+- Verification passed: bash -n, shellcheck -S warning, both test scripts, yamllint changed workflows, Python YAML parse, docs `--check .` (`CHECK OK (1 dir(s))`), `audit-secrets.sh --tracked`, `audit-secrets.sh --history`.
+- Test outputs: 5 Phase 1 helper assertions passed; 2 assemble-iso assertions passed (signed path includes verity p7s + 2 sbsign + MOK media + cfg flag; unsigned path omits p7s/flag but keeps MOK cert).
+- No container/image build, ISO assembly, partition, mount, or USB write executed.
 
 ## 9. Next Agent Handoff Message
-Read `PROJECT_CONTEXT.md` and `logs/SESSION_STATE.md`; check `git status` and CI run for the pushed commit. Do not run a container/image build unless the user explicitly approves build execution. Next implementation: Phase 1 partitioning (LUKS2 authenticated Btrfs persistence + dm-verity root) and signed UEFI boot chain configuration.
+Read `PROJECT_CONTEXT.md` and this file; check `git status`/log. Do not run a build or push without explicit user approval. Next Phase 1 work: implement UKI creation/boot menu modes and end-to-end signed assembly validation in an isolated environment after consent; first confirm whether to push the local commit to trigger CI.

@@ -1,0 +1,23 @@
+AI Pendrive MOK enrollment media
+=================================
+
+> **Note:** All documentation and code in this project are purely AI-generated.
+
+The files in this directory are public Secure Boot verification material:
+
+- boot-signing-cert.pem - project MOK code-signing certificate (PEM)
+- boot-signing-cert.der - same certificate for firmware/MOK enrollment
+
+Enroll once per machine (never export the private key):
+
+1. Boot the unsigned or non-Secure-Boot path, or use firmware setup MOK
+   enrollment. From a running system with the media mounted:
+       mokutil --import /run/live/medium/live/mok/boot-signing-cert.der
+2. Choose a temporary enrollment password when prompted.
+3. Reboot and select "Enroll MOK" in the shim enrollment menu.
+4. Confirm the certificate fingerprint matches config/signing/signing-manifest.json.
+5. Reboot with Secure Boot enabled.
+
+If the boot chain or signed metadata is modified, dm-verity or signature
+verification fails and normal boot is refused. Firmware/hardware attestation
+is outside the software threat model.

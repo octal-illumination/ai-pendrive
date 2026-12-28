@@ -74,13 +74,12 @@ Workstation USB — Project Context</h1>
 purely AI-generated.</p>
 </blockquote>
 <h2 id="project-overview">1. Project Overview</h2>
-<p>Portable AI workstation on a signed, encrypted Debian 13 live USB.
-Target is a secure-by-default bootable environment with encrypted Btrfs
-persistence, per-egress network isolation, GUI-first control with TUI
-fallback, universal storage, Pi/OpenCode AI runtimes, browsers,
-development toolchains, portable VMs, Windows compatibility, and Android
-development. Platform: Debian GNU/Linux x86_64; standalone public GitHub
-repository.</p>
+<p>Portable AI workstation on a signed, encrypted Debian 13 live USB:
+secure-by-default boot, encrypted Btrfs persistence, fail-closed
+per-egress networking, GUI-first control with TUI fallback, universal
+storage, Pi/OpenCode runtimes, browsers, dev toolchains, portable VMs,
+Windows compatibility, and Android development. Platform: Debian
+GNU/Linux x86_64; standalone public GitHub repository.</p>
 <h2 id="key-file-map">2. Key File Map</h2>
 <table>
 <colgroup>
@@ -100,19 +99,19 @@ repository.</p>
 <td><code>ARCHITECTURE.md</code></td>
 <td>Design: components, boot/signing, release pipeline, storage,
 egress/DNS, runtime, apps, VMs</td>
-<td style="text-align: right;">1018</td>
+<td style="text-align: right;">1029</td>
 </tr>
 <tr class="even">
 <td><code>SPECIFICATION.md</code></td>
 <td>Requirements, decisions, upstream rules, standards, gates,
 lessons</td>
-<td style="text-align: right;">512</td>
+<td style="text-align: right;">522</td>
 </tr>
 <tr class="odd">
 <td><code>HANDBOOK.md</code></td>
 <td>Current/planned user/developer interface, build/release/storage
 guidance</td>
-<td style="text-align: right;">407</td>
+<td style="text-align: right;">445</td>
 </tr>
 <tr class="even">
 <td><code>TOOLS-AND-APPLICATIONS.md</code></td>
@@ -121,57 +120,62 @@ guidance</td>
 <td style="text-align: right;">221</td>
 </tr>
 <tr class="odd">
-<td><code>PROJECT_CONTEXT.md</code></td>
-<td>This state snapshot</td>
-<td style="text-align: right;">~161</td>
-</tr>
-<tr class="even">
 <td><code>ROADMAP.md</code></td>
 <td>Implementation phases, completion criteria, acceptance gates</td>
-<td style="text-align: right;">174</td>
-</tr>
-<tr class="odd">
-<td><code>build-env/</code></td>
-<td>Pinned Debian 13 build container, snapshot timestamp, snapshot apt
-sources</td>
-<td style="text-align: right;">3 files</td>
+<td style="text-align: right;">175</td>
 </tr>
 <tr class="even">
-<td><code>config/apt/apt.conf</code></td>
-<td>Snapshot-friendly apt settings for build chroot and container</td>
-<td style="text-align: right;">4</td>
-</tr>
-<tr class="odd">
-<td><code>scripts/build/run-in-build-env.sh</code></td>
-<td>Build/enter pinned Debian 13 container for local and CI builds</td>
-<td style="text-align: right;">47</td>
-</tr>
-<tr class="even">
-<td><code>config/signing/</code></td>
-<td>Public MOK cert, Ed25519 release pubkey, signing manifest +
-README</td>
+<td><code>build-env/</code>, <code>config/apt/apt.conf</code></td>
+<td>Pinned Debian 13 build container, snapshot timestamp/sources, expiry
+override</td>
 <td style="text-align: right;">4 files</td>
 </tr>
 <tr class="odd">
+<td><code>scripts/build/run-in-build-env.sh</code>,
+<code>build-rootfs.sh</code></td>
+<td>Pinned container wrapper; live-build rootfs/core bundle builder</td>
+<td style="text-align: right;">47 / 58</td>
+</tr>
+<tr class="even">
+<td><code>scripts/build/assemble-iso.sh</code></td>
+<td>Hybrid ISO assembly; verity sidecars, MOK media, optional boot
+signing/cfg enforcement</td>
+<td style="text-align: right;">114</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/build/make-verity.sh</code>,
+<code>sign-boot.sh</code>, <code>make-persistence.sh</code></td>
+<td>dm-verity/roothash/PKCS7; MOK PE signing + manifest; explicit LUKS2
+integrity + Btrfs formatter</td>
+<td style="text-align: right;">68 / 91 / 98</td>
+</tr>
+<tr class="even">
+<td><code>testbed/test-*.sh</code></td>
+<td>Offline Phase 1 helper and assemble-iso stub tests</td>
+<td style="text-align: right;">128 / 123</td>
+</tr>
+<tr class="odd">
+<td><code>config/signing/</code>, <code>config/mok/</code></td>
+<td>Public MOK cert/der, Ed25519 release pubkey, manifest/README;
+enrollment media text</td>
+<td style="text-align: right;">public only</td>
+</tr>
+<tr class="even">
 <td><code>secrets/</code></td>
 <td>Gitignored local private keys and generated passphrases</td>
 <td style="text-align: right;">local only</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>config/chooser/applications.{html,csv,xlsx}</code></td>
 <td>Interactive catalog and machine/spreadsheet chooser assets</td>
 <td style="text-align: right;">generated</td>
 </tr>
-<tr class="odd">
-<td><code>scripts/generate-chooser-*</code></td>
-<td>Regenerate chooser HTML/CSV/XLSX from catalog</td>
-<td style="text-align: right;">3 files</td>
-</tr>
 <tr class="even">
-<td><code>scripts/backup/</code></td>
-<td>Chunked external-volume copy/verify, resumable gdrive upload/verify,
-restore, ETA dashboard</td>
-<td style="text-align: right;">11 scripts</td>
+<td><code>scripts/generate-chooser-*</code>,
+<code>scripts/backup/</code></td>
+<td>Chooser generation; external-volume/gdrive backup, restore,
+verification, ETA dashboard</td>
+<td style="text-align: right;">14 scripts</td>
 </tr>
 <tr class="odd">
 <td><code>.github/workflows/</code></td>
@@ -180,21 +184,10 @@ smoke test</td>
 <td style="text-align: right;">5 workflows</td>
 </tr>
 <tr class="even">
-<td><code>testbed/run-qemu-smoke.py</code></td>
-<td>QEMU smoke coordinator: direct/UEFI/all modes, acceleration
-selection, run directory</td>
-<td style="text-align: right;">47</td>
-</tr>
-<tr class="odd">
-<td><code>testbed/qemu_serial_smoke.py</code></td>
-<td>Direct-kernel serial boot and core-tool smoke test</td>
-<td style="text-align: right;">117</td>
-</tr>
-<tr class="even">
-<td><code>testbed/qemu_uefi_smoke.py</code></td>
-<td>OVMF/UEFI boot, firmware discovery, boot-key entry, screenshot
-capture</td>
-<td style="text-align: right;">127</td>
+<td><code>testbed/*.py</code></td>
+<td>QEMU smoke coordinator/harnesses: direct serial, OVMF UEFI
+screenshots, firmware discovery</td>
+<td style="text-align: right;">291</td>
 </tr>
 <tr class="odd">
 <td><code>scripts/keys/</code>, <code>scripts/ci/</code></td>
@@ -209,170 +202,137 @@ API/signing/mirror helpers</td>
 <td style="text-align: right;">220</td>
 </tr>
 <tr class="odd">
-<td><code>assets/wallpapers/</code></td>
-<td>Shared wallpaper folder consumed by all desktop/WM profiles</td>
-<td style="text-align: right;">README</td>
-</tr>
-<tr class="even">
-<td><code>logs/</code></td>
-<td>CHANGELOG, Audit, Action-History, commands-log, output/research,
-SESSION_STATE ledgers</td>
+<td><code>assets/wallpapers/</code>, <code>logs/</code></td>
+<td>Shared wallpaper folder (README); project ledgers and runtime log
+subdirs</td>
 <td style="text-align: right;">live</td>
 </tr>
 </tbody>
 </table>
-<p>Remaining directories <code>auto/</code>,
-<code>config/package-lists/</code>,
-<code>config/includes.chroot/</code>, <code>config/hooks/</code>,
-<code>config/scripts/</code>, <code>runtime/</code>,
-<code>providers/</code>, <code>profiles/</code>, and
-<code>docs/research/</code> are scaffolded; <code>testbed/</code>
-contains the QEMU smoke harness. The pinned build environment and
-minimal live-build core configuration exist; full image/runtime source
-files are still planned.</p>
+<p>Remaining directories (<code>auto/</code>,
+<code>config/{package-lists,includes.chroot,hooks,scripts}/</code>,
+<code>runtime/</code>, <code>providers/</code>, <code>profiles/</code>,
+<code>docs/research/</code>) are scaffolded; minimal live-build core
+config and Phase 1 helpers exist; full image/runtime source is
+planned.</p>
 <h2 id="architecture-summary">3. Architecture Summary</h2>
-<p>Signed Debian 13 live image on USB. UEFI Secure Boot chain
-(shim/GRUB/UKI), dm-verity read-only root, LUKS2 authenticated encrypted
-Btrfs persistence. Network egress is per-session namespaces with
-nftables fail-closed isolation: Proton, RiseupVPN, Tor, WARP,
-Tor-over-VPN (<code>tor+vpn</code>), and VPN-over-Tor
-(<code>vpn+tor</code>, TCP-capable transport) plus direct host path;
-Tailscale installed but disabled. DNS is never automatic ISP/DHCP DNS;
-Quad9 DoH/DoT is default and all other resolvers are UI/text selectable.
-GUI/control-center/tray/context menus are primary with complete TUI/CLI
-fallback. Desktops: Xfce default, KDE Plasma Wayland, Sway, Hyprland,
-with Free (default KDE-like), Floating, Tiled, and WM layouts. Shared
-wallpapers live in <code>assets/wallpapers/</code>. All detected storage
-is visible but never auto-mounted: click mounts RW, right-click offers
-read-only. VMs (Windows/Linux/Android/Hackintosh) use QEMU/KVM and
-user-supplied media on user-mounted internal/external/pendrive storage;
-Wine/Proton/Bottles/ Lutris provide compatibility layers. Universal
-storage and one canonical Pi/OpenCode configuration via encrypted vault.
-See <code>ARCHITECTURE.md</code> for design details and
-<code>TOOLS-AND-APPLICATIONS.md</code> for the full catalog.</p>
+<p>Debian 13 live USB with UEFI Secure Boot chain (shim/GRUB/UKI),
+dm-verity root, and LUKS2 authenticated-encrypted Btrfs persistence.
+Egress uses per-session nftables namespaces (Proton, RiseupVPN, Tor,
+WARP, <code>tor+vpn</code>, <code>vpn+tor</code>, direct, airgap;
+Tailscale installed but boot-disabled); DNS defaults to Quad9 DoH/DoT,
+never automatic ISP/DHCP, with UI/text overrides. GUI/control-center/
+tray/context menus are primary with full TUI/CLI fallback. Desktops:
+Xfce default, KDE Plasma Wayland, Sway, Hyprland; shared wallpapers in
+<code>assets/wallpapers/</code>. Storage is visible but never
+auto-mounted. QEMU/KVM VMs use user-supplied media on user-mounted
+storage; Wine/Proton/Bottles/Lutris provide compatibility layers. See
+<code>ARCHITECTURE.md</code> and
+<code>TOOLS-AND-APPLICATIONS.md</code>.</p>
 <h2 id="database-data-layer">4. Database / Data Layer</h2>
-<p>No application database. Data layer is the LUKS2 + Btrfs persistence
-partition with subvolumes for root/home/state/snapshots (planned);
-encrypted vault for credentials; ISO/rootfs is immutable dm-verity. VM
-disks and wallpapers/user content live in persistence or user-mounted
-external media.</p>
+<p>No application database. Persistence is LUKS2 + Btrfs with
+<code>@</code>/<code>@home</code>/<code>@state</code>/
+<code>@snapshots</code> subvolumes (formatter exists, integration
+pending); encrypted vault for credentials; immutable dm-verity
+ISO/rootfs; VM disks on user-mounted storage.</p>
 <h2 id="build-state">5. Build State</h2>
 <ul>
-<li>Current image build: <strong>minimal core 0.1.0 built on GitHub
-Actions</strong> from the <code>live-build</code> core skeleton; full
-runtime/security layers and other profiles remain pending. Build
-environment is defined in <code>build-env/</code> with Debian snapshot
-<code>20261227T000000Z</code>, pinned base image digest, and shared
-<code>scripts/build/run-in-build-env.sh</code> wrapper used by local
-builds and both component workflows.</li>
-<li>Published release <code>v0.1.0-core</code>
+<li><strong>Minimal core 0.1.0</strong> built by GitHub Actions from
+<code>live-build</code> skeleton; full runtime/security layers and other
+profiles pending. Build env: <code>build-env/</code>, Debian snapshot
+<code>20261227T000000Z</code>, pinned base digest, shared container
+wrapper.</li>
+<li>Phase 1 helpers (dm-verity, MOK signing, LUKS2/Btrfs formatter,
+assembly wiring) implemented locally with offline stub tests; no signed
+local ISO rebuilt yet.</li>
+<li>Published <code>v0.1.0-core</code>
 (https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core):
 direct ISO <code>ai-pendrive-0.1.0-core-amd64.iso</code> (963,864,576 B,
 SHA256
 <code>282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842</code>),
-signed metadata verified locally; assembly run <code>52154907010</code>,
-republished <code>2026-12-27T18:56:23Z</code>. Component draft
-<code>build-0.1.0-core</code> holds one core chunk.</li>
-<li>Release assets publish direct when &lt;=1900 MiB, otherwise
-<code>&lt;1.9 GiB</code> chunks; signing stays local, keys are in
-gitignored <code>secrets/</code> backed up to encrypted
-<code>gdrive-crypt:ai-pendrive/credentials/</code>. No partition/VM
-image or USB write exists; no physical target attached or written.</li>
-<li>Local build-host feasibility (2026-12-27): Fedora 42 Qubes AppVM, 4
-vCPU, 9 GiB RAM, no <code>/dev/kvm</code>, 17G free persistent
-<code>/home</code>, 72G volatile <code>/</code>, rootful podman, no
-<code>swtpm</code>; full phases 1–6 are not feasible locally.</li>
+signed metadata verified locally; assembly run <code>52154907010</code>;
+draft <code>build-0.1.0-core</code>.</li>
+<li>Releases publish direct when &lt;=1900 MiB, otherwise
+<code>&lt;1.9 GiB</code> chunks; signing stays local
+(<code>secrets/</code>, backed up to
+<code>gdrive-crypt:ai-pendrive/credentials/</code>). No partition/VM
+image, USB write, or physical target exists/was written.</li>
+<li>Local build host (2026-12-27): Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB
+RAM, no <code>/dev/kvm</code>, ~17G home, ~72G volatile root, rootful
+podman, no <code>swtpm</code>.</li>
 </ul>
 <h2 id="active-features">6. Active Features</h2>
 <ul>
-<li>Requirements, core docs/HTML siblings, tools catalog, and chooser
-assets (HTML/CSV/XLSX) complete; scaffold and wallpaper folder
+<li>Core docs/HTML siblings, tools catalog, chooser assets, scaffold,
+wallpaper folder, backup tooling, key tooling, repo hygiene, release
+pipeline, streaming verified fetch, and gdrive release mirror
 exist.</li>
-<li>Backup tooling exists under <code>scripts/backup/</code> with
-resumable gdrive verification and ETA dashboard. Active SanDisk 64GB
-backup: Passport copy + verify complete, gdrive upload complete (115/115
-chunks), global raw sha256 verification running; watcher runs
-<code>finalize.py</code> after <code>VERIFY OK</code>.</li>
-<li>Standalone public GitHub repo (<code>main</code>, origin); personal
-paths/usernames scrubbed; runtime and secret paths ignored. Release
-pipeline workflows, conditional direct/chunked publisher, streaming
-verified fetch, and gdrive release mirror scripts exist; minimal core
-live-build succeeds in CI and published <code>v0.1.0-core</code> as a
-verified, signed public release.</li>
-<li>QEMU smoke harness (<code>testbed/</code>) supports direct-kernel
-serial and OVMF/UEFI screenshot runs with firmware discovery and
-automatic KVM/TCG selection. Read-only hosted workflow
-<code>.github/workflows/qemu-smoke.yml</code> downloads and verifies the
-release, runs direct/UEFI/all modes, OCRs UEFI screenshots, and uploads
-artifacts. Hosted QEMU smoke passed on <code>v0.1.0-core</code> in run
-<code>52191057618</code> (KVM): direct checks all true, UEFI 7 nonblank
-PNGs, OCR detected <code>debian login: user (automatic login)</code>;
-local UEFI run incomplete. Programmatic dispatch uses
-<code>repository_dispatch</code> event <code>qemu-smoke</code> because
-the available fine-grained token lacks <code>actions:write</code>.</li>
+<li>Phase 1 helpers: <code>make-verity.sh</code> (live-boot sidecars),
+<code>sign-boot.sh</code> (PE/COFF MOK signing + manifest),
+<code>make-persistence.sh</code> (explicit LUKS2 integrity + Btrfs
+subvolumes), <code>assemble-iso.sh</code> wiring (public MOK media,
+signed local artifacts/verity, enforcement cfg flag; unsigned hosted
+path preserved), <code>build-rootfs.sh</code> UEFI Secure Boot enable,
+<code>config/mok/ENROLL.txt</code>.</li>
+<li>QEMU smoke harness supports direct-kernel serial and OVMF/UEFI
+screenshots; hosted workflow downloads/verifies release, runs
+direct/UEFI/all, OCRs UEFI screenshots, uploads artifacts. Hosted run
+<code>52191057618</code> passed on KVM (<code>v0.1.0-core</code>):
+direct checks true, UEFI 7 nonblank PNGs, OCR detected
+<code>debian login: user (automatic login)</code>; local UEFI run
+incomplete. Dispatch via <code>repository_dispatch</code>
+<code>qemu-smoke</code> because token lacks
+<code>actions:write</code>.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
-<p>Ordered work is in <code>ROADMAP.md</code>:</p>
-<ol start="0" type="1">
-<li>Back up local signing material to
-<code>gdrive-crypt:ai-pendrive/credentials/</code> (done at setup; rerun
-after key rotation).</li>
-<li>Phase 1 — build/signing pipeline and boot foundation
-(workflows/signing/fetch/minimal core build/pinned build environment
-done; signed UEFI chain, dm-verity, LUKS2 partitioning, boot modes, full
-image pending).</li>
-<li>Phase 2 — vault, storage mount behavior, fish/bash shells.</li>
-<li>Phase 3 — egress namespaces/providers (both Tor/VPN dirs), DNS
-policy, Tailscale manual.</li>
-<li>Phase 4 — desktops/window modes, GUI control/context menus,
+<p>Ordered work is in <code>ROADMAP.md</code>: 0. Back up local signing
+material to <code>gdrive-crypt:ai-pendrive/credentials/</code> (done;
+rerun after rotation). 1. Phase 1 — workflows/signing/fetch/minimal core
+build/pinned env done; integrity/signing/persistence helpers + tests
+done; signed UEFI end-to-end build/QEMU validation, UKI creation, boot
+modes, signed IPv6/MAC overrides, write-usb, full image pending. 2.
+Phase 2 — vault, storage mount behavior, fish/bash shells. 3. Phase 3 —
+egress namespaces/providers (both Tor/VPN dirs), DNS policy, Tailscale
+manual. 4. Phase 4 — desktops/window modes, GUI control/context menus,
 chooser/wallpapers, browsers, comms/docs/media, sharing/remote desktop,
-AI runtime, app manager.</li>
-<li>Phase 5 — QEMU/KVM VMs, Wine/Proton compatibility,
-dev/Android/Linux/BSD/distro toolchains.</li>
-<li>Phase 6 — QEMU and physical hardware verification gates; hosted QEMU
-smoke workflow passed (run <code>52191057618</code>), local UEFI
-screenshot run incomplete.</li>
-</ol>
+AI runtime, app manager. 5. Phase 5 — QEMU/KVM VMs, Wine/Proton
+compatibility, dev/Android/Linux/BSD/distro toolchains. 6. Phase 6 —
+QEMU and physical hardware verification gates; hosted QEMU smoke passed
+(<code>52191057618</code>), local UEFI run incomplete.</p>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
-<li>Only the minimal core live-build skeleton is implemented;
-runtime/security tools and most <code>HANDBOOK.md</code> build commands
-remain planned. Published <code>v0.1.0-core</code> is minimal and not
-hardware-validated.</li>
+<li>Published <code>v0.1.0-core</code> is minimal, unsigned, and not
+hardware-validated; runtime tools and most <code>HANDBOOK.md</code>
+commands remain planned.</li>
+<li>Signed Secure Boot path is wired in scripts but not built/booted
+end-to-end; live-build boots kernel/initrd directly (no UKI creation
+yet); hosted releases omit signatures/enforcement. Enforcement needs
+local signed build + MOK enroll.</li>
 <li>Open decisions (<code>SPECIFICATION.md</code> §2.4): desktop/theme
 and chooser defaults, MOK enrollment UX, RiseupVPN and VPN-over-Tor QEMU
-validation, fish profile tweaks, Android emulator acceleration,
-additional providers/harnesses, VM/Hackintosh validation. VSCodium + VS
-Code side-by-side packaging needs upstream conflict verification.</li>
-<li>VPN-over-Tor needs a TCP-capable transport (WireGuard UDP cannot
-traverse Tor directly); unsupported configs fail closed.
-Hackintosh/macOS guests depend on compatible hardware, KVM, and Apple
-licensing; no OS media supplied.</li>
-<li>Fish profile suggestions (conditional Node heap, vault key hook) are
-not yet implemented.</li>
-<li>Hosted QEMU smoke passed on <code>ubuntu-24.04</code> with KVM
-available in run <code>52191057618</code>; UEFI harness sends Enter to
-the Debian boot menu and OCR is a boot-text heuristic, not a full
-graphical-session or hardware test. The available fine-grained token
-lacks <code>actions:write</code>; use <code>repository_dispatch</code>
-(<code>event_type=qemu-smoke</code>) instead of the Actions dispatch
-endpoint.</li>
+validation, fish tweaks, Android acceleration, additional
+providers/harnesses, VM/Hackintosh validation.</li>
+<li>VPN-over-Tor needs TCP transport; unsupported configs fail closed.
+Hackintosh needs compatible hardware/KVM and Apple licensing; no OS
+media supplied.</li>
+<li>Fish suggestions (conditional Node heap, vault key hook) not
+implemented.</li>
+<li>UEFI smoke OCR is a boot-text heuristic, not a graphical/hardware
+test.</li>
 </ul>
 <h2 id="connected-targets">9. Connected Targets</h2>
 <ul>
-<li>Build host: Debian 13 (planned isolated VM/container), not
-connected. Local development: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM,
-no <code>/dev/kvm</code>, rootful podman, ~17G free home, ~72G volatile
-root, <code>swtpm</code> absent.</li>
-<li>Emulator/test: QEMU 9.2.4 + <code>edk2-ovmf</code> in workspace VM
-(TCG only; no KVM). Hosted QEMU smoke runs on <code>ubuntu-24.04</code>
-Actions runners (KVM available and verified in run
-<code>52191057618</code>; TCG fallback configured).</li>
-<li>Physical USB/device: none attached or written. Remote Mac for Apple
-builds: none configured.</li>
+<li>Build host: Debian 13 isolated VM/container (planned, not
+connected). Local: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no
+<code>/dev/kvm</code>, rootful podman, <code>swtpm</code> absent.</li>
+<li>Emulator/test: QEMU 9.2.4 + <code>edk2-ovmf</code> (TCG only);
+hosted QEMU smoke on <code>ubuntu-24.04</code> runners (KVM verified run
+<code>52191057618</code>, TCG fallback).</li>
+<li>Physical USB/device: none attached or written. Remote Mac: none
+configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-28T13:40:00+05:30 — build agent (pinned Debian 13 build
-environment and snapshot config added)</p>
+<p>2026-12-29T02:40:00+05:30 — build agent (Phase 1 helpers, assembly
+wiring, docs/tests)</p>
 </body>
 </html>

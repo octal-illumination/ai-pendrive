@@ -77,13 +77,14 @@ purely AI-generated.</p>
 <p>This handbook describes the current and planned user/developer
 interface. The architecture, specification, roadmap, scaffold, chooser
 assets, backup tooling, signing-key tooling, pinned Debian 13 build
-environment, minimal <code>live-build</code> core configuration, and
-chunked GitHub-release pipeline exist. The minimal core image has been
-built on hosted GitHub runners, assembled, signed locally, and published
-as <code>v0.1.0-core</code> (runtime tools, signed UEFI boot, dm-verity,
-LUKS2 partitioning, and boot modes remain <strong>not implemented
-yet</strong>). Commands marked <strong>(planned)</strong> are the
-intended interface and will be implemented in later roadmap phases.</p>
+environment, minimal <code>live-build</code> core configuration, Phase 1
+integrity/signing helpers, and chunked GitHub-release pipeline exist.
+The published <code>v0.1.0-core</code> release is a minimal unsigned
+core baseline built on hosted GitHub runners; runtime tools, end-to-end
+signed UEFI boot validation, LUKS2 partitioning/write-USB flow, and boot
+modes remain <strong>not implemented yet</strong>. Commands marked
+<strong>(planned)</strong> are the intended interface and will be
+implemented in later roadmap phases.</p>
 <h2 id="build-and-write-the-image-developer">Build and Write the Image
 (Developer)</h2>
 <h3 id="prerequisites">Prerequisites</h3>
@@ -126,6 +127,43 @@ when larger:</p>
 hashes), <code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code></li>
 <li>planned SBOM and build manifest additions</li>
 </ul>
+<h3 id="phase-1-integrity-and-signing-helpers">Phase 1 integrity and
+signing helpers</h3>
+<p><code>scripts/build/assemble-iso.sh</code> always runs
+<code>make-verity.sh</code> on the profile
+<code>filesystem.squashfs</code>, producing <code>.verity</code>,
+bare-hex <code>.roothash</code>, and (when local signing material
+exists) <code>.roothash.p7s</code>. If
+<code>config/signing/boot-signing-cert.pem</code>,
+<code>secrets/signing/boot-signing.key</code>, and optional
+<code>secrets/credentials/mok.pass</code> are present, assembly also
+signs <code>/live/vmlinuz</code> and any <code>EFI/Linux/*.efi</code>
+UKI with <code>sign-boot.sh</code>, copies public MOK media to
+<code>/live/mok/</code>, and adds
+<code>dm-verity-enforce-roothash-signature</code> to GRUB kernel lines.
+Hosted CI has no private key, so its assembled ISO stays unsigned and
+does not enforce root-hash signatures.</p>
+<p>Standalone helper usage (explicit paths and confirmations only):</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rootfs verity (signature optional):</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build/make-verity.sh <span class="op">&lt;</span>rootfs.squashfs<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--sign</span> config/signing/boot-signing-cert.pem secrets/signing/boot-signing.key <span class="dt">\</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--passphrase-file</span> secrets/credentials/mok.pass</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># PE/COFF boot signing + manifest:</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build/sign-boot.sh <span class="at">--cert</span> config/signing/boot-signing-cert.pem <span class="dt">\</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--key</span> secrets/signing/boot-signing.key <span class="dt">\</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--passphrase-file</span> secrets/credentials/mok.pass <span class="at">--out-dir</span> out/signed vmlinuz</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Explicit LUKS2 authenticated-integrity + Btrfs persistence target:</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash scripts/build/make-persistence.sh <span class="at">--target</span> /dev/sdXN <span class="at">--yes-destroy-target</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Or a preallocated image file:</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash scripts/build/make-persistence.sh <span class="at">--target</span> out/persist.img <span class="dt">\</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">--size</span> 8G <span class="at">--yes-destroy-target</span></span></code></pre></div>
+<p><code>make-persistence.sh</code> refuses missing destructive
+confirmation, targets under 256 MiB, ambiguous block devices, mounted
+targets, and non-root runs; it never auto-guesses a device or
+auto-mounts external storage. Offline stub tests run via
+<code>bash testbed/test-phase1-helpers.sh</code> and
+<code>bash testbed/test-assemble-iso.sh</code>.</p>
 <h3 id="building-and-releasing-with-limited-local-disk">Building and
 releasing with limited local disk</h3>
 <p>The release pipeline separates building, assembly, signing, and
@@ -144,10 +182,10 @@ assembly.</p></li>
 <li><p><strong>Assembly backed by an external volume:</strong> mount the
 volume yourself (never automatic), place component bundles on it, and
 point all heavy paths at it:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">P</span><span class="op">=</span><span class="st">&quot;/media/&lt;user&gt;/&lt;volume&gt;/ai-pendrive&quot;</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build-image.sh <span class="at">--version</span> 0.1.0 <span class="at">--profile</span> core <span class="at">--assemble-only</span> <span class="dt">\</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--components-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/components&quot;</span> <span class="at">--work-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/work&quot;</span> <span class="at">--out-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/out&quot;</span> <span class="at">--sign</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">P</span><span class="op">=</span><span class="st">&quot;/media/&lt;user&gt;/&lt;volume&gt;/ai-pendrive&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/build-image.sh <span class="at">--version</span> 0.1.0 <span class="at">--profile</span> core <span class="at">--assemble-only</span> <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--components-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/components&quot;</span> <span class="at">--work-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/work&quot;</span> <span class="at">--out-dir</span> <span class="st">&quot;</span><span class="va">$P</span><span class="st">/out&quot;</span> <span class="at">--sign</span></span></code></pre></div>
 <p>This keeps staging and release assets off the host disk; the host
 scripts still need the component bundles downloaded/extracted under
 <code>$P/components</code>.</p></li>
@@ -156,18 +194,18 @@ uploads/backups go directly to <code>gdrive-crypt:ai-pendrive/</code>
 without extra encryption. gdrive has no compute, so assembly is not
 performed there; it stores credentials, manifests, and signed release
 assets (direct ISO or chunks).</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/sync-gdrive-release.sh 0.1.0 core <span class="op">&lt;</span>signed-release-dir<span class="op">&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/fetch-image.sh <span class="at">--stream-rclone</span> <span class="dt">\</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  gdrive-crypt:ai-pendrive/images/0.1.0/core <span class="dt">\</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dest-dir</span> /media/<span class="op">&lt;</span>user<span class="op">&gt;</span>/<span class="op">&lt;</span>volume<span class="op">&gt;</span>/ai-pendrive</span></code></pre></div></li>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/sync-gdrive-release.sh 0.1.0 core <span class="op">&lt;</span>signed-release-dir<span class="op">&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/fetch-image.sh <span class="at">--stream-rclone</span> <span class="dt">\</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  gdrive-crypt:ai-pendrive/images/0.1.0/core <span class="dt">\</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dest-dir</span> /media/<span class="op">&lt;</span>user<span class="op">&gt;</span>/<span class="op">&lt;</span>volume<span class="op">&gt;</span>/ai-pendrive</span></code></pre></div></li>
 <li><p><strong>Streaming verified download from GitHub:</strong>
 downloads the direct ISO or each chunk directly into the final ISO on
 the destination volume, verifying every asset/chunk and the full image
 against the signed manifest without staging full artifacts locally:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/fetch-image.sh <span class="at">--repo</span> OWNER/REPO <span class="at">--tag</span> v0.1.0-core <span class="at">--stream</span> <span class="dt">\</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dest-dir</span> /media/<span class="op">&lt;</span>user<span class="op">&gt;</span>/<span class="op">&lt;</span>volume<span class="op">&gt;</span>/ai-pendrive</span></code></pre></div></li>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/fetch-image.sh <span class="at">--repo</span> OWNER/REPO <span class="at">--tag</span> v0.1.0-core <span class="at">--stream</span> <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dest-dir</span> /media/<span class="op">&lt;</span>user<span class="op">&gt;</span>/<span class="op">&lt;</span>volume<span class="op">&gt;</span>/ai-pendrive</span></code></pre></div></li>
 <li><p><strong>Signing keys:</strong>
 <code>scripts/keys/generate-keys.sh</code> creates the local MOK boot
 key and Ed25519 release key; public material lands in
@@ -208,14 +246,14 @@ trigger the same workflow via <code>repository_dispatch</code> with
 fields <code>version</code>, <code>profile</code>, <code>mode</code>,
 <code>uefi_wait</code>. The same harness can run locally against any
 ISO:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> testbed/run-qemu-smoke.py <span class="at">--iso</span> out/ai-pendrive-0.1.0-core-amd64.iso <span class="dt">\</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--mode</span> all <span class="at">--accel</span> auto</span></code></pre></div>
-<h3 id="planned-write-workflow">Planned write workflow</h3>
 <div class="sourceCode" id="cb6"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (planned — verify device path first; this destroys the target device)</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lsblk</span> <span class="at">-o</span> NAME,SIZE,MODEL,TRAN</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/write-usb.sh /dev/sdX out/ai-pendrive-0.1.0-amd64.iso</span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> testbed/run-qemu-smoke.py <span class="at">--iso</span> out/ai-pendrive-0.1.0-core-amd64.iso <span class="dt">\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--mode</span> all <span class="at">--accel</span> auto</span></code></pre></div>
+<h3 id="planned-write-workflow">Planned write workflow</h3>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (planned — verify device path first; this destroys the target device)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lsblk</span> <span class="at">-o</span> NAME,SIZE,MODEL,TRAN</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/write-usb.sh /dev/sdX out/ai-pendrive-0.1.0-amd64.iso</span></code></pre></div>
 <p>No write tool may run automatically or guess a device path. Hardware
 writes require explicit user confirmation in the current session.</p>
 <h3 id="package-contents">Package contents</h3>
@@ -261,9 +299,12 @@ build tooling, Apple cross-build notes.</li>
 </ul>
 <h2 id="boot-and-first-use">Boot and First Use</h2>
 <h3 id="boot-menu-and-secure-boot">Boot menu and Secure Boot</h3>
-<p>The image is planned to boot with UEFI Secure Boot enabled via a
-signed shim, GRUB/UKI, and project certificate, and also with Secure
-Boot disabled (the boot environment reports reduced assurance).</p>
+<p>The target design is UEFI Secure Boot enabled via shim/GRUB/UKI and
+the project MOK certificate, plus a clear reduced-assurance
+non-Secure-Boot path. The assembly scripts now support signed local
+builds and MOK enrollment media, but the signed secure-boot image has
+not yet been built and hardware/QEMU validated end-to-end; published
+hosted builds remain unsigned baselines.</p>
 <p>If Secure Boot is enabled and the project certificate is not yet
 trusted:</p>
 <ol type="1">

@@ -26,3 +26,7 @@ jobs:
         run: |
           bash scripts/keys/audit-secrets.sh
           bash scripts/keys/audit-secrets.sh --history
+      - name: Run Phase 1 helper tests
+        run: |
+          bash testbed/test-phase1-helpers.sh
+          bash testbed/test-assemble-iso.sh

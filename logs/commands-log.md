@@ -333,3 +333,23 @@
 - **Reason:** Verify all GitHub Actions conclusions and published release asset state.
 - **Command:** `find config -maxdepth 3 -type f; wc -l config/package-lists/*.list.chroot; sed -n '1,60p' .github/workflows/assemble-release.yml`
 - **Reason:** Determine what the published core ISO actually contains and how it is assembled.
+
+## 2026-12-29T02:43:13+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git diff --stat && cat scripts/build/{assemble-iso,build-rootfs,make-verity,make-persistence,sign-boot,common}.sh`
+  **Reason:** Inspect in-progress Phase 1 helper/assembly changes before finishing and validating them.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n '1,180p' /tmp/live-boot-src/components/9990-overlay.sh && sed -n '1,240p' /tmp/live-build/scripts/build/binary_grub-efi`
+  **Reason:** Verify live-boot dm-verity sidecar names and live-build Secure Boot behavior against upstream code.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash testbed/test-phase1-helpers.sh`
+  **Reason:** Run offline Phase 1 helper tests; exposed missing `--size` image handling and a test stub logging mismatch, then passed after fixes.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash testbed/test-assemble-iso.sh`
+  **Reason:** Validate assemble-iso verity/MOK/boot-signing cfg enforcement paths and unsigned fallback with stubs.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && for f in scripts/build/*.sh testbed/test-phase1-helpers.sh testbed/test-assemble-iso.sh; do bash -n "$f"; done && shellcheck -S warning scripts/build/*.sh testbed/test-phase1-helpers.sh testbed/test-assemble-iso.sh`
+  **Reason:** Post-modification shell syntax and lint verification.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && yamllint -d relaxed .github/workflows/ci.yml .github/workflows/assemble-release.yml && python3 YAML parse check`
+  **Reason:** Validate changed workflow files after adding tests/tools and wrapping long lines.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh ARCHITECTURE.md SPECIFICATION.md HANDBOOK.md PROJECT_CONTEXT.md ROADMAP.md && bash ~/Projects/scripts/generate-docs-html.sh --check .`
+  **Reason:** Regenerate sanctioned HTML siblings for changed docs and verify doc-zone compliance.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && bash scripts/keys/audit-secrets.sh --tracked && bash scripts/keys/audit-secrets.sh --history`
+  **Reason:** Stage the change and audit tracked/history content for secrets and personal paths before commit.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "build: add Phase 1 integrity, boot-signing, and persistence helpers"`
+  **Reason:** Commit the approved Phase 1 helper implementation, tests, docs, and logs as one logical change (local only; no push).

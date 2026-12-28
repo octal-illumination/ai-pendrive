@@ -21,3 +21,8 @@
 - Chose one `build-env/` definition plus `scripts/build/run-in-build-env.sh` wrapper instead of repeating inline container setup in each workflow; avoids drift between core and profile builds and makes snapshot refreshes a single reviewed change.
 - Kept final image binary mirrors on normal Debian defaults while pinning bootstrap/chroot build mirrors to the snapshot; runtime apt remains usable while build inputs stay reproducible.
 - Did not run a container or image build because workspace rules require explicit build execution consent; static validation only.
+
+## 2026-12-29T02:43:13+05:30
+- Chose to sign only when local key material is present so public hosted assembly stays keyless; unsigned hosted ISO keeps public MOK media and verity sidecars but omits p7s/enforcement to avoid boot refusal.
+- Kept destructive persistence formatting behind explicit target + `--yes-destroy-target` and root check, with no device auto-guess or auto-mount, preserving global Rule 24 / Linux Rule 1.
+- Reused stub-based offline tests rather than requiring kernel/loop/dm-verity privileges in CI; test project copies avoid touching real signing keys and validate signed/unsigned assembly behavior deterministically.

@@ -31,5 +31,8 @@ RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.
       syslinux-common \
       isolinux \
       syslinux-efi \
+      cryptsetup-bin \
+      sbsigntool \
+      openssl \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /work

@@ -330,6 +330,22 @@ the boot chain; the system reports this state clearly in
 authenticated integrity (dm-integrity or equivalent) so offline
 modification of encrypted data is detected/refused rather than silently
 accepted.</li>
+<li><strong>Build helpers:</strong>
+<code>scripts/build/make-verity.sh</code> produces the live-boot
+sidecars (<code>filesystem.squashfs.verity</code>, bare-hex
+<code>.roothash</code>, optional PKCS#7 <code>.roothash.p7s</code>);
+<code>sign-boot.sh</code> signs PE/COFF kernels/UKIs with the project
+MOK key and emits <code>boot-signatures.json</code>;
+<code>make-persistence.sh</code> formats an explicit partition or image
+as LUKS2 authenticated integrity + Btrfs (<code>@</code>,
+<code>@home</code>, <code>@state</code>, <code>@snapshots</code>) and
+refuses unconfirmed/ambiguous targets. <code>assemble-iso.sh</code> runs
+<code>make-verity.sh</code>; when local signing material exists it signs
+boot artifacts and the root hash, adds public MOK enrollment media under
+<code>/live/mok/</code>, and appends
+<code>dm-verity-enforce-roothash-signature</code> to GRUB kernel lines.
+Hosted unsigned builds include public MOK media and the unsigned verity
+sidecars but omit signatures and signature enforcement.</li>
 <li><strong>Limits stated honestly:</strong> Secure Boot + dm-verity +
 authenticated LUKS protect against boot/root/persistence tampering.
 Malicious firmware, hardware implants, or physical DRAM attacks are

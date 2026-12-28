@@ -36,3 +36,11 @@ Status: [Complete]
 2. **Why the search was done:** Need correct live-build mirror/config options and valid snapshot repositories for trixie, updates, and security.
 3. **Summary of Findings:** Debian snapshot `20261227T000000Z` serves trixie, trixie-updates, and trixie-security with signed Releases; live-build supports `--mirror-bootstrap`, `--mirror-chroot`, `--mirror-chroot-security` and copies `config/apt/apt.conf` into the build chroot; snapshot security Release files expire, so `Acquire::Check-Valid-Until "false"` is needed for pinned builds.
 4. **Final Decision & Rationale:** Pin the container base digest and snapshot timestamp in `build-env/`, share `config/apt/apt.conf` between container and live-build, and route local/CI builds through one wrapper so both paths use identical inputs.
+
+## 2026-12-29T02:43:13+05:30 — live-boot dm-verity sidecars and live-build Secure Boot
+Status: [Complete]
+
+1. **What was asked / The Problem:** Confirm the exact live-boot dm-verity artifacts and live-build Secure Boot requirements before wiring signing into ISO assembly.
+2. **Why the search was done:** Avoid inventing incompatible filenames or options; live-boot and live-build source/manpages define the runtime contract.
+3. **Summary of Findings:** live-boot looks for `filesystem.squashfs.verity`, reads root hash from `filesystem.squashfs.roothash` or `dm-verity-root-hash=`, and attaches `filesystem.squashfs.roothash.p7s` as `verity.roothashsig`; `dm-verity-enforce-roothash-signature` panics if no signature exists. live-build `--uefi-secure-boot enable` expects `shim-signed` and `grub-efi-amd64-signed` and installs needed packages into the chroot; signed builds require local MOK enrollment for the project cert.
+4. **Final Decision & Rationale:** Implement sidecar names exactly as live-boot expects, keep root hash bare hex without newline, sign root hash/kernel/UKIs only when local signing material is present, and leave hosted builds unsigned without signature enforcement.

@@ -149,6 +149,17 @@ and arbitrary user-directed computing.
 - **Persistence integrity:** LUKS2 encrypted Btrfs uses authenticated integrity
   (dm-integrity or equivalent) so offline modification of encrypted data is
   detected/refused rather than silently accepted.
+- **Build helpers:** `scripts/build/make-verity.sh` produces the live-boot
+  sidecars (`filesystem.squashfs.verity`, bare-hex `.roothash`, optional PKCS#7
+  `.roothash.p7s`); `sign-boot.sh` signs PE/COFF kernels/UKIs with the project
+  MOK key and emits `boot-signatures.json`; `make-persistence.sh` formats an
+  explicit partition or image as LUKS2 authenticated integrity + Btrfs
+  (`@`, `@home`, `@state`, `@snapshots`) and refuses unconfirmed/ambiguous
+  targets. `assemble-iso.sh` runs `make-verity.sh`; when local signing material
+  exists it signs boot artifacts and the root hash, adds public MOK enrollment
+  media under `/live/mok/`, and appends `dm-verity-enforce-roothash-signature`
+  to GRUB kernel lines. Hosted unsigned builds include public MOK media and the
+  unsigned verity sidecars but omit signatures and signature enforcement.
 - **Limits stated honestly:** Secure Boot + dm-verity + authenticated LUKS
   protect against boot/root/persistence tampering. Malicious firmware,
   hardware implants, or physical DRAM attacks are outside the software threat
