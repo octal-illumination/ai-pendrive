@@ -1,0 +1,50 @@
+# Note: This code is purely AI-generated.
+# Linux/BSD/Qubes/Debian/Gentoo build and live-image testing toolchain.
+# Qubes dom0/builder packages are intentionally not installed in the live
+# image; use a dedicated Qubes builder VM/container on the Qubes host.
+build-essential
+clang
+llvm
+lld
+pkg-config
+cmake
+meson
+ninja-build
+gdb
+strace
+bc
+bison
+flex
+libncurses-dev
+libssl-dev
+libelf-dev
+dwarves
+kmod
+dkms
+linux-headers-amd64
+linux-source
+fakeroot
+equivs
+debootstrap
+mmdebstrap
+pbuilder
+cowbuilder
+sbuild
+schroot
+devscripts
+debhelper
+dpkg-dev
+quilt
+debian-policy
+lintian
+live-build
+syslinux-common
+isolinux
+grub-pc-bin
+grub-efi-amd64-bin
+rpm
+rpm2cpio
+bmake
+sparse
+coccinelle
+shellcheck

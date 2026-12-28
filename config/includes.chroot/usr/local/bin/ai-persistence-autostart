@@ -1,0 +1,20 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Persistence autostart: prompt only in Persistent/Snapshot boot mode when present.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+ai_load_state
+[[ "$AI_MODE" == "persistent" || "$AI_MODE" == "snapshot" ]] || exit 0
+DEVICE="${AI_PERSIST_DEVICE:-/dev/disk/by-label/AI_PERSISTENCE}"
+[[ -b "$DEVICE" ]] || { ai_log "no persistence partition present"; exit 0; }
+if [[ -e /dev/mapper/ai_persistence ]]; then exit 0; fi
+if ai_have zenity; then
+  pass="$(zenity --password --title="Unlock encrypted persistence" 2>/dev/null || true)"
+  [[ -n "$pass" ]] || exit 0
+  printf '%s' "$pass" | sudo ai-persistence unlock --device "$DEVICE" || true
+else
+  ai_log "persistence partition present; run: sudo ai-persistence unlock"
+fi

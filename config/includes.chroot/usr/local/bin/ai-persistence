@@ -1,0 +1,109 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# LUKS2 authenticated-integrity + Btrfs persistence helper for the explicit device.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+
+DEVICE="${AI_PERSIST_DEVICE:-/dev/disk/by-label/AI_PERSISTENCE}"
+MAPPER="ai_persistence"
+MNT="/run/ai-pendrive/persistence"
+LABEL="${AI_PERSIST_LABEL:-AI_PERSISTENCE}"
+ACTION="${1:-status}"
+shift || true
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --device) DEVICE="${2:?}"; shift 2 ;;
+    --label) LABEL="${2:?}"; shift 2 ;;
+    --yes-destroy) CONFIRM=1; shift ;;
+    *) ai_die "unknown argument: $1" ;;
+  esac
+done
+CONFIRM="${CONFIRM:-0}"
+
+pass_read() {
+  if [[ -n "${AI_PERSIST_PASSPHRASE:-}" ]]; then
+    printf '%s' "$AI_PERSIST_PASSPHRASE"
+  else
+    ai_prompt "Persistence passphrase"
+  fi
+}
+
+need_root() { [[ "$(id -u)" -eq 0 ]] || ai_die "run with sudo/pkexec for persistence actions"; }
+valid_part() {
+  [[ "$DEVICE" =~ ^/dev/(sd[a-z][0-9]+|vd[a-z][0-9]+|xvd[a-z][0-9]+|nvme[0-9]+n[0-9]+p[0-9]+|mmcblk[0-9]+p[0-9]+|loop[0-9]+p[0-9]+)$ ]] \
+    || ai_die "refusing ambiguous or non-partition device: $DEVICE"
+  [[ -b "$DEVICE" ]] || ai_die "not a block device: $DEVICE"
+}
+
+case "$ACTION" in
+  status)
+    printf 'device=%s mapper=/dev/mapper/%s mount=%s\n' "$DEVICE" "$MAPPER" "$MNT"
+    lsblk -o NAME,SIZE,FSTYPE,LABEL "$DEVICE" 2>/dev/null || true
+    if [[ -e "/dev/mapper/$MAPPER" ]]; then echo "status=unlocked"; else echo "status=locked"; fi
+    ;;
+  format)
+    need_root; valid_part
+    [[ "$CONFIRM" -eq 1 ]] || ai_die "format destroys $DEVICE; pass --yes-destroy"
+    [[ -z "$(findmnt -nr -o TARGET --source "$DEVICE" 2>/dev/null || true)" ]] || ai_die "device is mounted"
+    pass="$(pass_read)"; [[ -n "$pass" ]] || ai_die "empty passphrase"
+    wipefs -a "$DEVICE" >/dev/null
+    printf '%s' "$pass" | cryptsetup luksFormat --batch-mode --key-file - \
+      --type luks2 --label "$LABEL" --cipher aes-xts-plain64 --key-size 512 --hash sha256 \
+      --pbkdf argon2id --integrity hmac-sha256 --sector-size 4096 "$DEVICE"
+    printf '%s' "$pass" | cryptsetup open --type luks2 --key-file - "$DEVICE" "$MAPPER"
+    mkfs.btrfs -f -L "$LABEL" "/dev/mapper/$MAPPER" >/dev/null
+    mkdir -p "$MNT"
+    mount -o compress=zstd,noatime "/dev/mapper/$MAPPER" "$MNT"
+    for sub in @ @home @state @snapshots; do btrfs subvolume create "$MNT/$sub" >/dev/null; done
+    umount "$MNT"; cryptsetup close "$MAPPER"
+    ai_log "formatted persistence: LUKS2 integrity + Btrfs ($DEVICE)"
+    ;;
+  unlock)
+    need_root; valid_part
+    [[ -e "/dev/mapper/$MAPPER" ]] && { ai_log "already unlocked"; exit 0; }
+    pass="$(pass_read)"; [[ -n "$pass" ]] || ai_die "empty passphrase"
+    printf '%s' "$pass" | cryptsetup open --type luks2 --key-file - "$DEVICE" "$MAPPER"
+    mkdir -p "$MNT"
+    mode="rw"; [[ "${AI_MODE:-ephemeral}" == "snapshot" ]] && mode="ro"
+    mnt_opts="compress=zstd,noatime"
+    [[ "$mode" == "ro" ]] && mnt_opts="ro,$mnt_opts"
+    mount -o "$mnt_opts" "/dev/mapper/$MAPPER" "$MNT"
+    for sub in @ @home @state @snapshots; do
+      [[ -d "$MNT/$sub" ]] || btrfs subvolume create "$MNT/$sub" >/dev/null
+    done
+    live_home="${AI_LIVE_HOME:-$(getent passwd "${SUDO_USER:-user}" | cut -d: -f6)}"
+    [[ -n "$live_home" && -d "$live_home" ]] \
+      || ai_die "cannot resolve live user home for persistence bind"
+    if [[ "$mode" == "rw" && -z "$(ls -A "$MNT/@home" 2>/dev/null || true)" ]]; then
+      cp -a "$live_home/." "$MNT/@home/" 2>/dev/null || true
+    fi
+    mount --bind "$MNT/@home" "$live_home"
+    [[ "$mode" == "ro" ]] && mount -o remount,bind,ro "$live_home" || true
+    mkdir -p /var/lib/ai-pendrive
+    mount --bind "$MNT/@state" /var/lib/ai-pendrive
+    [[ "$mode" == "ro" ]] && mount -o remount,bind,ro /var/lib/ai-pendrive || true
+    sync
+    ai_log "persistence unlocked (mode=$mode)"
+    ;;
+  lock)
+    need_root
+    umount /var/lib/ai-pendrive 2>/dev/null || true
+    live_home="${AI_LIVE_HOME:-$(getent passwd "${SUDO_USER:-user}" | cut -d: -f6)}"
+    [[ -n "$live_home" ]] && umount "$live_home" 2>/dev/null || true
+    umount "$MNT" 2>/dev/null || true
+    cryptsetup close "$MAPPER" 2>/dev/null || true
+    ai_log "persistence locked"
+    ;;
+  wipe)
+    need_root; valid_part
+    [[ "$CONFIRM" -eq 1 ]] || ai_die "wipe destroys $DEVICE; pass --yes-destroy"
+    cryptsetup close "$MAPPER" 2>/dev/null || true
+    wipefs -a "$DEVICE" >/dev/null
+    ai_log "persistence wiped: $DEVICE"
+    ;;
+  *) ai_die "usage: ai-persistence {status|format|unlock|lock|wipe} [--device DEV] [--yes-destroy]" ;;
+esac

@@ -1,0 +1,13 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Deferred app installer wrapper backed by the chooser catalog.
+
+set -euo pipefail
+ACTION="${1:-list}"
+shift || true
+case "$ACTION" in
+  list) exec ai-chooser list ;;
+  add) exec ai-chooser add "$@" ;;
+  open) exec ai-chooser open ;;
+  *) echo "usage: ai-app {list|add <name> <url>|open}" >&2; exit 2 ;;
+esac

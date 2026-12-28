@@ -45,7 +45,7 @@ boot/root/persistence tamper refusal plus mode/override behavior.
 
 - [ ] Implement `ai-vault` (encrypted vault, credential helper, unlock/auto-lock)
 - [ ] Wire vault into shell/app/AI credential loading with no plaintext default
-- [ ] Set fish default using current profile; implement bash fallback + rescue shell
+- [x] Set fish default using current profile; implement bash fallback + rescue shell
 - [ ] Implement safe `NODE_OPTIONS` conditional sizing and vault-aware key loader
 - [ ] Implement universal storage access policy
 - [ ] Implement file-manager device visibility: show all detected devices unmounted
@@ -106,7 +106,14 @@ optional services auto-start.
 
 ## Phase 5 — VMs, Windows Compatibility, and Development
 
-- [ ] Install/configure QEMU/KVM, libvirt, virt-manager, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer
+Shared layers now install QEMU/KVM (x86/ARM/RISC-V), libvirt/virt-manager/
+virtinst/virt-viewer, OVMF/OVMF-IA32, swtpm-tools, SPICE, libguestfs-tools,
+Linux/Debian/RPM build tooling, and Android SDK/build tools. Debian trixie
+snapshot lacks the proprietary Android Emulator/NDK/modern platform images,
+Qubes packages, `hyprland`, `mock`, `checkpatch`, and Gentoo catalyst; those are
+documented as post-boot/isolated-builder items rather than bundled in the image.
+
+- [x] Install/configure QEMU/KVM, libvirt, virt-manager, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer
 - [ ] Verify kernel options/modules for KVM, VFIO, virtio, networking, and external storage
 - [ ] Implement `ai-vm`: Windows, Linux, Android, and Hackintosh/macOS guests from user-supplied media
 - [ ] Support VM disk placement on internal, external, or pendrive storage when mounted and space permits; never auto-mount/relocate

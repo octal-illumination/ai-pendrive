@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=AI Pendrive Persistence
+Exec=/usr/local/bin/ai-persistence-autostart
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

@@ -152,8 +152,8 @@ Shells</h2>
 (encrypted vault, credential helper, unlock/auto-lock)</label></li>
 <li><label><input type="checkbox" />Wire vault into shell/app/AI
 credential loading with no plaintext default</label></li>
-<li><label><input type="checkbox" />Set fish default using current
-profile; implement bash fallback + rescue shell</label></li>
+<li><label><input type="checkbox" checked="" />Set fish default using
+current profile; implement bash fallback + rescue shell</label></li>
 <li><label><input type="checkbox" />Implement safe
 <code>NODE_OPTIONS</code> conditional sizing and vault-aware key
 loader</label></li>
@@ -273,9 +273,18 @@ cycling works across desktops; browsers/apps/sharing/remote desktop work
 under selected egress; no optional services auto-start.</p>
 <h2 id="phase-5-vms-windows-compatibility-and-development">Phase 5 —
 VMs, Windows Compatibility, and Development</h2>
+<p>Shared layers now install QEMU/KVM (x86/ARM/RISC-V),
+libvirt/virt-manager/ virtinst/virt-viewer, OVMF/OVMF-IA32, swtpm-tools,
+SPICE, libguestfs-tools, Linux/Debian/RPM build tooling, and Android
+SDK/build tools. Debian trixie snapshot lacks the proprietary Android
+Emulator/NDK/modern platform images, Qubes packages,
+<code>hyprland</code>, <code>mock</code>, <code>checkpatch</code>, and
+Gentoo catalyst; those are documented as post-boot/isolated-builder
+items rather than bundled in the image.</p>
 <ul class="task-list">
-<li><label><input type="checkbox" />Install/configure QEMU/KVM, libvirt,
-virt-manager, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer</label></li>
+<li><label><input type="checkbox" checked="" />Install/configure
+QEMU/KVM, libvirt, virt-manager, OVMF/UEFI, swtpm, virtio,
+SPICE/virt-viewer</label></li>
 <li><label><input type="checkbox" />Verify kernel options/modules for
 KVM, VFIO, virtio, networking, and external storage</label></li>
 <li><label><input type="checkbox" />Implement <code>ai-vm</code>:

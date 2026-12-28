@@ -1,0 +1,28 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Launch a browser with a per-egress isolated profile directory.
+
+set -euo pipefail
+BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+EGRESS="direct"
+BROWSER="firefox"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --egress) EGRESS="${2:?}"; shift 2 ;;
+    --browser) BROWSER="${2:?}"; shift 2 ;;
+    --help|-h) echo "usage: ai-browser [--browser firefox|chromium] [--egress ...] [url]"; exit 0 ;;
+    *) break ;;
+  esac
+done
+URL="${1:-}"
+PROFILE_DIR="$HOME/.ai-browser/$EGRESS/$BROWSER"
+mkdir -p "$PROFILE_DIR"
+case "$BROWSER" in
+  firefox)
+    exec "$BIN_DIR/ai-run" --egress "$EGRESS" -- firefox --profile "$PROFILE_DIR" ${URL:+"$URL"}
+    ;;
+  chromium|brave)
+    exec "$BIN_DIR/ai-run" --egress "$EGRESS" -- "$BROWSER" --user-data-dir="$PROFILE_DIR" ${URL:+"$URL"}
+    ;;
+  *) echo "unsupported browser: $BROWSER" >&2; exit 2 ;;
+esac

@@ -257,9 +257,10 @@ distros/ai-pendrive/
 ├── auto/                            # live-build auto scripts
 ├── config/                          # package lists, includes, hooks, scripts
 │   └── chooser/                     # HTML + CSV/XLSX application chooser
-├── runtime/                         # ai-net, ai-dns, ai-vault, ai-run, ai-browser, ai-agent, ai-app, ai-control, ai-chooser, ai-wallpaper, ai-share, ai-mount, ai-vm, ai-compat, ai-rdp, ai-remote, ai-stick, ai-tray
+│   └── includes.chroot/             # /etc defaults, systemd units, ai-* helpers
+├── runtime/                         # target layout scaffold; current helpers in config/includes.chroot/usr/local/bin
 ├── providers/                       # direct, airgap, proton, riseup, warp, tor, tailscale
-├── profiles/                        # core, dev, android, browser, ai, desktop-* profiles
+├── profiles/                        # core, dev, android, browser, ai, desktop-* + shared/{virtualization,live-build-tooling,android-dev}
 ├── assets/                          # boot/desktop/app assets
 │   └── wallpapers/                  # shared wallpapers for all desktops/WMs
 ├── scripts/                         # build/sign/fetch/keys/CI helpers + chooser generators (<= 150 lines each)
@@ -307,14 +308,20 @@ distros/ai-pendrive/
   the image, repository, or logs.
 - Hosted QEMU smoke testing (`.github/workflows/qemu-smoke.yml`) is read-only,
   downloads and verifies the signed release, runs `testbed/run-qemu-smoke.py` in
-  direct/UEFI/all modes on `ubuntu-24.04`, prefers accessible `/dev/kvm` with
-  TCG fallback, and uploads screenshots/OCR/log artifacts; hosted CI never
-  receives signing keys or mutates releases.
+  direct/UEFI/all modes on `ubuntu-24.04`, requires accessible `/dev/kvm` for
+  acceptance runs, and uploads screenshots/OCR/log artifacts; hosted CI never
+  receives signing keys or mutates releases. Local runs may still use TCG.
 - Profiles select package lists/assets layered on the `core` image; browser,
-  AI, dev, Android, and desktop layers are independent optional profiles.
-- Package lists are maintained under `config/package-lists/`; desktop assets,
-  systemd units, sudoers, policy files, and runtime scripts under
-  `config/includes.chroot/`.
+  AI, dev, Android, and desktop layers are independent optional profiles. Every
+  non-core profile appends `profiles/shared/virtualization.list.chroot`; `dev`,
+  `android`, and `desktop-*` profiles also append
+  `profiles/shared/live-build-tooling.list.chroot` and
+  `profiles/shared/android-dev.list.chroot` in `scripts/build/build-rootfs.sh`.
+- Package lists are maintained under `config/package-lists/` and
+  `profiles/*/packages.list.chroot` + `profiles/shared/`; desktop assets,
+  systemd units, sudoers, policy files, and runtime `ai-*` scripts under
+  `config/includes.chroot/`. Offline tests validate Phase 1 helpers, ISO
+  assembly boot-menu injection, and runtime helpers.
 - Rootfs image is read-only + dm-verity; persistence is the LUKS2/Btrfs partition;
   ISO build is reproducible where tooling permits, with hashes recorded.
 
@@ -359,6 +366,8 @@ Every modification must pass the workspace pre-commit checklist:
   and equality checks.
 - [ ] Project and domain logs updated immediately (Rules 3, 9, 10, 23).
 - [ ] `SPECIFICATION.md` consulted before/after change; new lessons recorded.
+- [ ] Offline tests pass (`test-phase1-helpers.sh`, `test-assemble-iso.sh`,
+  `test-runtime-helpers.sh`) and workflow YAML parses when touched.
 - [ ] Cross-doc consistency check (links, file paths, commands, profile names).
 - [ ] Runtime/security acceptance gates in `ROADMAP.md` Phase 6 must pass before
   release.
@@ -452,8 +461,10 @@ Every modification must pass the workspace pre-commit checklist:
   acceleration.** Ubuntu ships OVMF under `/usr/share/OVMF/OVMF_CODE_4M.fd` while
   Fedora uses edk2 paths; discover matching code/vars pairs, use `-cpu host` only
   with KVM and `-cpu max` for TCG, and OCR upscaled UEFI screenshots to assert
-  boot text rather than nonblank pixels. Hosted smoke complements, but cannot
-  replace, physical hardware certification.
+  boot text rather than nonblank pixels. Hosted acceptance smoke requires
+  accessible `/dev/kvm` and fails clearly when unavailable instead of silently
+  downgrading to slow TCG. Hosted smoke complements, but cannot replace,
+  physical hardware certification.
 - **LL-026 — UEFI smoke must enter the boot menu and wait for asynchronous
   screendumps.** OVMF GRUB pauses at the Debian live menu indefinitely unless a
   boot key (`sendkey ret`) is sent; `screendump` returns from the QEMU monitor
@@ -466,8 +477,21 @@ Every modification must pass the workspace pre-commit checklist:
   `filesystem.squashfs.roothash` (bare hex, no trailing newline), and
   `filesystem.squashfs.roothash.p7s`; only signed local builds may enforce
   `dm-verity-enforce-roothash-signature`. Persistence formatting requires root
-  plus explicit `--yes-destroy-target` on an unambiguous partition or image,
-  never auto-guesses devices, and never mounts external media automatically.
+  plus explicit `--yes-destroy-target` (or runtime `ai-persistence --yes-destroy`)
+  on an unambiguous partition or image, never auto-guesses devices, and never
+  mounts external media automatically.
+- **LL-028 — Runtime helpers must be testable offline and path-injectable.**
+  Runtime `ai-*` scripts live under `config/includes.chroot/usr/local/bin`,
+  source shared `/usr/lib/ai-pendrive/common.sh`, and accept env overrides
+  (`AI_STATE_DIR`, `AI_ETC_DIR`, `AI_CMDLINE_PATH`, `AI_SYS_PREFIX`, `AI_VM_DIR`,
+  etc.) so stub tests run without root, real devices, or host `/etc` writes.
+  Tests must never write stubs into the source tree (use a temp `bin/` on
+  `PATH`). `ai-mount` must parse `lsblk -P` key/value output so unmounted devices
+  with empty fields remain visible; no helper mounts external storage without
+  explicit user action. Non-core profile layers are shared fragments under
+  `profiles/shared/` appended at build time; Debian snapshot package availability
+  and missing vendor packages (Android Emulator/NDK, Qubes, Hyprland) must be
+  verified against the pinned index rather than assumed.
 
 ## 9. Official References
 

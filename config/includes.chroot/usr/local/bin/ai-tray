@@ -1,0 +1,15 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Panel/tray-compatible control launcher.
+
+set -euo pipefail
+BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ "${1:-}" == "--status" ]]; then
+  COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+  # shellcheck source=/dev/null
+  . "$COMMON"
+  ai_load_state
+  echo "AI Pendrive: mode=$AI_MODE IPv6=$AI_IPV6 MAC=$AI_MAC"
+  exit 0
+fi
+exec "$BIN_DIR/ai-control"

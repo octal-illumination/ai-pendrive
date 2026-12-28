@@ -1,0 +1,16 @@
+[Unit]
+Description=Apply AI Pendrive boot mode and security defaults
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target network-pre.target NetworkManager.service display-manager.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ai-boot-setup
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=sysinit.target

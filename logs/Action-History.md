@@ -280,3 +280,17 @@ approved
 
 #### Verbatim Output Response
 Pushed local commit `7b2d211` to `origin/main` and monitored GitHub Actions. CI run `52387578682` completed success. Recorded the push and CI result in project logs; no build or release job was dispatched.
+
+## 2026-12-29T04:13:47+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Resumed interrupted WIP: completed and fixed runtime `ai-*` helper suite, added boot-menu injection and static boot config/hook, added shared virtualization/live-build/Android profile layers, enhanced `ai-vm` for QEMU/KVM/libvirt/OVMF/swtpm/SPICE and Android emulator status/launch, validated packages against the pinned snapshot, extended offline tests/CI, and updated docs. No build/ISO/USB/push executed.
+
+## 2026-12-29T05:00:41+05:30
+#### User Request
+Also make sure qemu kvm and other virtualisation tools for launching/tetsting live builds of linux (Qubes, etc) and android, etc. continue what you were doing
+
+#### Verbatim Output Response
+Added shared `profiles/shared/virtualization.list.chroot` to all non-core profiles (QEMU/KVM x86/ARM/RISC-V, qemu-user, libvirt, virt-manager/virtinst/virt-viewer, OVMF/OVMF-IA32, swtpm-tools, SPICE, libguestfs, osinfo, dnsmasq-base, xorriso/mtools/disk tools), plus `live-build-tooling` and `android-dev` layers for dev/android/desktop profiles; fixed Android profile package names and validated all shared/core/desktop-xfce packages against the pinned snapshot. Enhanced `ai-vm` (`check/list/start/stop/manager/create/android`), disabled libvirt auto-start in the hook, added user group setup, expanded runtime/VM tests, made QEMU direct checks profile/virtualization-aware, and documented limitations (no Hyprland/Qubes/Android Emulator/NDK in Debian trixie snapshot; post-boot/isolated builder procedures). Updated docs/HTML/logs; did not build, assemble ISO, partition/mount, write USB, or push.

@@ -640,9 +640,10 @@ files.</li>
 ├── auto/                            # live-build auto scripts
 ├── config/                          # package lists, includes, hooks, scripts
 │   └── chooser/                     # HTML + CSV/XLSX application chooser
-├── runtime/                         # ai-net, ai-dns, ai-vault, ai-run, ai-browser, ai-agent, ai-app, ai-control, ai-chooser, ai-wallpaper, ai-share, ai-mount, ai-vm, ai-compat, ai-rdp, ai-remote, ai-stick, ai-tray
+│   └── includes.chroot/             # /etc defaults, systemd units, ai-* helpers
+├── runtime/                         # target layout scaffold; current helpers in config/includes.chroot/usr/local/bin
 ├── providers/                       # direct, airgap, proton, riseup, warp, tor, tailscale
-├── profiles/                        # core, dev, android, browser, ai, desktop-* profiles
+├── profiles/                        # core, dev, android, browser, ai, desktop-* + shared/{virtualization,live-build-tooling,android-dev}
 ├── assets/                          # boot/desktop/app assets
 │   └── wallpapers/                  # shared wallpapers for all desktops/WMs
 ├── scripts/                         # build/sign/fetch/keys/CI helpers + chooser generators (&lt;= 150 lines each)
@@ -705,16 +706,26 @@ image, repository, or logs.</li>
 (<code>.github/workflows/qemu-smoke.yml</code>) is read-only, downloads
 and verifies the signed release, runs
 <code>testbed/run-qemu-smoke.py</code> in direct/UEFI/all modes on
-<code>ubuntu-24.04</code>, prefers accessible <code>/dev/kvm</code> with
-TCG fallback, and uploads screenshots/OCR/log artifacts; hosted CI never
-receives signing keys or mutates releases.</li>
+<code>ubuntu-24.04</code>, requires accessible <code>/dev/kvm</code> for
+acceptance runs, and uploads screenshots/OCR/log artifacts; hosted CI
+never receives signing keys or mutates releases. Local runs may still
+use TCG.</li>
 <li>Profiles select package lists/assets layered on the
 <code>core</code> image; browser, AI, dev, Android, and desktop layers
-are independent optional profiles.</li>
+are independent optional profiles. Every non-core profile appends
+<code>profiles/shared/virtualization.list.chroot</code>;
+<code>dev</code>, <code>android</code>, and <code>desktop-*</code>
+profiles also append
+<code>profiles/shared/live-build-tooling.list.chroot</code> and
+<code>profiles/shared/android-dev.list.chroot</code> in
+<code>scripts/build/build-rootfs.sh</code>.</li>
 <li>Package lists are maintained under
-<code>config/package-lists/</code>; desktop assets, systemd units,
-sudoers, policy files, and runtime scripts under
-<code>config/includes.chroot/</code>.</li>
+<code>config/package-lists/</code> and
+<code>profiles/*/packages.list.chroot</code> +
+<code>profiles/shared/</code>; desktop assets, systemd units, sudoers,
+policy files, and runtime <code>ai-*</code> scripts under
+<code>config/includes.chroot/</code>. Offline tests validate Phase 1
+helpers, ISO assembly boot-menu injection, and runtime helpers.</li>
 <li>Rootfs image is read-only + dm-verity; persistence is the
 LUKS2/Btrfs partition; ISO build is reproducible where tooling permits,
 with hashes recorded.</li>
@@ -773,6 +784,10 @@ checks.</label></li>
 immediately (Rules 3, 9, 10, 23).</label></li>
 <li><label><input type="checkbox" /><code>SPECIFICATION.md</code>
 consulted before/after change; new lessons recorded.</label></li>
+<li><label><input type="checkbox" />Offline tests pass
+(<code>test-phase1-helpers.sh</code>, <code>test-assemble-iso.sh</code>,
+<code>test-runtime-helpers.sh</code>) and workflow YAML parses when
+touched.</label></li>
 <li><label><input type="checkbox" />Cross-doc consistency check (links,
 file paths, commands, profile names).</label></li>
 <li><label><input type="checkbox" />Runtime/security acceptance gates in
@@ -893,7 +908,9 @@ and honest acceleration.</strong> Ubuntu ships OVMF under
 paths; discover matching code/vars pairs, use <code>-cpu host</code>
 only with KVM and <code>-cpu max</code> for TCG, and OCR upscaled UEFI
 screenshots to assert boot text rather than nonblank pixels. Hosted
-smoke complements, but cannot replace, physical hardware
+acceptance smoke requires accessible <code>/dev/kvm</code> and fails
+clearly when unavailable instead of silently downgrading to slow TCG.
+Hosted smoke complements, but cannot replace, physical hardware
 certification.</li>
 <li><strong>LL-026 — UEFI smoke must enter the boot menu and wait for
 asynchronous screendumps.</strong> OVMF GRUB pauses at the Debian live
@@ -912,8 +929,26 @@ newline), and <code>filesystem.squashfs.roothash.p7s</code>; only signed
 local builds may enforce
 <code>dm-verity-enforce-roothash-signature</code>. Persistence
 formatting requires root plus explicit <code>--yes-destroy-target</code>
-on an unambiguous partition or image, never auto-guesses devices, and
-never mounts external media automatically.</li>
+(or runtime <code>ai-persistence --yes-destroy</code>) on an unambiguous
+partition or image, never auto-guesses devices, and never mounts
+external media automatically.</li>
+<li><strong>LL-028 — Runtime helpers must be testable offline and
+path-injectable.</strong> Runtime <code>ai-*</code> scripts live under
+<code>config/includes.chroot/usr/local/bin</code>, source shared
+<code>/usr/lib/ai-pendrive/common.sh</code>, and accept env overrides
+(<code>AI_STATE_DIR</code>, <code>AI_ETC_DIR</code>,
+<code>AI_CMDLINE_PATH</code>, <code>AI_SYS_PREFIX</code>,
+<code>AI_VM_DIR</code>, etc.) so stub tests run without root, real
+devices, or host <code>/etc</code> writes. Tests must never write stubs
+into the source tree (use a temp <code>bin/</code> on
+<code>PATH</code>). <code>ai-mount</code> must parse
+<code>lsblk -P</code> key/value output so unmounted devices with empty
+fields remain visible; no helper mounts external storage without
+explicit user action. Non-core profile layers are shared fragments under
+<code>profiles/shared/</code> appended at build time; Debian snapshot
+package availability and missing vendor packages (Android Emulator/NDK,
+Qubes, Hyprland) must be verified against the pinned index rather than
+assumed.</li>
 </ul>
 <h2 id="official-references">9. Official References</h2>
 <ul>

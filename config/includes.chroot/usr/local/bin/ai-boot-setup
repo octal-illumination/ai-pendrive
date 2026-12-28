@@ -1,0 +1,69 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Apply signed boot-mode, IPv6, and MAC defaults from /proc/cmdline.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+
+CMDLINE_PATH="${AI_CMDLINE_PATH:-/proc/cmdline}"
+SYS_PREFIX="${AI_SYS_PREFIX:-/proc/sys}"
+SYSCTL_DIR="${AI_SYSCTL_DIR:-/etc/sysctl.d}"
+NM_RUN_DIR="${AI_NM_RUN_DIR:-/run/NetworkManager/conf.d}"
+
+MODE="ephemeral"
+IPV6="0"
+MAC="random"
+for arg in $(tr ' ' '\n' < "$CMDLINE_PATH"); do
+  case "$arg" in
+    ai.mode=*) MODE="${arg#ai.mode=}" ;;
+    ai.ipv6=1) IPV6="1" ;;
+    ai.ipv6=0) IPV6="0" ;;
+    ai.mac=*) MAC="${arg#ai.mac=}" ;;
+  esac
+done
+case "$MODE" in ephemeral|persistent|snapshot|rescue|wipe) ;; *) CMDLINE_PATH="${AI_CMDLINE_PATH:-/proc/cmdline}"
+SYS_PREFIX="${AI_SYS_PREFIX:-/proc/sys}"
+SYSCTL_DIR="${AI_SYSCTL_DIR:-/etc/sysctl.d}"
+NM_RUN_DIR="${AI_NM_RUN_DIR:-/run/NetworkManager/conf.d}"
+
+MODE="ephemeral" ;; esac
+case "$MAC" in random|stable|permanent) ;; *) MAC="random" ;; esac
+
+mkdir -p "$AI_STATE_DIR"
+cat > "$AI_STATE_FILE" <<EOF
+AI_MODE="$MODE"
+AI_IPV6="$IPV6"
+AI_MAC="$MAC"
+EOF
+chmod 644 "$AI_STATE_FILE"
+
+# IPv6 deny-by-default unless the signed boot entry enables it.
+if [[ "$IPV6" == "1" ]]; then
+  for p in "$SYS_PREFIX/net/ipv6/conf/all/disable_ipv6" "$SYS_PREFIX/net/ipv6/conf/default/disable_ipv6"; do
+    [[ -w "$p" ]] && printf '0\n' > "$p" || true
+  done
+  printf 'net.ipv6.conf.all.disable_ipv6=0\nnet.ipv6.conf.default.disable_ipv6=0\n' \
+    > "$SYSCTL_DIR/90-ai-ipv6.conf"
+else
+  for p in "$SYS_PREFIX/net/ipv6/conf/all/disable_ipv6" "$SYS_PREFIX/net/ipv6/conf/default/disable_ipv6"; do
+    [[ -w "$p" ]] && printf '1\n' > "$p" || true
+  done
+  printf 'net.ipv6.conf.all.disable_ipv6=1\nnet.ipv6.conf.default.disable_ipv6=1\n' \
+    > "$SYSCTL_DIR/90-ai-ipv6.conf"
+fi
+
+# NetworkManager MAC policy. Random is the default; stable/permanent are signed overrides.
+mkdir -p "$SYSCTL_DIR" "$NM_RUN_DIR"
+cat > "$NM_RUN_DIR/90-ai-mac.conf" <<EOF
+[connection]
+ethernet.cloned-mac-address=${MAC}
+wifi.cloned-mac-address=${MAC}
+EOF
+
+# DNS policy is never automatic ISP/DHCP DNS; systemd-resolved config is shipped.
+mkdir -p "$AI_ETC_DIR"
+printf 'mode=%s\nipv6=%s\nmac=%s\n' "$MODE" "$IPV6" "$MAC" \
+  > "$AI_ETC_DIR/boot-mode.env"
+ai_log "boot settings: mode=$MODE ipv6=$IPV6 mac=$MAC"

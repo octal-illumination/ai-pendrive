@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI App Chooser
+Comment=Browse and add catalog applications
+Exec=/usr/local/bin/ai-chooser open
+Icon=system-software-install
+Terminal=false
+Categories=Utility;

@@ -1,0 +1,17 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Run an application inside a selected egress profile.
+
+set -euo pipefail
+BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+EGRESS="direct"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --egress|--net) EGRESS="${2:?}"; shift 2 ;;
+    --help|-h) echo "usage: ai-run [--egress|--net <profile>] -- <command...>"; exit 0 ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+done
+[[ $# -gt 0 ]] || { echo "usage: ai-run [--egress <profile>] -- <command...>" >&2; exit 2; }
+exec "$BIN_DIR/ai-net" up "$EGRESS" -- "$@"

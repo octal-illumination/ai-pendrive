@@ -1,0 +1,37 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Shared wallpaper helper: list and cycle wallpapers via Xfce settings.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+WALL_DIR="${AI_WALLPAPER_DIR:-/usr/share/backgrounds/ai-pendrive}"
+ACTION="${1:-list}"
+mapfile -t FILES < <(find "$WALL_DIR" -maxdepth 1 -type f \( -iname '*.svg' -o -iname '*.png' -o -iname '*.jpg' \) 2>/dev/null | sort)
+
+case "$ACTION" in
+  list) printf '%s\n' "${FILES[@]:-}" ;;
+  set)
+    target="${2:-default.svg}"
+    [[ "$target" != /* ]] && target="$WALL_DIR/$target"
+    [[ -f "$target" ]] || ai_die "wallpaper not found: $target"
+    if ai_have xfconf-query; then
+      while read -r prop; do
+        xfconf-query -c xfce4-desktop -p "$prop" -s "$target" 2>/dev/null || true
+      done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$' || true)
+    fi
+    printf '%s\n' "$target" > "$HOME/.ai-wallpaper" 2>/dev/null || true
+    ai_log "wallpaper set: $target"
+    ;;
+  cycle|next)
+    [[ ${#FILES[@]} -gt 0 ]] || ai_die "no wallpapers installed"
+    cur="$(cat "$HOME/.ai-wallpaper" 2>/dev/null || true)"
+    next="${FILES[0]}"
+    for i in "${!FILES[@]}"; do
+      if [[ "${FILES[$i]}" == "$cur" ]]; then next="${FILES[$(((i + 1) % ${#FILES[@]}))]}"; break; fi
+    done
+    "$0" set "$next"
+    ;;
+  *) ai_die "usage: ai-wallpaper {list|set <file>|cycle}" ;;
+esac

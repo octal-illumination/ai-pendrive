@@ -77,8 +77,11 @@ purely AI-generated.</p>
 with GUI/context-menu control, DNS privacy policy, VPN-over-Tor,
 cross-device sharing, VM/compatibility support, window modes, wallpaper
 control, application chooser, and expanded application/tool catalog.
-Core project documents and directory scaffold exist; runtime/build
-implementation is not started yet.</p>
+Core project documents, directory scaffold, Phase 1
+build/signing/persistence helpers, runtime <code>ai-*</code> helper
+sources, and non-core virtualization/build/Android package layers exist;
+end-to-end signed boot, provider hardening, GUI/tray parity, and
+hardware validation remain pending.</p>
 <hr />
 <h2 id="purpose-principles-and-scope">1. Purpose, Principles and
 Scope</h2>
@@ -345,7 +348,10 @@ boot artifacts and the root hash, adds public MOK enrollment media under
 <code>/live/mok/</code>, and appends
 <code>dm-verity-enforce-roothash-signature</code> to GRUB kernel lines.
 Hosted unsigned builds include public MOK media and the unsigned verity
-sidecars but omit signatures and signature enforcement.</li>
+sidecars but omit signatures and signature enforcement.
+<code>scripts/build/inject-boot-menu.py</code> inserts AI Pendrive
+boot-mode and IPv6/MAC override entries into staged GRUB configs during
+assembly.</li>
 <li><strong>Limits stated honestly:</strong> Secure Boot + dm-verity +
 authenticated LUKS protect against boot/root/persistence tampering.
 Malicious firmware, hardware implants, or physical DRAM attacks are
@@ -413,6 +419,22 @@ override.</li>
 <li>Overrides are per-boot unless the user explicitly saves a persistent
 override in their encrypted profile.</li>
 </ul>
+<p><strong>Current helper implementation:</strong>
+<code>inject-boot-menu.py</code> generates menu entries for Ephemeral
+(default), Persistent, Snapshot, Rescue, and Wipe plus signed- profile
+placeholders for IPv6 and stable/permanent MAC;
+<code>ai-boot-setup</code> reads <code>ai.mode</code>,
+<code>ai.ipv6</code>, and <code>ai.mac</code> from
+<code>/proc/cmdline</code>, records state in
+<code>/run/ai-pendrive/boot.env</code>, applies IPv6 sysctls, and writes
+NetworkManager MAC policy. Static defaults ship in
+<code>/etc/sysctl.d/90-ai-ipv6.conf</code> and
+<code>/etc/NetworkManager/conf.d/90-ai-defaults.conf</code>; persistence
+unpacking is handled by <code>ai-persistence</code> (explicit
+format/unlock/lock, read-only bind in Snapshot mode). Rescue and Wipe
+entries currently only select mode/target; Wipe never erases
+automatically and requires explicit <code>--yes-destroy</code>. Signed
+UKI/GRUB override enforcement and QEMU validation remain incomplete.</p>
 <hr />
 <h3 id="hosted-release-pipeline-and-assembly-flow">3.5 Hosted release
 pipeline and assembly flow</h3>
@@ -548,9 +570,11 @@ model/data/toolchain/VM location for any app, agent, or VM. Standard
 user permissions apply; system-wide mounts require explicit
 authorization.</li>
 <li>udisks2/GVFS provide device discovery and mount computation;
-<code>ai-mount</code> and file-manager actions expose the same behavior
-in GUI and TUI fallback, and never mount automatically on attach, boot,
-or login.</li>
+<code>ai-mount</code> currently implements explicit <code>list</code>,
+<code>mount &lt;dev&gt; [--ro]</code>, and
+<code>unmount &lt;dev&gt;</code> (never auto-mounts), while file-manager
+click/right-click integration and <code>ai-stick verify/backup</code>
+remain planned.</li>
 </ul>
 <h3 id="vault-storage">4.3 Vault storage</h3>
 <p><code>@vault</code> lives inside encrypted persistence but adds a
@@ -779,6 +803,12 @@ bundled in the image);</li>
 <li>key loading replaced by the vault-aware hook (no plaintext
 <code>~/.keys</code>).</li>
 </ul>
+<p><strong>Current implementation:</strong> the live-build hook sets
+fish as the default shell for <code>user</code>, installs the skeleton
+fish config, and provides <code>ai-shell</code> with <code>--fish</code>
+(bash fallback), <code>--bash</code>, and <code>--rescue</code>.
+Vault-aware fish hooks and conditional <code>NODE_OPTIONS</code> sizing
+remain pending.</p>
 <p><strong>Suggested improvement over the current profile:</strong> make
 the Node heap bound conditional on available RAM (for example 4 GB only
 when total RAM &gt;= 8 GB, otherwise 2 GB/1 GB) rather than
@@ -911,6 +941,12 @@ tray modules differ.</li>
 desktops.</li>
 <li>Legacy X11/XWayland support is retained for Tor Browser, older apps,
 and no-GPU environments.</li>
+<li><strong>Current implementation:</strong> <code>ai-control</code>
+provides a Zenity/TUI subset (browser/Tor, DNS profile, vault actions,
+persistence actions, device list, chooser, wallpaper cycle, status) and
+<code>ai-tray</code> provides a status/launcher entry. Full
+control-center pages, SNI tray integration, and desktop/file- manager
+context menus remain planned.</li>
 </ul>
 <h3 id="theme-application-chooser-and-wallpapers">8.4 Theme, application
 chooser and wallpapers</h3>
@@ -937,6 +973,12 @@ same AI launchers, egress menus, vault status, network doctor, and
 storage controls.</li>
 <li>Final desktop/theme defaults remain selectable through the chooser
 and the signed build profile; no desktop lock-in is introduced.</li>
+<li><strong>Current implementation:</strong> <code>ai-chooser</code>
+supports open/list/add custom app entries; <code>ai-wallpaper</code>
+supports list/set/cycle using shared wallpapers (including
+<code>assets/wallpapers/default.svg</code>). Auto/random cycling,
+hotkeys, tray integration, and full selection application remain
+planned.</li>
 </ul>
 <hr />
 <h2 id="browsers-and-applications">9. Browsers and Applications</h2>
@@ -1099,6 +1141,21 @@ with GPU passthrough are documented as the stronger isolation option for
 untrusted or incompatible Windows software.</li>
 <li>Compatibility layers and VMs launch only on user action; no guest
 starts automatically at boot.</li>
+<li><strong>Current implementation:</strong> every non-core profile
+appends <code>profiles/shared/virtualization.list.chroot</code>
+(QEMU/KVM x86/ARM/RISC-V, <code>qemu-utils</code>,
+<code>qemu-user</code>, libvirt daemon/clients/QEMU driver,
+virt-manager, virtinst, virt-viewer, SPICE, OVMF/OVMF-IA32,
+swtpm/swtpm-tools, libguestfs-tools/guestfish, osinfo-db, dnsmasq-base,
+bridge-utils, xorriso, mtools, squashfs-tools, disk tools).
+<code>ai-vm</code> implements
+<code>check|list|start|stop|manager|create|android</code>;
+<code>create</code> launches a user- supplied ISO with qemu:///session,
+UEFI/OVMF, virtio disk/network, and SPICE into an already-available
+storage directory without auto-mounting. The live-build hook disables
+<code>libvirtd</code>/<code>virtlogd</code>/<code>virtlockd</code> at
+boot and adds <code>user</code> to the <code>kvm</code>,
+<code>libvirt</code>, and <code>netdev</code> groups when present.</li>
 </ul>
 <hr />
 <h2 id="development-toolchains-and-android">10. Development Toolchains
@@ -1153,6 +1210,20 @@ supports it.</li>
 <code>ninja</code>, <code>make</code>, <code>python3</code>.</li>
 <li>Android toolchains and ROM trees can use additional user-mounted
 storage for space; nothing is mounted automatically.</li>
+<li><strong>Current package layer:</strong>
+<code>profiles/shared/android-dev.list.chroot</code> installs Debian’s
+<code>android-sdk</code>, SDK common/build-tools/platform-tools
+packages, <code>adb</code>, <code>fastboot</code>, <code>aapt</code>,
+<code>apksigner</code>, <code>zipalign</code>, <code>aidl</code>,
+<code>apktool</code>, <code>default-jdk</code>, <code>gradle</code>,
+<code>kotlin</code>, <code>android-udev-rules</code>, and
+<code>android-file-transfer</code>. Debian’s snapshot does not include
+Google’s Android Emulator, NDK, or modern platform images; those must be
+added post-boot via Android Studio/<code>sdkmanager</code> (and
+KVM/QEMU/libvirt are preinstalled for it).
+<code>ai-vm android status|start &lt;avd&gt;</code> reports KVM
+readiness and launches an installed emulator/AVD or fails clearly when
+absent.</li>
 </ul>
 <h3 id="apple-platform-development-iosmacos">10.3 Apple platform
 development (iOS/macOS)</h3>
@@ -1179,14 +1250,31 @@ debootstrap, sbuild, pbuilder, lintian, piuparts where practical.</li>
 catalyst and Portage/stage tooling documented for isolated build
 environments.</li>
 <li><strong>Qubes:</strong> Qubes builder/Qubes-builder-v2 tooling
-prepared for use in a dedicated build VM/container; dom0/Qrexec packages
-are not installed into the live image.</li>
+prepared for use in a dedicated build VM/container; Debian trixie
+carries no Qubes packages, so no dom0/Qrexec packages are installed in
+the live image. QEMU/KVM/libvirt and generic Debian/RPM build tooling
+are available for guest/live-build testing.</li>
 <li><strong>BSD:</strong> bmake, Clang/LLD, QEMU system emulation, BSD
 development notes and procedures; BSD builds run in isolated
 VMs/containers.</li>
 <li><strong>Isolation:</strong> Podman/Distrobox/Buildah,
 libvirt/QEMU/virt-manager; heavy or distro-specific builds run in
 VMs/containers rather than mutating the live workstation system.</li>
+<li><strong>Current package layer:</strong> <code>desktop-*</code>,
+<code>dev</code>, and <code>android</code> profiles append
+<code>profiles/shared/live-build-tooling.list.chroot</code> and
+<code>android-dev.list.chroot</code>; all non-core profiles append
+<code>virtualization.list.chroot</code>. Debian’s snapshot provides
+<code>rpm</code>/<code>rpm2cpio</code>, <code>bmake</code>,
+<code>sparse</code>, <code>coccinelle</code>, <code>debootstrap</code>,
+<code>mmdebstrap</code>, <code>pbuilder</code>, <code>cowbuilder</code>,
+<code>sbuild</code>, <code>schroot</code>, <code>live-build</code>,
+<code>linux-headers-amd64</code>, <code>linux-source</code>, and
+GRUB/syslinux live tools, but no <code>mock</code>,
+<code>checkpatch</code> package, Gentoo <code>catalyst</code>, or Qubes
+packages. Gentoo catalyst/Portage and Qubes builder v2 remain documented
+isolated-builder procedures; no dom0 packages are installed in the live
+image.</li>
 </ul>
 <hr />
 <h2 id="package-and-component-inventory">11. Package and Component
@@ -1308,10 +1396,14 @@ development notes.</li>
 <li>Rust toolchain; Go; Node 24/pnpm/Bun; Python 3.13/uv/pipx; Ruby;
 PHP/Composer; Lua; Perl; R; .NET; Java Temurin 17/21; Kotlin;
 Gradle.</li>
-<li>Android: <code>android-sdk</code> command-line tools,
-platform-tools, emulator, build-tools, NDK (pinned versions), system
-images/AVD, <code>repo</code>, <code>adb</code>, <code>fastboot</code>;
-Android Studio optional/large.</li>
+<li>Android: current shared layer installs <code>android-sdk</code>,
+common/build-tools/ platform-tools packages, <code>adb</code>,
+<code>fastboot</code>, <code>aapt</code>, <code>apksigner</code>,
+<code>zipalign</code>, <code>aidl</code>, <code>apktool</code>,
+<code>default-jdk</code>, <code>gradle</code>, <code>kotlin</code>, udev
+rules, and Android file transfer; Android Emulator/NDK/system images/AVD
+remain post-boot (Android Studio/<code>sdkmanager</code>), with QEMU/KVM
+preinstalled.</li>
 <li>Git stack: <code>git</code>, <code>git-lfs</code>, <code>gh</code>,
 <code>glab</code>, <code>delta</code>, <code>lazygit</code>,
 <code>tig</code>, <code>pre-commit</code>, <code>git-filter-repo</code>,
@@ -1357,9 +1449,13 @@ languages.</li>
 <h3 id="virtual-machines-and-application-compatibility">11.7 Virtual
 machines and application compatibility</h3>
 <ul>
-<li>QEMU/KVM, libvirt, virt-manager, optional GNOME Boxes, OVMF/UEFI,
-swtpm, SPICE/virt-viewer, virtio drivers, guest tools, nested
-virtualization, optional VFIO/GPU passthrough and Looking Glass.</li>
+<li>QEMU/KVM (x86 plus ARM/RISC-V/misc, user emulation), libvirt
+daemon/clients/ QEMU driver, virt-manager/virtinst/virt-viewer,
+OVMF/OVMF-IA32, swtpm-tools, SPICE client/vdagent,
+libguestfs-tools/guestfish, osinfo-db, virtio drivers, guest tools,
+nested virtualization, optional VFIO/GPU passthrough and Looking Glass
+(current shared layer:
+<code>profiles/shared/virtualization.list.chroot</code>).</li>
 <li>VM storage locations: internal pendrive (<code>@tools/vms</code>),
 mounted external drives, or second pendrives with sufficient space;
 selected per VM, never auto-mounted. Supports Windows, Linux, Android,
@@ -1429,12 +1525,12 @@ later boots, without adding them to the signed read-only image.</p>
 ├── auto/                     # live-build auto scripts
 ├── build-env/                # pinned Debian 13 container + snapshot timestamp
 ├── config/
-│   ├── package-lists/        # core, dev, desktop, browser, network, android
-│   ├── includes.chroot/      # /etc/ai, systemd units, wrappers, menus
-│   ├── hooks/                # image prep, signing manifests, verification
+│   ├── package-lists/        # core live package list
+│   ├── includes.chroot/      # /etc configs, systemd units, menus, ai-* helpers
+│   ├── hooks/                # image prep: fish/defaults/service enable
 │   ├── chooser/              # application chooser HTML + CSV/XLSX catalog
 │   └── scripts/              # boot, LUKS, storage, persistence helpers
-├── runtime/
+├── runtime/                  # target layout (current helpers live in config/includes.chroot/usr/local/bin)
 │   ├── ai-net/               # egressd, provider adapters, ai-net
 │   ├── ai-dns/               # resolver profiles, UI config, leak tests
 │   ├── ai-vault/             # vaultd, ai-vault, age envelopes
@@ -1466,10 +1562,15 @@ later boots, without adding them to the signed read-only image.</p>
 ├── secrets/                  # gitignored local private keys/credentials
 ├── testbed/                  # QEMU/libvirt domains and verification scripts
 └── logs/                     # Rule 22f ledgers + runtime log subdirectories</code></pre>
-<p>Directories below are scaffolded with placeholder markers;
-runtime/build source files are still to be implemented. Source modules
-stay under 150 lines per workspace Rule 13; the project is isolated
-under Rule 21.</p>
+<p><code>runtime/</code> and <code>providers/</code> remain
+target-layout scaffolds; current runtime helpers are installed from
+<code>config/includes.chroot/usr/local/bin/ai-*</code>, config from
+<code>config/includes.chroot/etc/</code>, and hooks from
+<code>config/hooks/live/</code>. Shared profile package layers live in
+<code>profiles/shared/</code> and are appended by
+<code>scripts/build/build-rootfs.sh</code>. Source modules stay under
+150 lines per workspace Rule 13; the project is isolated under Rule
+21.</p>
 <hr />
 <h2 id="error-handling-and-fail-closed-behavior">14. Error Handling and
 Fail-Closed Behavior</h2>

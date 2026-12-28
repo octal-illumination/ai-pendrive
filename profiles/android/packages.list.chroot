@@ -1,6 +1,14 @@
 # Note: This code is purely AI-generated.
-# Minimal Android profile skeleton.
-android-tools-adb
-android-tools-fastboot
-default-jre
+# Android development profile (shared android-dev + virtualization layers are
+# appended by scripts/build/build-rootfs.sh).
+android-sdk
+android-sdk-build-tools
+android-sdk-platform-tools
+android-sdk-platform-tools-common
+android-udev-rules
+adb
+fastboot
+default-jdk
+gradle
+kotlin
 usbutils

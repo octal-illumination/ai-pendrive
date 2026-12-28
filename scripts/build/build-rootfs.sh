@@ -29,9 +29,25 @@ ensure_clean_dir "$BUNDLE_DIR"
 mkdir -p "$WORK_DIR/config" "$WORK_DIR/auto"
 cp -a "$ROOT/config/." "$WORK_DIR/config/"
 cp -a "$ROOT/auto/." "$WORK_DIR/auto/" 2>/dev/null || true
+mkdir -p "$WORK_DIR/config/includes.chroot/usr/share/ai-pendrive/chooser" \
+  "$WORK_DIR/config/includes.chroot/usr/share/backgrounds/ai-pendrive"
+cp -a "$ROOT/config/chooser/." "$WORK_DIR/config/includes.chroot/usr/share/ai-pendrive/chooser/"
+cp -a "$ROOT/assets/wallpapers/." "$WORK_DIR/config/includes.chroot/usr/share/backgrounds/ai-pendrive/"
 if [[ "$PROFILE" != "core" ]]; then
   cp "$ROOT/profiles/$PROFILE/packages.list.chroot" \
     "$WORK_DIR/config/package-lists/ai-profile.list.chroot"
+  # Shared workstation layers: virtualisation/live-testing everywhere, plus
+  # build tooling and Android SDK on the profiles that need them.
+  shared=(virtualization)
+  case "$PROFILE" in
+    android|dev|desktop-*) shared+=(live-build-tooling android-dev) ;;
+  esac
+  : > "$WORK_DIR/config/package-lists/ai-base.list.chroot"
+  for layer in "${shared[@]}"; do
+    fragment="$ROOT/profiles/shared/$layer.list.chroot"
+    [[ -f "$fragment" ]] || die "missing shared package list: $fragment"
+    grep -v '^#' "$fragment" >> "$WORK_DIR/config/package-lists/ai-base.list.chroot"
+  done
 fi
 
 (

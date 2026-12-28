@@ -1,0 +1,97 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Encrypted credential vault backed by openssl AES-256; no plaintext default.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+
+DIR="${AI_VAULT_DIR:-$HOME/.ai-vault}"
+ENC="$DIR/credentials.enc"
+RT_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ai-vault"
+PLAIN="$RT_DIR/credentials.env"
+ACTION="${1:-status}"
+shift || true
+
+get_pass() {
+  if [[ -n "${AI_VAULT_PASSPHRASE:-}" ]]; then
+    printf '%s' "$AI_VAULT_PASSPHRASE"
+  else
+    ai_prompt "Vault passphrase"
+  fi
+}
+
+encrypt() {
+  local src="$1" pass="$2"
+  printf '%s' "$pass" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+    -pass stdin -in "$src" -out "$ENC"
+  chmod 600 "$ENC"
+}
+decrypt() {
+  local pass="$1"
+  [[ -f "$ENC" ]] || ai_die "vault not initialized (run: ai-vault init)"
+  mkdir -p "$RT_DIR"; chmod 700 "$RT_DIR"
+  printf '%s' "$pass" | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+    -pass stdin -in "$ENC" -out "$PLAIN"
+  chmod 600 "$PLAIN"
+}
+need_unlocked() { [[ -f "$PLAIN" ]] || ai_die "vault locked (run: ai-vault unlock)"; }
+
+case "$ACTION" in
+  init)
+    mkdir -p "$DIR"; chmod 700 "$DIR"
+    [[ ! -e "$ENC" ]] || ai_die "vault already exists: $ENC"
+    pass="$(get_pass)"; [[ -n "$pass" ]] || ai_die "empty passphrase"
+    tmp="$(mktemp)"; trap 'rm -f -- "$tmp"' EXIT
+    : > "$tmp"; encrypt "$tmp" "$pass"; rm -f -- "$tmp"; trap - EXIT
+    ai_log "vault initialized: $ENC"
+    ;;
+  unlock)
+    pass="$(get_pass)"; [[ -n "$pass" ]] || ai_die "empty passphrase"
+    decrypt "$pass"
+    ai_log "vault unlocked for session; materialized in $PLAIN"
+    ;;
+  lock)
+    if [[ -f "$PLAIN" ]]; then
+      shred -u "$PLAIN" 2>/dev/null || rm -f -- "$PLAIN"
+    fi
+    ai_log "vault locked; materialized secrets cleared"
+    ;;
+  status)
+    [[ -e "$ENC" ]] && echo "vault=initialized" || echo "vault=missing"
+    [[ -f "$PLAIN" ]] && echo "session=unlocked" || echo "session=locked"
+    ;;
+  list)
+    need_unlocked; cut -d= -f1 "$PLAIN" | sed '/^$/d'
+    ;;
+  get)
+    need_unlocked; name="${1:?usage: ai-vault get <name>}"
+    grep -m1 "^${name}=" "$PLAIN" | cut -d= -f2- || ai_die "no such credential: $name"
+    ;;
+  add)
+    need_unlocked; name="${1:?usage: ai-vault add <name> [value]}"; shift
+    [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || ai_die "invalid credential name"
+    if [[ $# -gt 0 ]]; then value="$*"; else value="$(ai_prompt "Value for $name")"; fi
+    [[ -n "$value" ]] || ai_die "empty value"
+    tmp="$(mktemp)"; trap 'rm -f -- "$tmp"' EXIT
+    grep -v "^${name}=" "$PLAIN" > "$tmp" || true
+    printf '%s=%s\n' "$name" "$value" >> "$tmp"
+    pass="$(get_pass)"
+    encrypt "$tmp" "$pass"
+    install -m 600 "$tmp" "$PLAIN"; rm -f -- "$tmp"; trap - EXIT
+    ai_log "credential stored: $name"
+    ;;
+  remove)
+    need_unlocked; name="${1:?usage: ai-vault remove <name>}"
+    tmp="$(mktemp)"; trap 'rm -f -- "$tmp"' EXIT
+    grep -v "^${name}=" "$PLAIN" > "$tmp" || true
+    pass="$(get_pass)"; encrypt "$tmp" "$pass"
+    install -m 600 "$tmp" "$PLAIN"; rm -f -- "$tmp"; trap - EXIT
+    ai_log "credential removed: $name"
+    ;;
+  env)
+    need_unlocked; sed 's/^/export /' "$PLAIN"
+    ;;
+  *) ai_die "usage: ai-vault {init|unlock|lock|status|list|get|add|remove|env}" ;;
+esac

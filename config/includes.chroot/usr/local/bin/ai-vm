@@ -1,0 +1,104 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Virtual machine helper: QEMU/KVM/libvirt checks and user-supplied media guests.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+ACTION="${1:-list}"
+shift || true
+VM_DIR="${AI_VM_DIR:-$HOME/.local/share/ai-vm}"
+URI="${AI_VM_URI:-qemu:///session}"
+
+case "$ACTION" in
+  check)
+    kvm="unavailable"
+    [[ -r /dev/kvm && -w /dev/kvm ]] && kvm="available"
+    echo "kvm=$kvm uri=$URI"
+    for cmd in qemu-system-x86_64 virsh virt-install virt-manager \
+               virt-viewer swtpm; do
+      ai_have "$cmd" && echo "$cmd=available" || echo "$cmd=missing"
+    done
+    for fw in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd; do
+      if [[ -r "$fw" ]]; then echo "firmware=$fw"; break; fi
+    done
+    ;;
+  list)
+    if ai_have virsh; then
+      virsh -c "$URI" list --all 2>/dev/null \
+        || echo "libvirt not started (run: ai-vm start)"
+    else
+      echo "virsh not installed"
+    fi
+    ;;
+  start)
+    ai_have systemctl || ai_die "systemctl is required"
+    sudo systemctl start libvirtd.service
+    ai_log "libvirtd started (explicit user action)"
+    ;;
+  stop)
+    ai_have systemctl || ai_die "systemctl is required"
+    sudo systemctl stop libvirtd.service
+    ai_log "libvirtd stopped"
+    ;;
+  manager)
+    ai_have virt-manager || ai_die "virt-manager is not installed"
+    exec virt-manager -c "$URI"
+    ;;
+  create)
+    NAME=""; ISO=""; MEMORY="4096"; VCPUS="2"; DISK_SIZE="20G"
+    STORAGE="$VM_DIR/disks"
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --name) NAME="${2:?}"; shift 2 ;;
+        --iso) ISO="${2:?}"; shift 2 ;;
+        --memory) MEMORY="${2:?}"; shift 2 ;;
+        --vcpus) VCPUS="${2:?}"; shift 2 ;;
+        --disk-size) DISK_SIZE="${2:?}"; shift 2 ;;
+        --dir) STORAGE="${2:?}"; shift 2 ;;
+        *) ai_die "unknown create argument: $1" ;;
+      esac
+    done
+    [[ -n "$NAME" && -n "$ISO" ]] || ai_die \
+      "usage: ai-vm create --name <vm> --iso <path> [--memory 4096] [--vcpus 2] [--disk-size 20G] [--dir <storage>]"
+    [[ "$NAME" =~ ^[A-Za-z0-9._-]+$ ]] || ai_die "invalid VM name"
+    [[ -r "$ISO" ]] || ai_die "ISO not readable: $ISO"
+    ai_have virt-install || ai_die "virt-install is not installed"
+    # Storage is used only where it already is (mounted or user-owned); never auto-mounts.
+    mkdir -p "$STORAGE"
+    DISK="$STORAGE/$NAME.qcow2"
+    [[ ! -e "$DISK" ]] || ai_die "disk already exists: $DISK"
+    virt-install --connect "$URI" --name "$NAME" --memory "$MEMORY" \
+      --vcpus "$VCPUS" --cdrom "$ISO" \
+      --disk "path=$DISK,size=$DISK_SIZE,format=qcow2,bus=virtio" \
+      --network network=default,model=virtio --graphics spice \
+      --osinfo detect=on,require=off --boot uefi --noautoconsole
+    ai_log "VM created and started from user media: $NAME"
+    ;;
+  android)
+    sub="${1:-status}"
+    emu="${ANDROID_HOME:-$HOME/Android/Sdk}/emulator/emulator"
+    [[ -x "$emu" ]] || emu="$(command -v emulator 2>/dev/null || true)"
+    case "$sub" in
+      status)
+        kvm="unavailable"
+        [[ -r /dev/kvm && -w /dev/kvm ]] && kvm="available"
+        echo "kvm=$kvm"
+        if [[ -n "$emu" ]]; then
+          "$emu" -list-avds 2>/dev/null || true
+        else
+          echo "android emulator not installed (install via Android Studio/sdkmanager)"
+        fi
+        ;;
+      start)
+        [[ -n "$emu" ]] || ai_die "android emulator not installed; install via Android Studio or sdkmanager"
+        avd="${2:-}"
+        [[ -n "$avd" ]] || ai_die "usage: ai-vm android start <avd>"
+        exec "$emu" -avd "$avd" -enable-kvm
+        ;;
+      *) ai_die "usage: ai-vm android {status|start <avd>}" ;;
+    esac
+    ;;
+  *) ai_die "usage: ai-vm {check|list|start|stop|manager|create ...|android ...}" ;;
+esac

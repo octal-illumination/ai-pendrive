@@ -1,0 +1,21 @@
+# Note: This code is purely AI-generated.
+# Android SDK/build tools for app development and VM/emulator workflows.
+android-sdk
+android-sdk-common
+android-sdk-build-tools
+android-sdk-platform-tools
+android-sdk-platform-tools-common
+android-udev-rules
+adb
+fastboot
+android-file-transfer
+aapt
+apksigner
+zipalign
+aidl
+split-select
+apktool
+default-jdk
+gradle
+kotlin
+usbutils

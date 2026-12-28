@@ -6,8 +6,10 @@ live-config-systemd
 systemd-sysv
 linux-image-amd64
 ca-certificates
+openssl
 openssh-client
 sudo
+procps
 curl
 jq
 git
@@ -27,7 +29,7 @@ parted
 gdisk
 iproute2
 iputils-ping
-dnsutils
+bind9-dnsutils
 network-manager
 wireless-tools
 rfkill

@@ -143,10 +143,10 @@ editor. Irssi is intentionally **not** included; WeeChat is the IRC TUI.
 | Surface | Tool | Status / Notes |
 |---|---|---|
 | GUI | virt-manager, GNOME Boxes (optional) | Installed/chooser; QEMU/KVM/libvirt backend |
-| GUI/CLI | QEMU/KVM, libvirt, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer | Installed; Windows, Linux, Android, Hackintosh/macOS guests |
+| GUI/CLI | QEMU/KVM, libvirt, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer, libguestfs-tools, `ai-vm` | Installed in non-core shared layer; `ai-vm check/create/list/start/manager`; Windows/Linux/Android/Hackintosh guests from user media |
 | Storage | internal pendrive, mounted external drive, second pendrive | Selected per VM; never auto-mounted |
 | Windows apps | Wine, Winetricks, Bottles, Lutris, Steam Play/Proton, DXVK/VKD3D, Vulkan, Proton-GE | Installed/selectable; managed prefixes, stronger isolation via GPU-passthrough VM |
-| Android guests | Android-x86/emulator/Waydroid-compatible options | Installed/chooser; user-supplied media |
+| Android guests | Android-x86/emulator/Waydroid-compatible options; `ai-vm android` | QEMU/KVM preinstalled; Google emulator/AVD image added post-boot via Android Studio/sdkmanager; user-supplied media |
 | Remote/optional | Looking Glass, VFIO GPU passthrough | Optional where hardware supports IOMMU |
 
 ## 13. Networking, VPN, Tor and DNS
@@ -163,13 +163,13 @@ editor. Irssi is intentionally **not** included; WeeChat is the IRC TUI.
 
 | Area | Tools | Status / Notes |
 |---|---|---|
-| Core/kernel | build-essential, GCC, Clang/LLVM/LLD, linux-headers/source, gdb, lldb, strace, ltrace, perf, bpftrace, pahole, sparse, coccinelle, checkpatch, cmake, meson, ninja, pkg-config, git, quilt, patch, ccache | Installed planned |
-| Debian | dpkg-dev, debhelper, devscripts, debootstrap, sbuild, pbuilder, lintian, piuparts | Installed planned |
-| RPM/Gentoo | rpmbuild, mock, rpmdevtools; catalyst, Portage/stage tooling docs | Installed/docs; builds in isolated VM/container |
-| Qubes | Qubes builder/Qubes-builder-v2 tooling in dedicated builder VM/container; no dom0 packages on live image | Documented/isolated |
-| BSD | bmake, Clang/LLD, QEMU system emulation, BSD dev notes | Installed/docs; isolated VMs/containers |
-| Languages | C/C++, Rust, Go, Node 24/pnpm/Bun, Python 3.13/uv/pipx, Ruby, PHP/Composer, Lua, Perl, R, .NET, Java Temurin 17/21, Kotlin, Gradle, HTML/CSS, SQL/PostgreSQL/MariaDB/SQLite/Redis | Installed planned |
-| Android | SDK command-line tools, platform-tools, emulator, build-tools, NDK, system images/AVD, repo, adb, fastboot, Android Studio optional | Installed/chooser; KVM recommended |
+| Core/kernel | build-essential, GCC, Clang/LLVM/LLD, linux-headers/source, gdb, lldb, strace, ltrace, perf, bpftrace, pahole, sparse, coccinelle, checkpatch, cmake, meson, ninja, pkg-config, git, quilt, patch, ccache | Shared build layer installed (clang/llvm/lld, headers/source, sparse, coccinelle, cmake, meson, ninja, gdb, strace, etc.); checkpatch script comes with linux-source; perf/bpftrace/ccache optional |
+| Debian | dpkg-dev, debhelper, devscripts, debootstrap, sbuild, pbuilder, lintian, piuparts | Shared build layer installed (debootstrap, mmdebstrap, pbuilder, cowbuilder, sbuild, schroot, devscripts, debhelper, quilt, lintian, live-build) |
+| RPM/Gentoo | rpmbuild, mock, rpmdevtools; catalyst, Portage/stage tooling docs | Shared layer installs rpm/rpm2cpio; `mock` and Gentoo catalyst/Portage are not in Debian trixie snapshot and remain isolated-builder docs |
+| Qubes | Qubes builder/Qubes-builder-v2 tooling in dedicated builder VM/container; no dom0 packages on live image | Documented/isolated; Debian snapshot has no Qubes packages — use dedicated Qubes builder VM/container on the Qubes host |
+| BSD | bmake, Clang/LLD, QEMU system emulation, BSD dev notes | Shared layer installs bmake/Clang/QEMU; isolated VMs/containers |
+| Languages | C/C++, Rust, Go, Node 24/pnpm/Bun, Python 3.13/uv/pipx, Ruby, PHP/Composer, Lua, Perl, R, .NET, Java Temurin 17/21, Kotlin, Gradle, HTML/CSS, SQL/PostgreSQL/MariaDB/SQLite/Redis | Installed planned (core+desktop-xfce baseline includes C/C++, Rust, Go, Node, Python, Java, Kotlin, Gradle, SQLite) |
+| Android | SDK command-line tools, platform-tools, build-tools, NDK, system images/AVD, emulator, repo, adb, fastboot, Android Studio optional | Shared android-dev layer installs Debian SDK meta/build-tools/platform-tools, adb/fastboot, aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin; emulator/NDK/modern API images require post-boot Google SDK manager/Android Studio; KVM preinstalled |
 | Apple | Cross-build notes, `ai-remote` macOS/Tailscale helper | Docs/remote workflow; building/notarizing requires real Mac |
 | Containers | Podman, Buildah, Skopeo, Distrobox, bubblewrap, slirp4netns, libvirt/QEMU/virt-manager | Installed planned |
 

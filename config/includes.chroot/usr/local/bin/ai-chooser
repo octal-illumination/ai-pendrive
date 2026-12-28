@@ -1,0 +1,40 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Application chooser / deferred installer for catalog and custom entries.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+CATALOG="${AI_CHOOSER_DIR:-/usr/share/ai-pendrive/chooser}"
+ACTION="${1:-open}"
+shift || true
+case "$ACTION" in
+  open)
+    if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v xdg-open >/dev/null 2>&1; then
+      exec xdg-open "$CATALOG/applications.html"
+    fi
+    cat "$CATALOG/applications.csv" 2>/dev/null || echo "chooser catalog missing"
+    ;;
+  list)
+    cat "$CATALOG/applications.csv" 2>/dev/null || echo "chooser catalog missing"
+    ;;
+  add)
+    name="${1:?usage: ai-chooser add <name> <url>}"; url="${2:?usage: ai-chooser add <name> <url>}"
+    [[ "$url" =~ ^https?:// ]] || { echo "only http(s) URLs are allowed" >&2; exit 2; }
+    safe="$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' '-')"
+    apps="$HOME/.local/share/applications"
+    mkdir -p "$apps"
+    cat > "$apps/ai-custom-${safe}.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=$name
+Exec=xdg-open "$url"
+Icon=web-browser
+Terminal=false
+Categories=Network;WebBrowser;
+EOF
+    ai_log "custom app entry added: $name"
+    ;;
+  *) echo "usage: ai-chooser {open|list|add <name> <url>}" >&2; exit 2 ;;
+esac

@@ -1,0 +1,80 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# GUI-first control center with complete TUI fallback for ai-pendrive actions.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+
+browser() { ai-browser --egress direct; }
+tor_browser() { ai-browser --egress tor firefox; }
+dns_menu() {
+  local profile
+  profile="$(zenity --list --title="DNS profile" --column="Profile" \
+    quad9 cloudflare google mullvad nextdns custom isp 2>/dev/null)" || return 0
+  if [[ "$profile" == "nextdns" || "$profile" == "custom" || "$profile" == "isp" ]]; then
+    local addr
+    addr="$(zenity --entry --title="Resolver address" --text="Enter IP[#hostname]" 2>/dev/null)" || return 0
+    sudo ai-dns set "$profile" "$addr"
+  else
+    sudo ai-dns set "$profile"
+  fi
+  zenity --info --text="DNS profile set to $profile" 2>/dev/null || true
+}
+vault_menu() {
+  local action pass
+  action="$(zenity --list --title="AI Vault" --column="Action" init unlock lock status 2>/dev/null)" || return 0
+  if [[ "$action" == "init" || "$action" == "unlock" ]]; then
+    pass="$(zenity --password --title="Vault passphrase" 2>/dev/null)" || return 0
+    AI_VAULT_PASSPHRASE="$pass" ai-vault "$action"
+  else
+    ai-vault "$action"
+  fi
+  unset pass
+  zenity --info --text="Vault action: $action" 2>/dev/null || true
+}
+persistence_menu() {
+  local action pass
+  action="$(zenity --list --title="Persistence" --column="Action" status unlock lock 2>/dev/null)" || return 0
+  if [[ "$action" == "unlock" ]]; then
+    pass="$(zenity --password --title="Persistence passphrase" 2>/dev/null)" || return 0
+    printf '%s' "$pass" | sudo ai-persistence unlock
+    unset pass
+  else
+    sudo ai-persistence "$action"
+  fi
+  zenity --info --text="Persistence action: $action" 2>/dev/null || true
+}
+gui_menu() {
+  local action
+  action="$(zenity --list --title="AI Pendrive Control Center" --column="Action" \
+    "Browser (Firefox)" "Browser over Tor" "DNS settings" "AI Vault" "Persistence" \
+    "Mount devices" "App chooser" "Cycle wallpaper" "System status" 2>/dev/null)" || exit 0
+  case "$action" in
+    "Browser (Firefox)") browser ;;
+    "Browser over Tor") tor_browser ;;
+    "DNS settings") dns_menu ;;
+    "AI Vault") vault_menu ;;
+    "Persistence") persistence_menu ;;
+    "Mount devices") ai-mount list | zenity --text-info --title="Detected devices" 2>/dev/null || true ;;
+    "App chooser") ai-chooser open ;;
+    "Cycle wallpaper") ai-wallpaper cycle ;;
+    "System status") { ai-net status; ai-dns status; } | zenity --text-info --title="Status" 2>/dev/null || true ;;
+  esac
+}
+
+if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && ai_have zenity; then
+  gui_menu
+else
+  echo "AI Pendrive Control Center (TUI)"
+  echo "1) Browser  2) Browser over Tor  3) DNS  4) Vault  5) Persistence"
+  echo "6) Mount devices  7) Chooser  8) Cycle wallpaper  9) Status  q) Quit"
+  read -rp "Choose: " opt
+  case "$opt" in
+    1) browser ;; 2) tor_browser ;; 3) ai-dns status ;; 4) ai-vault status ;;
+    5) ai-persistence status ;; 6) ai-mount list ;; 7) ai-chooser list ;;
+    8) ai-wallpaper cycle ;; 9) { ai-net status; ai-dns status; } ;; q) exit 0 ;;
+    *) echo "invalid choice" >&2; exit 2 ;;
+  esac
+fi

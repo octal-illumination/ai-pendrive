@@ -1,52 +1,54 @@
-# Session State — AI Pendrive Phase 1 Helpers
+# Session State — AI Pendrive Runtime Helpers & Virtualization Layers
 
 ## 1. Timestamp
-2026-12-29T02:43:13+05:30
+2026-12-29T05:00:41+05:30
 
 ## 2. Current Objective
-Phase 1 integrity/signing/persistence helper scripts and assembly wiring implemented, tested offline, documented, and committed locally.
+Finish the interrupted runtime-helper/virtualization WIP, validate offline, update docs/HTML/logs; no build, ISO assembly, partition/mount, USB write, or push executed.
 
 ## 3. Discovered Facts
-- live-boot verity contract: `filesystem.squashfs.verity`, bare-hex `filesystem.squashfs.roothash` (no newline), optional `filesystem.squashfs.roothash.p7s`; `dm-verity-enforce-roothash-signature` panics if signature missing.
-- live-build `--uefi-secure-boot enable` requires/installs `shim-signed` and `grub-efi-amd64-signed`; builds remain unsigned in hosted CI because private keys are local-only.
-- Published release `v0.1.0-core` remains the minimal unsigned baseline; signed Secure Boot path has not been built/booted end-to-end.
-- Local signing material exists encrypted under `secrets/`; public cert/der in `config/signing/`; no private material in repo/ISO.
-- Local host lacks `/dev/kvm`; hosted QEMU smoke uses ubuntu-24.04 runners with KVM.
+- Repo on `main`, last pushed commit `52f3b69`; Phase 1 helpers pushed as `7b2d211`; CI run `52387578682` passed. Current runtime/virtualization work committed locally (not pushed).
+- Published `v0.1.0-core` ISO predates runtime helpers/virtualization layers; minimal unsigned baseline.
+- Runtime helpers live in `config/includes.chroot/usr/local/bin/ai-*` + `usr/lib/ai-pendrive/common.sh`; static config in `config/includes.chroot/etc`; hook `config/hooks/live/0100-ai-defaults.hook.chroot`; chooser/wallpaper assets copied by `build-rootfs.sh`.
+- `build-rootfs.sh` appends `profiles/shared/virtualization.list.chroot` to all non-core profiles and `live-build-tooling` + `android-dev` to `android|dev|desktop-*`.
+- All shared/core/desktop-xfce package names validated against pinned snapshot `20261227T000000Z` indices downloaded to `/tmp/Packages-*.xz` -> `/tmp/debian-trixie-pkgs.txt`.
+- Debian trixie snapshot lacks `hyprland`, `android-tools-adb`, `android-tools-fastboot`, Qubes packages, Google Android Emulator/NDK/modern platform images, `mock`, `checkpatch`, Gentoo catalyst; `desktop-hyprland` skeleton remains unbuildable; Android profile fixed to `adb`/`fastboot`/`android-sdk*`.
+- Local host has qemu-system-x86_64 TCG only, no `/dev/kvm`; hosted acceptance smoke requires KVM.
+- `ai-vm create` uses `qemu:///session` with UEFI/virtio/SPICE and user-supplied ISO; libvirtd disabled at boot and started by `ai-vm start`.
 
-## 4. File Changes
-- `scripts/build/make-verity.sh` (new, 68 lines) — dm-verity tree, roothash, optional PKCS7.
-- `scripts/build/sign-boot.sh` (new, 91 lines) — MOK PE signing + manifest.
-- `scripts/build/make-persistence.sh` (new, 98 lines) — explicit-target LUKS2 integrity + Btrfs.
-- `scripts/build/assemble-iso.sh` (modified, 114 lines) — verity/MOK/sign/cfg wiring, unsigned fallback.
-- `scripts/build/build-rootfs.sh` — adds `--uefi-secure-boot enable`.
-- `.github/workflows/ci.yml` — runs both offline test scripts.
-- `.github/workflows/assemble-release.yml` — installs `cryptsetup-bin`, `sbsigntool`, `openssl`; longer lines wrapped.
-- `build-env/Containerfile` — adds `cryptsetup-bin`, `sbsigntool`, `openssl`.
-- `config/mok/ENROLL.txt` (new) — MOK enrollment instructions.
-- `testbed/test-phase1-helpers.sh` (new, 128) and `testbed/test-assemble-iso.sh` (new, 123) — offline stubs.
-- Docs + HTML regenerated: `ARCHITECTURE.md/.html`, `SPECIFICATION.md/.html`, `HANDBOOK.md/.html`, `ROADMAP.md/.html`, `PROJECT_CONTEXT.md/.html`.
-- Logs updated: CHANGELOG, Audit-CHANGELOG, Action-History, commands-log, researched-ideas, output-history, SESSION_STATE.
+## 4. File Changes (committed locally; not pushed)
+- Runtime helpers (new): `config/includes.chroot/usr/local/bin/ai-*` (24 files: agent, app, boot-setup, browser, chooser, compat, control, dns, firstboot, mount, net, persistence, persistence-autostart, remote, run, share, shell, stick, tray, vault, vm, wallpaper), `usr/lib/ai-pendrive/common.sh`.
+- Runtime static config (new): `config/includes.chroot/etc/` (NetworkManager, systemd-resolved, lightdm, sudoers, `ai-boot-setup.service`, autostart, sysctl IPv6 deny), `usr/share/applications/ai-*.desktop`, `config/hooks/live/0100-ai-defaults.hook.chroot`, `assets/wallpapers/default.svg`.
+- Build/profile changes: `scripts/build/build-rootfs.sh` appends shared layers + copies chooser/wallpapers; `scripts/build/assemble-iso.sh` injects boot menu; `scripts/build/inject-boot-menu.py` new; `profiles/shared/{virtualization,live-build-tooling,android-dev}.list.chroot` new; `profiles/android/packages.list.chroot` fixed; `profiles/desktop-xfce/packages.list.chroot` expanded + sshfs/xfce4-session; `config/package-lists/core.list.chroot` adjustments (openssl, procps, bind9-dnsutils).
+- Tests/workflows: `testbed/test-runtime-helpers.sh` new (vault/DNS/chooser/run/mount/wallpaper/boot setup/VM); `testbed/test-assemble-iso.sh` asserts boot menu; `testbed/qemu_direct_checks.py` new profile-aware checks; `testbed/qemu_serial_smoke.py`/`run-qemu-smoke.py` updated; `.github/workflows/ci.yml` validates all shell/python + runs runtime tests; `qemu-smoke.yml` requires KVM and passes `--profile`, yamllint clean.
+- Docs updated + HTML regenerated: `ARCHITECTURE.md/.html`, `SPECIFICATION.md/.html` (LL-025/LL-028), `HANDBOOK.md/.html`, `TOOLS-AND-APPLICATIONS.md/.html`, `PROJECT_CONTEXT.md/.html`, `ROADMAP.md/.html`.
+- Logs updated: `CHANGELOG.md`, `Audit-CHANGELOG.md`, `Action-History.md`, `commands-log.md`, `output-history.md`, `SESSION_STATE.md`.
 
 ## 5. Decisions & Rationale
-- Keep hosted CI keyless and unsigned; signed local assembly only adds p7s/boot signatures/enforcement.
-- Public MOK media copied regardless of key presence so users can prepare enrollment; private key never leaves local env.
-- Persistence formatter requires explicit confirmation, root, and valid partition/image; refuses mounted/ambiguous devices; no auto-mount.
-- Tests use temp project copies and stubbed commands so CI can verify both signed and unsigned paths without kernel privileges or real keys.
+- Shared profile fragments appended in `build-rootfs.sh` avoid duplicating virtualization/build/Android package sets and keep core minimal.
+- Snapshot `Packages` validation prevented broken profiles; unavailable vendor packages documented honestly instead of silently substituting.
+- Tests use env-overridable paths and temp `bin/` on `PATH`; fixed stray stub write into `config/includes.chroot/usr/local/bin/lsblk`.
+- `ai-mount` uses `lsblk -P` key/value parsing because raw columns drop unmounted devices with empty fields; explicit-only mount.
+- `ai-vm` uses session libvirt so no root/system daemon is needed; system libvirt still available via `ai-vm start`.
+- Hosted QEMU smoke fails clearly if KVM is absent instead of accepting TCG.
 
 ## 6. Active Blockers
-- Full image build/signed ISO assembly requires explicit build consent and isolated Debian 13 environment.
-- End-to-end Secure Boot QEMU/hardware validation not run; UKI creation not implemented; MOK enrollment requires machine firmware.
-- Phase 1 helpers committed and pushed as 7b2d211; GitHub Actions CI run 52387578682 passed.
+- Full image build/ISO assembly requires explicit build consent and isolated Debian 13 environment; not run.
+- Git push not performed (no push approval after local changes).
+- Hosted CI for local changes not run.
+- End-to-end signed Secure Boot/UKI/MOK, boot-mode/override signing, persistence/boot QEMU acceptance not validated.
+- Debian snapshot gaps: Hyprland/Qubes/Android Emulator/NDK/mock/catalyst noted as known issues.
 
 ## 7. Pending Work
-- Commit 7b2d211 pushed to origin/main; CI passed. No release/build workflow dispatched.
-- Phase 1 remaining: UKI generation, signed boot overrides (IPv6/MAC), non-Secure-Boot reduced-assurance reporting, boot menu modes (Ephemeral/Persistent/Snapshot/Rescue/Wipe), write-usb.sh, full build-image/verify-release/write-usb integration, end-to-end signed build + QEMU/hardware validation.
-- Later phases 2–6 remain per `ROADMAP.md`.
+- Review/commit local WIP; ask user whether to push and/or build with `scripts/build/run-in-build-env.sh`.
+- Verify runtime tests in CI and full image build; validate QEMU direct/UEFI smoke (KVM runner) with new checks.
+- Continue roadmap: Phase 1 signed UKI/overrides/reduced-assurance/write-usb; Phase 2 auto-lock/vault fish hook/NODE_OPTIONS/context menus/ai-stick verify-backup/Tailscale; Phase 3 netns/nftables/providers; Phase 4 full GUI/tray/context menus/apps; Phase 5 guest lifecycle/sample builds; Phase 6 gates/hardware.
 
 ## 8. Full Context Dump
-- Verification passed: bash -n, shellcheck -S warning, both test scripts, yamllint changed workflows, Python YAML parse, docs `--check .` (`CHECK OK (1 dir(s))`), `audit-secrets.sh --tracked`, `audit-secrets.sh --history`.
-- Test outputs: 5 Phase 1 helper assertions passed; 2 assemble-iso assertions passed (signed path includes verity p7s + 2 sbsign + MOK media + cfg flag; unsigned path omits p7s/flag but keeps MOK cert).
-- No container/image build, ISO assembly, partition, mount, or USB write executed.
+- Offline verification passed: bash -n (filtered shell files), shellcheck -S warning, py_compile, YAML parse, yamllint (only pre-existing document-start/truthy warnings), `test-phase1-helpers.sh`, `test-assemble-iso.sh`, `test-runtime-helpers.sh`, `audit-secrets.sh --tracked/--history`, docs `--check .` (`CHECK OK (1 dir(s))`), doc-zone equality diff empty.
+- `test-runtime-helpers.sh` passed all assertions: vault lifecycle, DNS print/validation, chooser add, ai-run direct, ai-mount list, wallpaper list/set, ai-boot-setup default deny + persistent/IPv6/MAC overrides, ai-vm check/create/android status.
+- `yaml` inline yamllint-disable comments added to `qemu-smoke.yml` concurrency group/env lines; line 107 wrapped.
+- No image build, ISO assembly, container run, partition, mount, USB write, or push performed.
 
 ## 9. Next Agent Handoff Message
-Read `PROJECT_CONTEXT.md` and this file; check `git status`/log. Do not run a build or push without explicit user approval. Next Phase 1 work: implement UKI creation/boot menu modes and end-to-end signed assembly validation in an isolated environment after consent; first confirm whether to push the local commit to trigger CI.
+Read `PROJECT_CONTEXT.md` and this file; check `git status --short` and review diffs. Ask user: (1) approve committing local WIP, (2) approve pushing to origin/main to run CI, (3) approve isolated image build/QEMU smoke. Before any build, ensure `scripts/build/run-in-build-env.sh` uses the pinned Debian 13 container and note Docker/Podman availability; do not run destructive storage or USB commands without separate explicit consent.

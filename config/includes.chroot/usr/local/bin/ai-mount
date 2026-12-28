@@ -1,0 +1,60 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Explicit storage mount UX: list detected devices, mount/unmount only on request.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+
+ACTION="${1:-list}"
+shift || true
+ai_have lsblk || ai_die "lsblk is required"
+
+list_devices() {
+  printf '%-24s %-8s %-18s %-8s %s\n' DEVICE FSTYPE LABEL SIZE MOUNTPOINT
+  while IFS= read -r line; do
+    [[ "$line" =~ ^NAME=\"([^\"]*)\"\ FSTYPE=\"([^\"]*)\"\ LABEL=\"([^\"]*)\"\ SIZE=\"([^\"]*)\"\ MOUNTPOINT=\"([^\"]*)\" ]] || continue
+    name="${BASH_REMATCH[1]}"; fstype="${BASH_REMATCH[2]}"; label="${BASH_REMATCH[3]}"
+    size="${BASH_REMATCH[4]}"; mountpoint="${BASH_REMATCH[5]}"
+    [[ "$name" == /* ]] || continue
+    [[ "$fstype" == "" || "$fstype" == "swap" ]] && continue
+    printf '%-24s %-8s %-18s %-8s %s\n' "$name" "${fstype:--}" "${label:--}" "$size" "${mountpoint:--}"
+  done < <(lsblk -Ppo NAME,FSTYPE,LABEL,SIZE,MOUNTPOINT)
+}
+
+use_udisks() {
+  local action="$1" dev="$2"
+  shift 2
+  if ai_have udisksctl; then
+    udisksctl "$action" -b "$dev" "$@"
+  else
+    ai_have "$action" || ai_die "neither udisksctl nor $action available"
+    "$action" "$dev" "$@"
+  fi
+}
+
+case "$ACTION" in
+  list)
+    list_devices
+    ;;
+  mount)
+    dev="${1:?usage: ai-mount mount <device> [--ro]}"
+    [[ "$dev" =~ ^/dev/[A-Za-z0-9._/-]+$ ]] || ai_die "invalid device path: $dev"
+    [[ -b "$dev" ]] || ai_die "not a block device: $dev"
+    [[ -n "$(findmnt -nr -o TARGET --source "$dev" 2>/dev/null || true)" ]] && ai_die "already mounted: $dev"
+    if [[ "${2:-}" == "--ro" ]]; then
+      use_udisks mount "$dev" -o ro
+    else
+      use_udisks mount "$dev"
+    fi
+    ai_log "mounted $dev (explicit user action)"
+    ;;
+  unmount)
+    dev="${1:?usage: ai-mount unmount <device>}"
+    [[ "$dev" =~ ^/dev/[A-Za-z0-9._/-]+$ ]] || ai_die "invalid device path: $dev"
+    use_udisks unmount "$dev"
+    ai_log "unmounted $dev"
+    ;;
+  *) ai_die "usage: ai-mount {list|mount <device> [--ro]|unmount <device>}" ;;
+esac

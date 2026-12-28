@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI Virtual Machines
+Comment=Open VM manager
+Exec=/usr/local/bin/ai-vm manager
+Icon=virtualbox
+Terminal=false
+Categories=System;Emulator;

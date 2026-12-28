@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=AI Pendrive First Login
+Exec=/usr/local/bin/ai-firstboot
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

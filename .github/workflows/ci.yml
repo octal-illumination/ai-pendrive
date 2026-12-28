@@ -17,16 +17,21 @@ jobs:
       - uses: actions/checkout@v7
       - name: Validate shell scripts
         run: |
-          find scripts -name '*.sh' -print0 | while IFS= read -r -d '' f; do
+          while IFS= read -r -d '' f; do
             bash -n "$f"
-          done
+          done < <(find scripts testbed config/includes.chroot/usr/local/bin \
+            config/hooks/live -path '*/__pycache__' -prune -o -type f \
+            \( -name '*.sh' -o -name 'ai-*' -o -name '*.hook.chroot' \) -print0)
       - name: Validate Python scripts
-        run: python3 -m py_compile scripts/*.py scripts/backup/*.py
+        run: |
+          python3 -m py_compile scripts/*.py scripts/build/*.py \
+            scripts/backup/*.py testbed/*.py
       - name: Run secret and personal-path audit
         run: |
           bash scripts/keys/audit-secrets.sh
           bash scripts/keys/audit-secrets.sh --history
-      - name: Run Phase 1 helper tests
+      - name: Run offline helper and assembly tests
         run: |
           bash testbed/test-phase1-helpers.sh
           bash testbed/test-assemble-iso.sh
+          bash testbed/test-runtime-helpers.sh

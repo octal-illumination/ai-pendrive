@@ -359,3 +359,20 @@
   **Reason:** Push the approved Phase 1 helper commit to origin/main.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && GH_TOKEN="$(tr -d '\r\n' < ~/.keys/github)" gh run list --repo octal-illumination/ai-pendrive --limit 5 --json ...`
   **Reason:** Monitor GitHub Actions CI for commit 7b2d211; run 52387578682 completed success.
+
+## 2026-12-29T05:00:41+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -8 && tail -80 logs/SESSION_STATE.md`
+  **Reason:** Resume interrupted WIP and establish current repo/build state.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash testbed/test-runtime-helpers.sh` (plus phase1/assemble tests, bash -n, shellcheck, py_compile, YAML/yamllint)
+  **Reason:** Validate runtime helpers and scripts; fixed ai-run sibling lookup, ai-mount lsblk parsing, ai-boot-setup path overrides, ai-vm check failure, and test stub location.
+- **Command:** `cd /tmp && curl -fsSL .../dists/trixie/{main,contrib,non-free-firmware}/binary-amd64/Packages.xz` and package-list grep loop
+  **Reason:** Validate every core/shared/desktop-xfce/other profile package name against the pinned Debian snapshot index; found/fixed invalid Android packages and unavailable hyprland.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history`
+  **Reason:** Verify tracked and historical content for secrets/personal paths after adding helper/config files.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh ARCHITECTURE.md SPECIFICATION.md HANDBOOK.md TOOLS-AND-APPLICATIONS.md PROJECT_CONTEXT.md ROADMAP.md && bash ~/Projects/scripts/generate-docs-html.sh --check .`
+  **Reason:** Regenerate sanctioned doc HTML siblings and verify pointer/equality checks.
+- **Command:** `yamllint .github/workflows/ci.yml .github/workflows/qemu-smoke.yml && python3 YAML parse check`
+  **Reason:** Validate workflow syntax after CI validation and profile-argument changes; wrapped long lines to eliminate yamllint errors.
+
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git diff --cached --check && bash scripts/keys/audit-secrets.sh --tracked && git commit -m "build: add runtime helpers, boot menu, and virtualization layers"`
+  **Reason:** Commit runtime helpers, boot menu, shared virtualization/build/Android layers, tests, docs/HTML, and logs locally as one logical change; no push executed.

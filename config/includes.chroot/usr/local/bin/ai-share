@@ -1,0 +1,22 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Sharing tools status and launchers (LAN/Bluetooth/USB), no auto-start.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+ACTION="${1:-status}"
+export PATH="$PATH:/usr/sbin:/sbin"
+case "$ACTION" in
+  status)
+    for cmd in kdeconnect-cli bluetoothctl jmtpfs ifuse adb; do
+      if ai_have "$cmd"; then echo "$cmd=available"; else echo "$cmd=missing"; fi
+    done
+    if ai_have bluetoothctl; then bluetoothctl show 2>/dev/null | head -8 || true; fi
+    ;;
+  kdeconnect) exec kdeconnect-cli -l ;;
+  bluetooth) exec bluetoothctl ;;
+  mtp) exec jmtpfs "${1:-$HOME/mtp}" ;;
+  *) ai_die "usage: ai-share {status|kdeconnect|bluetooth|mtp}" ;;
+esac

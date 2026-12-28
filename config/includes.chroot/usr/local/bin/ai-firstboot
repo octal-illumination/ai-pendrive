@@ -1,0 +1,16 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# First-login desktop setup: wallpaper and launcher visibility.
+
+set -euo pipefail
+BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -n "${DISPLAY:-}" && -x "$BIN_DIR/ai-wallpaper" ]]; then
+  "$BIN_DIR/ai-wallpaper" set default.svg >/dev/null 2>&1 || true
+fi
+desktop="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
+mkdir -p "$desktop"
+for app in ai-control.desktop ai-chooser.desktop; do
+  src="/usr/share/applications/$app"
+  [[ -f "$src" && ! -e "$desktop/$app" ]] && cp -- "$src" "$desktop/$app" || true
+done
+chmod +x "$desktop"/ai-*.desktop 2>/dev/null || true

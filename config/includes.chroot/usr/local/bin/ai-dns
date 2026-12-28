@@ -1,0 +1,91 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# DNS policy manager: Quad9 DoH/DoT default; explicit provider/custom/ISP selection.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+
+CONF_DIR="${AI_DNS_CONF_DIR:-/etc/systemd/resolved.conf.d}"
+CONF_FILE="$CONF_DIR/90-ai-dns.conf"
+ACTION="${1:-status}"
+shift || true
+
+dns_for() {
+  case "$1" in
+    quad9) echo "9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net" ;;
+    cloudflare) echo "1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com" ;;
+    google) echo "8.8.8.8#dns.google 8.8.4.4#dns.google" ;;
+    mullvad) echo "194.242.2.2#dns.mullvad.net" ;;
+    nextdns) echo "${2:-}" ;;
+    custom) echo "${2:-}" ;;
+    isp) echo "${2:-}" ;;
+    *) return 1 ;;
+  esac
+}
+
+write_conf() {
+  local profile="$1" servers="$2" tls="$3"
+  [[ "$servers" =~ ^[0-9a-fA-F:.]+(#[-A-Za-z0-9.]+)?([[:space:]]+[0-9a-fA-F:.]+(#[-A-Za-z0-9.]+)?)*$ ]] \
+    || ai_die "invalid resolver address: $servers"
+  mkdir -p "$CONF_DIR"
+  cat > "$CONF_FILE" <<EOF
+[Resolve]
+DNS=$servers
+FallbackDNS=
+Domains=~.
+DNSOverTLS=$tls
+DNSSEC=allow-downgrade
+DNSStubListener=yes
+EOF
+  mkdir -p "$AI_ETC_DIR"
+  printf 'profile=%s\nservers=%s\n' "$profile" "$servers" > "$AI_ETC_DIR/dns.env" 2>/dev/null || true
+  if ai_have systemctl; then
+    systemctl restart systemd-resolved.service >/dev/null 2>&1 || true
+  fi
+  if ai_have resolvectl; then
+    resolvectl flush-caches >/dev/null 2>&1 || true
+  fi
+  ai_log "DNS profile set to $profile ($servers)"
+}
+
+case "$ACTION" in
+  status)
+    if [[ -r "$AI_ETC_DIR/dns.env" ]]; then
+      cat "$AI_ETC_DIR/dns.env"
+    else
+      echo "profile=quad9"
+    fi
+    [[ -r "$CONF_FILE" ]] && grep -E '^(DNS=|DNSOverTLS=|FallbackDNS=)' "$CONF_FILE" || true
+    if ai_have resolvectl; then
+      resolvectl status 2>/dev/null | head -40 || true
+    fi
+    ;;
+  print)
+    profile="${1:-quad9}"; servers="$(dns_for "$profile" "${2:-}")" || ai_die "unknown profile: $profile"
+    echo "DNS=$servers"
+    ;;
+  set)
+    [[ $# -ge 1 ]] || ai_die "usage: ai-dns set <quad9|cloudflare|google|mullvad|nextdns|custom|isp> [address]"
+    profile="$1"; shift
+    if [[ "$(id -u)" -ne 0 ]]; then
+      exec sudo -E "$0" set "$profile" "$@"
+    fi
+    servers="$(dns_for "$profile" "${1:-}")" || ai_die "unknown profile: $profile"
+    [[ -n "$servers" ]] || ai_die "profile $profile requires an explicit address"
+    tls="yes"
+    [[ "$profile" == "custom" || "$profile" == "isp" ]] && tls="no"
+    write_conf "$profile" "$servers" "$tls"
+    ;;
+  test)
+    if ai_have resolvectl; then
+      resolvectl query example.com >/dev/null 2>&1 \
+        && ai_log "DNS resolution OK (configured policy only)" \
+        || ai_die "DNS resolution failed; policy is fail-closed"
+    else
+      getent hosts example.com >/dev/null 2>&1 || ai_die "DNS resolution failed"
+    fi
+    ;;
+  *) ai_die "usage: ai-dns {status|set <profile> [address]|print <profile>|test}" ;;
+esac

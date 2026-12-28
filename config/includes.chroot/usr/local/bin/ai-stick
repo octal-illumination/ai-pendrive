@@ -1,0 +1,26 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Persistence and removable-media helper status.
+
+set -euo pipefail
+BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+ACTION="${1:-status}"
+shift || true
+case "$ACTION" in
+  status)
+    ai_load_state
+    echo "boot_mode=$AI_MODE ipv6=$AI_IPV6 mac=$AI_MAC"
+    "$BIN_DIR/ai-persistence" status
+    lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT 2>/dev/null || true
+    ;;
+  format-persistence)
+    exec "$BIN_DIR/ai-persistence" format "$@"
+    ;;
+  unlock|lock|wipe)
+    exec "$BIN_DIR/ai-persistence" "$ACTION" "$@"
+    ;;
+  *) ai_die "usage: ai-stick {status|format-persistence|unlock|lock|wipe} [ai-persistence options]" ;;
+esac

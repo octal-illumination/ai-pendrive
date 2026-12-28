@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI Pendrive Control Center
+Comment=Control DNS, vault, persistence, browser, and system status
+Exec=/usr/local/bin/ai-control
+Icon=applications-system
+Terminal=false
+Categories=System;

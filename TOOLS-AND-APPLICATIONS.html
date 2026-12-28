@@ -650,8 +650,11 @@ and Windows Compatibility</h2>
 </tr>
 <tr class="even">
 <td>GUI/CLI</td>
-<td>QEMU/KVM, libvirt, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer</td>
-<td>Installed; Windows, Linux, Android, Hackintosh/macOS guests</td>
+<td>QEMU/KVM, libvirt, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer,
+libguestfs-tools, <code>ai-vm</code></td>
+<td>Installed in non-core shared layer;
+<code>ai-vm check/create/list/start/manager</code>;
+Windows/Linux/Android/Hackintosh guests from user media</td>
 </tr>
 <tr class="odd">
 <td>Storage</td>
@@ -667,8 +670,10 @@ GPU-passthrough VM</td>
 </tr>
 <tr class="odd">
 <td>Android guests</td>
-<td>Android-x86/emulator/Waydroid-compatible options</td>
-<td>Installed/chooser; user-supplied media</td>
+<td>Android-x86/emulator/Waydroid-compatible options;
+<code>ai-vm android</code></td>
+<td>QEMU/KVM preinstalled; Google emulator/AVD image added post-boot via
+Android Studio/sdkmanager; user-supplied media</td>
 </tr>
 <tr class="even">
 <td>Remote/optional</td>
@@ -751,43 +756,55 @@ DNSPort</td>
 lldb, strace, ltrace, perf, bpftrace, pahole, sparse, coccinelle,
 checkpatch, cmake, meson, ninja, pkg-config, git, quilt, patch,
 ccache</td>
-<td>Installed planned</td>
+<td>Shared build layer installed (clang/llvm/lld, headers/source,
+sparse, coccinelle, cmake, meson, ninja, gdb, strace, etc.); checkpatch
+script comes with linux-source; perf/bpftrace/ccache optional</td>
 </tr>
 <tr class="even">
 <td>Debian</td>
 <td>dpkg-dev, debhelper, devscripts, debootstrap, sbuild, pbuilder,
 lintian, piuparts</td>
-<td>Installed planned</td>
+<td>Shared build layer installed (debootstrap, mmdebstrap, pbuilder,
+cowbuilder, sbuild, schroot, devscripts, debhelper, quilt, lintian,
+live-build)</td>
 </tr>
 <tr class="odd">
 <td>RPM/Gentoo</td>
 <td>rpmbuild, mock, rpmdevtools; catalyst, Portage/stage tooling
 docs</td>
-<td>Installed/docs; builds in isolated VM/container</td>
+<td>Shared layer installs rpm/rpm2cpio; <code>mock</code> and Gentoo
+catalyst/Portage are not in Debian trixie snapshot and remain
+isolated-builder docs</td>
 </tr>
 <tr class="even">
 <td>Qubes</td>
 <td>Qubes builder/Qubes-builder-v2 tooling in dedicated builder
 VM/container; no dom0 packages on live image</td>
-<td>Documented/isolated</td>
+<td>Documented/isolated; Debian snapshot has no Qubes packages — use
+dedicated Qubes builder VM/container on the Qubes host</td>
 </tr>
 <tr class="odd">
 <td>BSD</td>
 <td>bmake, Clang/LLD, QEMU system emulation, BSD dev notes</td>
-<td>Installed/docs; isolated VMs/containers</td>
+<td>Shared layer installs bmake/Clang/QEMU; isolated VMs/containers</td>
 </tr>
 <tr class="even">
 <td>Languages</td>
 <td>C/C++, Rust, Go, Node 24/pnpm/Bun, Python 3.13/uv/pipx, Ruby,
 PHP/Composer, Lua, Perl, R, .NET, Java Temurin 17/21, Kotlin, Gradle,
 HTML/CSS, SQL/PostgreSQL/MariaDB/SQLite/Redis</td>
-<td>Installed planned</td>
+<td>Installed planned (core+desktop-xfce baseline includes C/C++, Rust,
+Go, Node, Python, Java, Kotlin, Gradle, SQLite)</td>
 </tr>
 <tr class="odd">
 <td>Android</td>
-<td>SDK command-line tools, platform-tools, emulator, build-tools, NDK,
-system images/AVD, repo, adb, fastboot, Android Studio optional</td>
-<td>Installed/chooser; KVM recommended</td>
+<td>SDK command-line tools, platform-tools, build-tools, NDK, system
+images/AVD, emulator, repo, adb, fastboot, Android Studio optional</td>
+<td>Shared android-dev layer installs Debian SDK
+meta/build-tools/platform-tools, adb/fastboot,
+aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin;
+emulator/NDK/modern API images require post-boot Google SDK
+manager/Android Studio; KVM preinstalled</td>
 </tr>
 <tr class="even">
 <td>Apple</td>

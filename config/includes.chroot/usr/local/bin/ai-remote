@@ -1,0 +1,19 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Remote access helper status/launchers.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+ACTION="${1:-status}"
+case "$ACTION" in
+  status)
+    for cmd in rclone ssh remmina vncviewer; do
+      ai_have "$cmd" && echo "$cmd=available" || echo "$cmd=missing"
+    done
+    ;;
+  rclone|ssh|remmina|vncviewer)
+    ai_have "$ACTION" || ai_die "$ACTION is not installed"; exec "$ACTION" ;;
+  *) ai_die "usage: ai-remote {status|rclone|ssh|remmina|vncviewer}" ;;
+esac

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Managed Windows compatibility prefix launcher.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+export WINEPREFIX="${WINEPREFIX:-$HOME/.local/share/ai-compat/wineprefix}"
+ACTION="${1:-status}"
+shift || true
+case "$ACTION" in
+  status)
+    ai_have wine || ai_die "wine is not installed"
+    echo "WINEPREFIX=$WINEPREFIX"
+    wine --version
+    ;;
+  run)
+    [[ $# -gt 0 ]] || ai_die "usage: ai-compat run <exe> [args]"
+    ai_have wine || ai_die "wine is not installed"
+    mkdir -p "$WINEPREFIX"
+    exec wine "$@"
+    ;;
+  prefix)
+    ai_have winecfg || ai_die "winecfg is not installed"
+    mkdir -p "$WINEPREFIX"
+    exec winecfg
+    ;;
+  *) ai_die "usage: ai-compat {status|run <exe> [args]|prefix}" ;;
+esac

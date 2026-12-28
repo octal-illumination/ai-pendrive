@@ -77,9 +77,9 @@ purely AI-generated.</p>
 <p>Portable AI workstation on a signed, encrypted Debian 13 live USB:
 secure-by-default boot, encrypted Btrfs persistence, fail-closed
 per-egress networking, GUI-first control with TUI fallback, universal
-storage, Pi/OpenCode runtimes, browsers, dev toolchains, portable VMs,
-Windows compatibility, and Android development. Platform: Debian
-GNU/Linux x86_64; standalone public GitHub repository.</p>
+storage, Pi/OpenCode runtimes, browsers, dev toolchains, portable
+VMs/Android/SDK, Windows compatibility, and Linux/BSD/ Debian/RPM build
+tooling. Platform: Debian GNU/Linux x86_64; public GitHub repo.</p>
 <h2 id="key-file-map">2. Key File Map</h2>
 <table>
 <colgroup>
@@ -97,26 +97,25 @@ GNU/Linux x86_64; standalone public GitHub repository.</p>
 <tbody>
 <tr class="odd">
 <td><code>ARCHITECTURE.md</code></td>
-<td>Design: components, boot/signing, release pipeline, storage,
-egress/DNS, runtime, apps, VMs</td>
-<td style="text-align: right;">1029</td>
+<td>Design: components, boot/signing, release, storage, egress/DNS,
+runtime, apps, VMs, helper status</td>
+<td style="text-align: right;">1060</td>
 </tr>
 <tr class="even">
 <td><code>SPECIFICATION.md</code></td>
-<td>Requirements, decisions, upstream rules, standards, gates,
-lessons</td>
-<td style="text-align: right;">522</td>
+<td>Requirements, decisions, upstream rules, standards, gates, lessons
+(LL-001..LL-028)</td>
+<td style="text-align: right;">545</td>
 </tr>
 <tr class="odd">
 <td><code>HANDBOOK.md</code></td>
-<td>Current/planned user/developer interface, build/release/storage
-guidance</td>
-<td style="text-align: right;">445</td>
+<td>Current/planned user/developer interface,
+build/release/storage/virtualization guidance</td>
+<td style="text-align: right;">500</td>
 </tr>
 <tr class="even">
 <td><code>TOOLS-AND-APPLICATIONS.md</code></td>
-<td>Categorized planned GUI/TUI app and tool catalog
-(Markdown-readable)</td>
+<td>Categorized planned GUI/TUI app and tool catalog</td>
 <td style="text-align: right;">221</td>
 </tr>
 <tr class="odd">
@@ -133,31 +132,47 @@ override</td>
 <tr class="odd">
 <td><code>scripts/build/run-in-build-env.sh</code>,
 <code>build-rootfs.sh</code></td>
-<td>Pinned container wrapper; live-build rootfs/core bundle builder</td>
-<td style="text-align: right;">47 / 58</td>
+<td>Pinned container wrapper; live-build rootfs/core builder + shared
+profile layer append</td>
+<td style="text-align: right;">47 / 74</td>
 </tr>
 <tr class="even">
-<td><code>scripts/build/assemble-iso.sh</code></td>
-<td>Hybrid ISO assembly; verity sidecars, MOK media, optional boot
-signing/cfg enforcement</td>
-<td style="text-align: right;">114</td>
+<td><code>scripts/build/assemble-iso.sh</code>,
+<code>inject-boot-menu.py</code></td>
+<td>Hybrid ISO assembly; verity/MOK/signing; GRUB boot-mode/override
+menu injection</td>
+<td style="text-align: right;">115 / 90</td>
 </tr>
 <tr class="odd">
-<td><code>scripts/build/make-verity.sh</code>,
-<code>sign-boot.sh</code>, <code>make-persistence.sh</code></td>
-<td>dm-verity/roothash/PKCS7; MOK PE signing + manifest; explicit LUKS2
-integrity + Btrfs formatter</td>
-<td style="text-align: right;">68 / 91 / 98</td>
+<td><code>config/includes.chroot/usr/local/bin/ai-*</code>,
+<code>usr/lib/ai-pendrive/common.sh</code>, <code>etc/</code></td>
+<td>Runtime helpers (vault, dns, net, run, browser, mount, wallpaper,
+chooser, persistence, vm, control, tray) + static
+sysctl/NM/DNS/lightdm/sudoers/units/autostart</td>
+<td style="text-align: right;">32 files</td>
 </tr>
 <tr class="even">
-<td><code>testbed/test-*.sh</code></td>
-<td>Offline Phase 1 helper and assemble-iso stub tests</td>
-<td style="text-align: right;">128 / 123</td>
+<td><code>config/hooks/live/0100-ai-defaults.hook.chroot</code></td>
+<td>Build hook: fish default/config, user groups, sudoers mode, service
+enable/disable</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr class="odd">
+<td><code>profiles/shared/{virtualization,live-build-tooling,android-dev}.list.chroot</code></td>
+<td>Shared layers appended to non-core profiles
+(QEMU/KVM/libvirt/OVMF/swtpm/SPICE, build tooling, Android SDK)</td>
+<td style="text-align: right;">59 / 50 / 21</td>
+</tr>
+<tr class="even">
+<td><code>profiles/desktop-xfce/packages.list.chroot</code></td>
+<td>Full workstation desktop package list (170 packages,
+snapshot-validated)</td>
+<td style="text-align: right;">175</td>
 </tr>
 <tr class="odd">
 <td><code>config/signing/</code>, <code>config/mok/</code></td>
 <td>Public MOK cert/der, Ed25519 release pubkey, manifest/README;
-enrollment media text</td>
+enrollment text</td>
 <td style="text-align: right;">public only</td>
 </tr>
 <tr class="even">
@@ -171,29 +186,16 @@ enrollment media text</td>
 <td style="text-align: right;">generated</td>
 </tr>
 <tr class="even">
-<td><code>scripts/generate-chooser-*</code>,
-<code>scripts/backup/</code></td>
-<td>Chooser generation; external-volume/gdrive backup, restore,
-verification, ETA dashboard</td>
-<td style="text-align: right;">14 scripts</td>
-</tr>
-<tr class="odd">
 <td><code>.github/workflows/</code></td>
-<td>CI, core/profile component builds, release assembly, hosted QEMU
-smoke test</td>
+<td>CI (shell/python/secret/offline tests), core/profile builds, release
+assembly, hosted QEMU smoke</td>
 <td style="text-align: right;">5 workflows</td>
 </tr>
-<tr class="even">
-<td><code>testbed/*.py</code></td>
-<td>QEMU smoke coordinator/harnesses: direct serial, OVMF UEFI
-screenshots, firmware discovery</td>
-<td style="text-align: right;">291</td>
-</tr>
 <tr class="odd">
-<td><code>scripts/keys/</code>, <code>scripts/ci/</code></td>
-<td>Local key generation/secret audit/backup; runner cleanup, release
-API/signing/mirror helpers</td>
-<td style="text-align: right;">11 scripts</td>
+<td><code>testbed/test-*.sh</code>, <code>testbed/*.py</code></td>
+<td>Offline tests (phase1, assemble, runtime) and QEMU direct/UEFI smoke
+harnesses</td>
+<td style="text-align: right;">128 / 129 / 101 / ~360</td>
 </tr>
 <tr class="even">
 <td><code>scripts/fetch-image.sh</code>,
@@ -202,137 +204,164 @@ API/signing/mirror helpers</td>
 <td style="text-align: right;">220</td>
 </tr>
 <tr class="odd">
-<td><code>assets/wallpapers/</code>, <code>logs/</code></td>
-<td>Shared wallpaper folder (README); project ledgers and runtime log
-subdirs</td>
+<td><code>assets/wallpapers/default.svg</code>,
+<code>README.md</code></td>
+<td>Shared wallpaper folder consumed by all desktop/WM profiles</td>
 <td style="text-align: right;">live</td>
+</tr>
+<tr class="even">
+<td><code>runtime/</code>, <code>providers/</code>, <code>auto/</code>,
+<code>docs/research/</code></td>
+<td>Target-layout scaffolds (current helpers live under
+<code>config/includes.chroot/</code>)</td>
+<td style="text-align: right;">scaffold</td>
 </tr>
 </tbody>
 </table>
-<p>Remaining directories (<code>auto/</code>,
-<code>config/{package-lists,includes.chroot,hooks,scripts}/</code>,
-<code>runtime/</code>, <code>providers/</code>, <code>profiles/</code>,
-<code>docs/research/</code>) are scaffolded; minimal live-build core
-config and Phase 1 helpers exist; full image/runtime source is
-planned.</p>
 <h2 id="architecture-summary">3. Architecture Summary</h2>
-<p>Debian 13 live USB with UEFI Secure Boot chain (shim/GRUB/UKI),
-dm-verity root, and LUKS2 authenticated-encrypted Btrfs persistence.
-Egress uses per-session nftables namespaces (Proton, RiseupVPN, Tor,
-WARP, <code>tor+vpn</code>, <code>vpn+tor</code>, direct, airgap;
-Tailscale installed but boot-disabled); DNS defaults to Quad9 DoH/DoT,
-never automatic ISP/DHCP, with UI/text overrides. GUI/control-center/
-tray/context menus are primary with full TUI/CLI fallback. Desktops:
-Xfce default, KDE Plasma Wayland, Sway, Hyprland; shared wallpapers in
-<code>assets/wallpapers/</code>. Storage is visible but never
-auto-mounted. QEMU/KVM VMs use user-supplied media on user-mounted
-storage; Wine/Proton/Bottles/Lutris provide compatibility layers. See
-<code>ARCHITECTURE.md</code> and
-<code>TOOLS-AND-APPLICATIONS.md</code>.</p>
-<h2 id="database-data-layer">4. Database / Data Layer</h2>
-<p>No application database. Persistence is LUKS2 + Btrfs with
-<code>@</code>/<code>@home</code>/<code>@state</code>/
-<code>@snapshots</code> subvolumes (formatter exists, integration
-pending); encrypted vault for credentials; immutable dm-verity
-ISO/rootfs; VM disks on user-mounted storage.</p>
+<p>Debian 13 live USB. Boot includes injected GRUB modes
+(Ephemeral/Persistent/ Snapshot/Rescue/Wipe) and IPv6/MAC overrides;
+<code>ai-boot-setup</code> writes
+<code>/run/ai-pendrive/boot.env</code>, enforces IPv6 deny-by-default
+sysctls, and sets NetworkManager MAC policy; static defaults ship in
+<code>config/includes.chroot/etc/</code>. Persistence uses LUKS2
+authenticated integrity + Btrfs (<code>ai-persistence</code> and
+<code>make-persistence.sh</code>); dm-verity sidecars/MOK signing stay
+optional for local signed builds. Runtime helpers implement vault, DNS,
+direct/airgap/Tor/VPN egress wrappers, run/browser, mount, wallpaper,
+chooser, control, shells, VM and compat wrappers. Non-core profiles
+layer QEMU/KVM/libvirt/OVMF/swtpm/SPICE;
+<code>dev</code>/<code>android</code>/<code>desktop-*</code> add build
+tooling and Android SDK. See <code>ARCHITECTURE.md</code> and
+<code>TOOLS-AND-APPLICATIONS.md</code>. ## 4. Database / Data Layer</p>
+<p>No application database. Persistence is LUKS2 + Btrfs
+(<code>@</code>, <code>@home</code>, <code>@state</code>,
+<code>@snapshots</code>; formatter and runtime helper exist, full ISO
+integration pending); encrypted vault for credentials (OpenSSL AES-256,
+session material only under <code>$XDG_RUNTIME_DIR</code>); dm-verity
+sidecars for rootfs when signed locally; VM disks on user-mounted
+storage only.</p>
 <h2 id="build-state">5. Build State</h2>
 <ul>
-<li><strong>Minimal core 0.1.0</strong> built by GitHub Actions from
-<code>live-build</code> skeleton; full runtime/security layers and other
-profiles pending. Build env: <code>build-env/</code>, Debian snapshot
-<code>20261227T000000Z</code>, pinned base digest, shared container
-wrapper.</li>
-<li>Phase 1 helpers (dm-verity, MOK signing, LUKS2/Btrfs formatter,
-assembly wiring) implemented locally with offline stub tests; no signed
-local ISO rebuilt yet.</li>
-<li>Published <code>v0.1.0-core</code>
-(https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core):
-direct ISO <code>ai-pendrive-0.1.0-core-amd64.iso</code> (963,864,576 B,
-SHA256
+<li><strong>Minimal core 0.1.0</strong> published:
+<code>v0.1.0-core</code> direct ISO
+<code>ai-pendrive-0.1.0-core-amd64.iso</code> (963,864,576 B, SHA256
 <code>282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842</code>),
-signed metadata verified locally; assembly run <code>52154907010</code>;
-draft <code>build-0.1.0-core</code>.</li>
-<li>Releases publish direct when &lt;=1900 MiB, otherwise
-<code>&lt;1.9 GiB</code> chunks; signing stays local
-(<code>secrets/</code>, backed up to
-<code>gdrive-crypt:ai-pendrive/credentials/</code>). No partition/VM
-image, USB write, or physical target exists/was written.</li>
-<li>Local build host (2026-12-27): Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB
-RAM, no <code>/dev/kvm</code>, ~17G home, ~72G volatile root, rootful
-podman, no <code>swtpm</code>.</li>
+signed metadata verified; assembly run <code>52154907010</code>.
+Published ISO predates current runtime helpers and virtualization
+layers.</li>
+<li>Build env: <code>build-env/</code> pinned Debian snapshot
+<code>20261227T000000Z</code>, pinned base digest; shared container
+wrapper. All core/desktop/shared package names were validated against
+the pinned snapshot <code>Packages</code> indices (except currently
+unavailable <code>hyprland</code> in desktop-hyprland skeleton).</li>
+<li>Latest pushed commit <code>52f3b69</code>; Phase 1 helpers commit
+<code>7b2d211</code>; CI run <code>52387578682</code> passed. Local
+commit on main (not pushed): runtime helper suite, boot menu injection,
+shared virtualization/build/Android profile layers, <code>ai-vm</code>
+enhancements, docs/HTML/log updates; CI not yet run for it.</li>
+<li>Releases publish direct &lt;=1900 MiB else chunks; local-only
+signing with <code>secrets/</code> backup to
+<code>gdrive-crypt:ai-pendrive/credentials/</code>.</li>
+<li>Local build host: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no
+<code>/dev/kvm</code>, rootful podman, no <code>swtpm</code>; no
+partition/VM/USB writes performed.</li>
 </ul>
 <h2 id="active-features">6. Active Features</h2>
 <ul>
-<li>Core docs/HTML siblings, tools catalog, chooser assets, scaffold,
-wallpaper folder, backup tooling, key tooling, repo hygiene, release
-pipeline, streaming verified fetch, and gdrive release mirror
-exist.</li>
-<li>Phase 1 helpers: <code>make-verity.sh</code> (live-boot sidecars),
-<code>sign-boot.sh</code> (PE/COFF MOK signing + manifest),
-<code>make-persistence.sh</code> (explicit LUKS2 integrity + Btrfs
-subvolumes), <code>assemble-iso.sh</code> wiring (public MOK media,
-signed local artifacts/verity, enforcement cfg flag; unsigned hosted
-path preserved), <code>build-rootfs.sh</code> UEFI Secure Boot enable,
-<code>config/mok/ENROLL.txt</code>.</li>
-<li>QEMU smoke harness supports direct-kernel serial and OVMF/UEFI
-screenshots; hosted workflow downloads/verifies release, runs
-direct/UEFI/all, OCRs UEFI screenshots, uploads artifacts. Hosted run
-<code>52191057618</code> passed on KVM (<code>v0.1.0-core</code>):
-direct checks true, UEFI 7 nonblank PNGs, OCR detected
-<code>debian login: user (automatic login)</code>; local UEFI run
-incomplete. Dispatch via <code>repository_dispatch</code>
-<code>qemu-smoke</code> because token lacks
-<code>actions:write</code>.</li>
+<li>Core docs/HTML, catalog/chooser, scaffold, backup/key tooling,
+release pipeline, streaming verified fetch, gdrive mirror, secret/path
+audits.</li>
+<li>Phase 1 helpers (verity, boot signing, persistence formatter) +
+assembly wiring + offline tests; boot-menu injection +
+<code>ai-boot-setup</code>.</li>
+<li>Runtime helpers: <code>ai-vault</code>, <code>ai-dns</code>,
+<code>ai-run</code>, <code>ai-net</code> (direct/airgap/tor/ vpn
+minimal), <code>ai-mount</code>, <code>ai-wallpaper</code>,
+<code>ai-chooser</code>, <code>ai-control</code> Zenity/ TUI subset,
+<code>ai-tray</code>, <code>ai-shell</code>,
+<code>ai-persistence</code>, <code>ai-stick</code>,
+<code>ai-boot-setup</code>, <code>ai-firstboot</code>,
+<code>ai-agent</code>, <code>ai-app</code>, <code>ai-browser</code>,
+<code>ai-share</code>, <code>ai-compat</code>, <code>ai-vm</code>
+(check/list/start/stop/manager/create/android),
+<code>ai-remote</code>.</li>
+<li>Snapshot-validated package layers: full desktop-xfce (incl. Xfce,
+apps, virtualization, build/Android tooling); shared virtualization for
+all non-core profiles; shared build/Android for dev/android/desktop-*;
+hook configures fish default, user groups, sudoers, service
+enable/disable.</li>
+<li>QEMU smoke: direct serial checks expanded (boot state, IPv6/DNS,
+airgap, LUKS2/Btrfs format/unlock/lock, profile package checks,
+virtualization/Android) and UEFI OCR; hosted runner KVM is required for
+acceptance. Offline helper tests: <code>test-phase1-helpers.sh</code>,
+<code>test-assemble-iso.sh</code>, <code>test-runtime-helpers.sh</code>
+(wired into CI).</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
-<p>Ordered work is in <code>ROADMAP.md</code>: 0. Back up local signing
-material to <code>gdrive-crypt:ai-pendrive/credentials/</code> (done;
-rerun after rotation). 1. Phase 1 — workflows/signing/fetch/minimal core
-build/pinned env done; integrity/signing/persistence helpers + tests
-done; signed UEFI end-to-end build/QEMU validation, UKI creation, boot
-modes, signed IPv6/MAC overrides, write-usb, full image pending. 2.
-Phase 2 — vault, storage mount behavior, fish/bash shells. 3. Phase 3 —
-egress namespaces/providers (both Tor/VPN dirs), DNS policy, Tailscale
-manual. 4. Phase 4 — desktops/window modes, GUI control/context menus,
-chooser/wallpapers, browsers, comms/docs/media, sharing/remote desktop,
-AI runtime, app manager. 5. Phase 5 — QEMU/KVM VMs, Wine/Proton
-compatibility, dev/Android/Linux/BSD/distro toolchains. 6. Phase 6 —
-QEMU and physical hardware verification gates; hosted QEMU smoke passed
-(<code>52191057618</code>), local UEFI run incomplete.</p>
+<ol type="1">
+<li>Build/verify new ISO with runtime helpers + shared layers; signed
+local assembly, UKI/GRUB signing, MOK enrollment, non-SB
+reduced-assurance report.</li>
+<li>Complete boot modes (snapshot/wipe/rescue behavior, signed
+overrides), <code>write-usb.sh</code>/<code>verify-release.sh</code>
+end-to-end.</li>
+<li>Phase 2 remaining: vault auto-lock, vault-aware fish hooks,
+conditional <code>NODE_OPTIONS</code>, file-manager click/right-click
+mount integration, <code>ai-stick</code> verify/backup, Tailscale
+install/manual start.</li>
+<li>Phase 3 egress: nftables/kill-switch namespaces,
+Proton/Riseup/WARP/Tor-over- VPN/VPN-over-Tor, provider DNS, leak-test
+QEMU validation.</li>
+<li>Phase 4 desktop/GUI/tray/context menus, full chooser application,
+remaining apps/browsers/comms/remote desktop, per-egress browser
+isolation validation.</li>
+<li>Phase 5 remaining: full <code>ai-vm</code> guest
+lifecycle/storage/GPU passthrough, NDK/AVD/emulator images (post-boot
+via Google SDK), Qubes builder notes, Gentoo catalyst/Portage notes,
+sample ecosystem builds.</li>
+<li>Phase 6 QEMU/leak/build gates and hardware validation.</li>
+</ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
-<li>Published <code>v0.1.0-core</code> is minimal, unsigned, and not
-hardware-validated; runtime tools and most <code>HANDBOOK.md</code>
-commands remain planned.</li>
-<li>Signed Secure Boot path is wired in scripts but not built/booted
-end-to-end; live-build boots kernel/initrd directly (no UKI creation
-yet); hosted releases omit signatures/enforcement. Enforcement needs
-local signed build + MOK enroll.</li>
-<li>Open decisions (<code>SPECIFICATION.md</code> §2.4): desktop/theme
-and chooser defaults, MOK enrollment UX, RiseupVPN and VPN-over-Tor QEMU
-validation, fish tweaks, Android acceleration, additional
-providers/harnesses, VM/Hackintosh validation.</li>
-<li>VPN-over-Tor needs TCP transport; unsupported configs fail closed.
-Hackintosh needs compatible hardware/KVM and Apple licensing; no OS
-media supplied.</li>
+<li>Published <code>v0.1.0-core</code> is minimal, unsigned, predates
+runtime helpers and virtualization layers, and is not
+hardware-validated.</li>
+<li>Signed Secure Boot path wired in scripts but not built/booted
+end-to-end; no UKI creation yet; injected boot menu/overrides are not
+signed/enforced; hosted releases omit signatures/enforcement.</li>
+<li>Debian trixie snapshot lacks <code>hyprland</code> (desktop-hyprland
+skeleton currently unbuildable), Qubes packages (use isolated Qubes
+builder VM/container), and Android Emulator/NDK/modern platform images
+(install post-boot via Android Studio/<code>sdkmanager</code>);
+<code>mock</code>, <code>checkpatch</code>, <code>catalyst</code> also
+absent (documented isolated-builder procedures).</li>
+<li>Runtime helpers are minimal/partial: <code>ai-net</code> lacks
+nftables/kill-switch and full providers; <code>ai-vault</code> lacks
+auto-lock; <code>ai-control</code> lacks full pages/SNI tray/context
+menus; <code>ai-chooser</code> add creates desktop entry, not package
+install;
+<code>ai-share</code>/<code>ai-compat</code>/<code>ai-remote</code> are
+launcher/status wrappers; <code>ai-vm</code> <code>create</code> uses
+qemu:///session and user-supplied ISO (no GPU passthrough).</li>
 <li>Fish suggestions (conditional Node heap, vault key hook) not
 implemented.</li>
-<li>UEFI smoke OCR is a boot-text heuristic, not a graphical/hardware
-test.</li>
+<li>UEFI smoke OCR is a boot-text heuristic, not graphical/hardware
+test; hosted KVM requirement now enforced.</li>
 </ul>
 <h2 id="connected-targets">9. Connected Targets</h2>
 <ul>
-<li>Build host: Debian 13 isolated VM/container (planned, not
-connected). Local: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no
-<code>/dev/kvm</code>, rootful podman, <code>swtpm</code> absent.</li>
-<li>Emulator/test: QEMU 9.2.4 + <code>edk2-ovmf</code> (TCG only);
-hosted QEMU smoke on <code>ubuntu-24.04</code> runners (KVM verified run
-<code>52191057618</code>, TCG fallback).</li>
+<li>Build host: Debian 13 isolated VM/container (not connected). Local:
+Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no <code>/dev/kvm</code>,
+rootful podman, no <code>swtpm</code>.</li>
+<li>Emulator/test: host qemu-system-x86_64 present (TCG only); hosted
+QEMU smoke on <code>ubuntu-24.04</code> runners requiring KVM (verified
+run <code>52191057618</code>).</li>
 <li>Physical USB/device: none attached or written. Remote Mac: none
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-29T02:40:00+05:30 — build agent (Phase 1 helpers, assembly
-wiring, docs/tests)</p>
+<p>2026-12-29T05:05:00+05:30 — build agent (runtime helpers, boot menu,
+shared virtualization/build/Android layers, ai-vm, docs/tests)</p>
 </body>
 </html>

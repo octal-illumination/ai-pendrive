@@ -1,0 +1,11 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Shell selector: fish default, bash fallback, rescue shell.
+
+set -euo pipefail
+case "${1:---fish}" in
+  --fish) [[ -x /bin/fish ]] && exec fish -l || exec bash -l ;;
+  --bash) exec bash -l ;;
+  --rescue) exec bash --norc --noprofile ;;
+  *) echo "usage: ai-shell [--fish|--bash|--rescue]" >&2; exit 2 ;;
+esac

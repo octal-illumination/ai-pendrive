@@ -8,12 +8,14 @@
 This handbook describes the current and planned user/developer interface. The
 architecture, specification, roadmap, scaffold, chooser assets, backup tooling,
 signing-key tooling, pinned Debian 13 build environment, minimal `live-build`
-core configuration, Phase 1 integrity/signing helpers, and chunked GitHub-release
-pipeline exist. The published `v0.1.0-core` release is a minimal unsigned core
-baseline built on hosted GitHub runners; runtime tools, end-to-end signed UEFI
-boot validation, LUKS2 partitioning/write-USB flow, and boot modes remain
-**not implemented yet**. Commands marked **(planned)** are the intended
-interface and will be implemented in later roadmap phases.
+core configuration, Phase 1 integrity/signing helpers, chunked GitHub-release
+pipeline, runtime `ai-*` helper sources, and non-core virtualization/build/
+Android package layers exist. The published `v0.1.0-core` release predates
+these helpers and remains a minimal unsigned core baseline built on hosted
+GitHub runners. End-to-end signed UEFI validation, full boot-menu/secure-
+override enforcement, persistence/Secure-Boot QEMU gates, and complete GUI/tray
+parity remain incomplete. Commands marked **(planned)** describe the full
+target interface; the implemented helper subset is listed below.
 
 ## Build and Write the Image (Developer)
 
@@ -89,8 +91,10 @@ sudo bash scripts/build/make-persistence.sh --target out/persist.img \
 `make-persistence.sh` refuses missing destructive confirmation, targets under
 256 MiB, ambiguous block devices, mounted targets, and non-root runs; it never
 auto-guesses a device or auto-mounts external storage. Offline stub tests run
-via `bash testbed/test-phase1-helpers.sh` and
-`bash testbed/test-assemble-iso.sh`.
+via `bash testbed/test-phase1-helpers.sh`,
+`bash testbed/test-assemble-iso.sh`, and
+`bash testbed/test-runtime-helpers.sh` (vault, DNS, chooser, run, mount,
+wallpaper, boot setup, and VM helper).
 
 ### Building and releasing with limited local disk
 
@@ -227,32 +231,82 @@ If Secure Boot is enabled and the project certificate is not yet trusted:
 5. If the image is tampered with or option overrides are unsigned, boot must
    refuse or report failure rather than silently downgrade.
 
-### Boot modes (planned)
+### Boot modes (menu entries and runtime helper)
+
+`scripts/build/inject-boot-menu.py` injects AI Pendrive entries into staged
+GRUB configs for Ephemeral (default), Persistent, Snapshot, Rescue, and Wipe,
+plus IPv6/MAC override entries. `ai-boot-setup` reads `ai.mode=`, `ai.ipv6=`,
+and `ai.mac=` from `/proc/cmdline`, writes `/run/ai-pendrive/boot.env`,
+applies IPv6 deny/override sysctls, and configures NetworkManager MAC policy.
+`ai-persistence` implements explicit format/unlock/lock and read-only bind mode
+for Snapshot. Rescue and Wipe entries currently set only the mode/systemd
+target: Wipe never erases automatically and still requires explicit
+`--yes-destroy` confirmation. Signed override/UKI enforcement and end-to-end
+mode validation in QEMU remain pending.
 
 - **Ephemeral** — no persistent writes; RAM-only session.
 - **Persistent** — unlock LUKS2 encrypted Btrfs persistence, normal workstation.
-- **Snapshot** — boot persistent data read-only or as a temporary snapshot layer.
-- **Rescue** — minimal recovery shell/tools; encrypted persistence available.
+- **Snapshot** — mount persistent data read-only for the session.
+- **Rescue** — multi-user target with recovery tools; encrypted persistence
+  available after manual unlock.
 - **Wipe** — explicit, heavily confirmed erase of persistence (never default).
 
 ### Security defaults and boot overrides
 
-- IPv6 is **blocked by default in all modes**. Enable it only through the signed
-  boot menu option.
-- Wi-Fi/Ethernet MAC is randomized by default. Select the signed stable/permanent
-  MAC boot option only when needed.
-- Unsigned boot parameters are ignored by the signed Secure Boot configuration.
+- IPv6 is **blocked by default in all modes** by
+  `/etc/sysctl.d/90-ai-ipv6.conf` and `ai-boot-setup`. Enable per boot only via
+  the IPv6 override menu entry (`ai.ipv6=1`).
+- Wi-Fi/Ethernet MAC is randomized by default through
+  `/etc/NetworkManager/conf.d/90-ai-defaults.conf`; stable/permanent MAC is a
+  per-boot override (`ai.mac=stable|permanent`).
+- DNS defaults to Quad9 DoH/DoT through
+  `/etc/systemd/resolved.conf.d/90-ai-dns.conf`; NetworkManager uses
+  systemd-resolved and never DHCP/ISP DNS.
+- The injected menu entries and overrides are not yet signed/enforced by a UKI
+  or verified GRUB config; that remains a Phase 1 security gate.
 
 ## Daily Use
 
 ### Shells
 
-- fish is the default interactive shell using the current fish profile.
-- bash is the fallback shell and rescue shell (`ai-shell` planned option).
+- fish is the default interactive shell: the live-build hook sets
+  `DSHELL=/bin/fish`, writes the skeleton fish config, and updates an existing
+  `user` account; bash remains the fallback.
+- `ai-shell` selects `--fish` (default, falls back to bash), `--bash`, or
+  `--rescue` (`bash --norc --noprofile`).
 - Planned fish tweaks: conditional `NODE_OPTIONS` heap size, vault-aware provider
   key loading, no plaintext keys by default.
 
-### Runtime commands (planned interface)
+### Runtime commands (implemented helper subset and planned interface)
+
+Runtime helper sources live in `config/includes.chroot/usr/local/bin/ai-*` with
+shared `/usr/lib/ai-pendrive/common.sh`; state defaults to `/run/ai-pendrive`.
+Offline coverage lives in `testbed/test-runtime-helpers.sh`.
+
+Implemented helper subset (minimal/partial where noted):
+
+- `ai-vault init|unlock|lock|status|list|get|add|remove|env` — OpenSSL AES-256
+  encrypted vault; session material only in `$XDG_RUNTIME_DIR/ai-vault`
+  (auto-lock pending).
+- `ai-dns status|print|set|test` — Quad9 default; Cloudflare, Google, Mullvad,
+  NextDNS, custom, explicit ISP profiles; state in `/etc/ai-pendrive/dns.env`.
+- `ai-boot-setup`, `ai-persistence-autostart`, `ai-persistence
+  status|format|unlock|lock|wipe` — boot state, IPv6/MAC policy, explicit
+  LUKS2/Btrfs persistence actions with `--device` and `--yes-destroy`.
+- `ai-mount list|mount <dev> [--ro]|unmount <dev>` — explicit user mount only,
+  never auto-mounts.
+- `ai-net up direct|airgap|tor|vpn:<provider>`, `down`, `status`, `import-vpn`,
+  `test-dns`, `test-leak` — minimal provider/netns implementation; full
+  nftables/kill-switch hardening remains planned.
+- `ai-run --egress <profile> -- <cmd>`, `ai-browser` (per-egress profile dir),
+  `ai-agent status|env`, `ai-app`, `ai-chooser open|list|add`,
+  `ai-wallpaper list|set|cycle`.
+- `ai-control` (current Zenity/TUI subset), `ai-tray` status/launcher,
+  `ai-shell`, `ai-firstboot`, `ai-share` status/launchers, `ai-stick`
+  status/persistence wrappers, `ai-vm` (see virtualization section), and
+  `ai-compat status|run|prefix`.
+
+The full planned interface follows:
 
 | Command | Purpose |
 |---|---|
@@ -296,6 +350,11 @@ must never run automatically at boot.
 
 ### GUI control, context menus and DNS
 
+- Current `ai-control` implements a small Zenity/TUI menu for browser/Tor
+  browser launch, DNS profile selection, vault init/unlock/lock/status,
+  persistence status/unlock/lock, device listing, chooser, wallpaper cycle,
+  and status. The complete page set, `ai-tray` SNI/panel integration, and
+  desktop/file-manager context menus remain planned.
 - Everything in the command table is reachable through `ai-control` pages,
   `ai-tray` menus, and right-click context menus (desktop, file manager, device
   icons, images, documents, media, archives). TUI/CLI is the complete fallback.
@@ -322,6 +381,44 @@ must never run automatically at boot.
 - Windows apps: launch with Wine/Proton/Bottles/Lutris via `ai-compat`; use a
   GPU-passthrough VM for stronger isolation. No Windows/macOS/Android media is
   bundled.
+
+### Virtualisation and live-build testing
+
+Every non-core profile now layers `profiles/shared/virtualization.list.chroot`:
+QEMU/KVM (`qemu-system-x86`, ARM/RISC-V/misc, `qemu-utils`, `qemu-user`),
+libvirt (`libvirt-daemon-system`, clients, QEMU driver, default network),
+`virt-manager`, `virtinst`, `virt-viewer`, SPICE (`spice-client-gtk`,
+`spice-vdagent`), UEFI (`ovmf`, `ovmf-ia32`), `swtpm`/`swtpm-tools`,
+`libguestfs-tools`/`guestfish`, `osinfo-db`, `libosinfo-bin`, `dnsmasq-base`,
+`bridge-utils`, `xorriso`, `mtools`, `squashfs-tools`, and disk tools.
+`libvirtd` is disabled at boot; start it only on user action with
+`ai-vm start`.
+
+`dev`, `android`, and `desktop-*` profiles also append
+`profiles/shared/live-build-tooling.list.chroot` and `android-dev.list.chroot`:
+Linux/Debian build tooling (`build-essential`, clang/LLVM/LLD, kernel headers
+and `linux-source`, `debootstrap`, `mmdebstrap`, `pbuilder`, `sbuild`,
+`live-build`, `rpm`, `bmake`, `sparse`, `coccinelle`, GRUB/syslinux live-build
+tools) and Android SDK/build tools (`android-sdk`,
+`android-sdk-build-tools`, `android-sdk-platform-tools`, `adb`, `fastboot`,
+`gradle`, `kotlin`, `default-jdk`, `android-udev-rules`).
+Debian's snapshot does not ship the proprietary Google Android Emulator, NDK,
+or modern API platform images; SDK command-line tools are installed and the
+emulator/AVD/system image can be added post-boot via Android Studio or
+`sdkmanager`. `ai-vm android status|start <avd>` reports KVM readiness, lists
+AVDs when `emulator` is installed, and fails clearly when it is missing.
+Qubes dom0/builder packages are not available in Debian trixie and are never
+installed in the live image; use a dedicated Qubes builder VM/container on the
+Qubes host, with the generic Debian/RPM/QEMU tooling above for guest builds.
+
+`ai-vm check` reports KVM, QEMU, libvirt, virt-install, virt-manager,
+virt-viewer, swtpm, and OVMF readiness. `ai-vm create --name <vm> --iso <path>
+[--memory 4096] [--vcpus 2] [--disk-size 20G] [--dir <already-mounted-storage>]`
+launches a user-supplied Linux/Windows/Android/Qubes ISO from local or
+user-mounted storage with QEMU/KVM, UEFI/OVMF, virtio disk/network, and SPICE;
+it never auto-mounts or relocates storage. `ai-vm list|start|stop|manager`
+manage libvirt only on explicit user action. Full guest validation, NDK/AVD
+images, and Qubes-specific build notes remain pending Phase 5 items.
 
 ### Documents, images, media, communication and editors
 
@@ -378,7 +475,9 @@ context-menu actions, and `ai-tray` SNI/StatusNotifier fallback.
 - **No auto-mount.** All detected storage appears in the file manager/device
   list unmounted. Click/primary action mounts read-write (with LUKS passphrase
   prompt if needed); right-click offers `Mount read-only`, `Mount read-write`,
-  `Unmount`, and share actions. `ai-mount`/`ai-stick` are TUI fallbacks.
+  `Unmount`, and share actions. Current `ai-mount` implements explicit `list`,
+  `mount <dev> [--ro]`, and `unmount <dev>` in TUI/CLI; file-manager
+  click/right-click integration and `ai-stick verify/backup` remain pending.
 - VM disks and large data can live on internal pendrive, external drives, or a
   second pendrive when space is available, but only after the user mounts it.
 - Sharing uses context menu or `ai-share`; Bluetooth/Wi-Fi/LAN/USB listeners
@@ -441,5 +540,9 @@ or standard `systemctl`) and optionally enable persistence only if intended.
   is not supported. iPhone Bluetooth file transfer is limited; use Wi-Fi/USB.
 - Windows and Android guest media are user-supplied; GPU passthrough depends on
   hardware/IOMMU support.
-- No image, runtime tools, or build scripts exist yet; this handbook is the
-  approved planned interface and will be updated as each roadmap phase lands.
+- The published `v0.1.0-core` ISO predates the runtime helpers and virtual-
+  isation/build package layers; full signed Secure Boot, boot modes, egress
+  providers, GUI/tray parity, and hardware validation remain incomplete.
+- Debian trixie snapshot has no `hyprland`, Qubes, or Android Emulator/NDK
+  packages; those require external/user-provided sources or isolated builder
+  environments documented above.

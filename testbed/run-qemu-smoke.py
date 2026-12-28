@@ -14,6 +14,7 @@ from qemu_uefi_smoke import uefi
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--iso", type=Path, default=Path("out/ai-pendrive-0.1.0-core-amd64.iso"))
+    parser.add_argument("--profile", default="core")
     parser.add_argument("--mode", choices=("direct", "uefi", "all"), default="direct")
     parser.add_argument("--sha256", help="optional expected ISO SHA-256")
     parser.add_argument("--boot-timeout", type=int, default=420)
@@ -31,7 +32,7 @@ def main():
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_dir = Path("logs/run") / f"qemu-smoke-{stamp}"
     run_dir.mkdir(parents=True, exist_ok=True)
-    result = {"iso": str(args.iso), "run_dir": str(run_dir)}
+    result = {"iso": str(args.iso), "run_dir": str(run_dir), "profile": args.profile}
     if args.mode in ("direct", "all"):
         result["direct"] = direct(args, run_dir)
     if args.mode in ("uefi", "all"):

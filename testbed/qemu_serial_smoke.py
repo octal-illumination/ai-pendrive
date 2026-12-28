@@ -8,8 +8,9 @@ import subprocess
 import time
 from pathlib import Path
 
+from qemu_direct_checks import build_command, evaluate
+
 QEMU = "qemu-system-x86_64"
-TOOLS = "fish vim git jq curl cryptsetup btrfs parted lsblk lspci lsusb sudo".split()
 
 
 def choose_accel(requested):
@@ -60,11 +61,14 @@ def stop(proc):
 
 
 def direct(args, run_dir):
-    """Boot the ISO kernel/initrd with serial console and verify core tools."""
+    """Boot the ISO kernel/initrd with serial console and verify tools/security."""
     work = run_dir / "extract"
     work.mkdir()
     for name in ("live/vmlinuz", "live/initrd.img"):
         subprocess.run(["bsdtar", "-xf", str(args.iso), "-C", str(work), name], check=True)
+    persist = run_dir / "persist.img"
+    with persist.open("wb") as fh:
+        fh.truncate(1024 ** 3)
     accel = choose_accel(getattr(args, "accel", "auto"))
     cpu = qemu_cpu(accel)
     print(f"Direct acceleration: {accel} ({cpu})")
@@ -74,6 +78,7 @@ def direct(args, run_dir):
         "-cpu", cpu, "-m", "4096", "-smp", "4",
         "-kernel", str(work / "live/vmlinuz"), "-initrd", str(work / "live/initrd.img"),
         "-append", "boot=live components console=ttyS0", "-cdrom", str(args.iso),
+        "-drive", f"if=virtio,format=raw,file={persist}",
         "-display", "none", "-serial", "stdio", "-monitor", "none", "-nic", "user,model=e1000",
     ], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     buf = ""
@@ -88,28 +93,13 @@ def direct(args, run_dir):
         proc.stdin.write(b"stty -echo\n")
         proc.stdin.flush()
         buf, pos = wait_for(proc, log, buf, r"[$#] $", 30, pos)
-        cmd = (
-            "echo __AI_SMOKE_BEGIN__\nid\ngrep -E '^(PRETTY_NAME|VERSION_CODENAME)=' /etc/os-release\n"
-            "uname -r\ncat /proc/cmdline\nfindmnt -n -o FSTYPE,SOURCE /\n"
-            "mount | grep -E 'squashfs|overlay' || true\n"
-            "export PATH=\"$PATH:/usr/sbin:/sbin\"\n"
-            "for c in " + " ".join(TOOLS) + '; do command -v "$c" || echo "MISSING:$c"; done\n'
-            "ip -br addr\n"
-            "nmcli device status\n"
-            "echo __AI_SMOKE_END__\n"
-        )
-        proc.stdin.write(cmd.encode())
+        proc.stdin.write(build_command(getattr(args, "profile", "core")).encode())
         proc.stdin.flush()
-        buf, _ = wait_for(proc, log, buf, r"(?:^|\r)__AI_SMOKE_END__\r?$", 240, pos)
+        buf, _ = wait_for(proc, log, buf, r"(?:^|\r)__AI_SMOKE_END__\r?$", 420, pos)
         out = re.search(
             r"(?:^|\r)__AI_SMOKE_BEGIN__\r?\n(.*?)(?:^|\r)__AI_SMOKE_END__\r?$", buf, re.M | re.S
         ).group(1)
-        checks = {
-            "debian_trixie": "VERSION_CODENAME=trixie" in out,
-            "live_cmdline": "boot=live" in out,
-            "live_rootfs": "overlay" in out or "squashfs" in out,
-            "all_core_tools": "MISSING:" not in out,
-        }
+        checks = evaluate(out, getattr(args, "profile", "core"))
         (run_dir / "direct-output.txt").write_text(out)
         return checks
     finally:

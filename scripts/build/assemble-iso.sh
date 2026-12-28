@@ -34,6 +34,7 @@ STAGE="$WORK_DIR/iso"
 mkdir -p "$STAGE/live"
 cp -a -- "$CORE_DIR/boot/." "$STAGE/"
 cp -- "$PROFILE_DIR/rootfs.squashfs" "$STAGE/live/filesystem.squashfs"
+python3 "$ROOT/scripts/build/inject-boot-menu.py" "$STAGE"
 
 SIGN_CERT="$ROOT/config/signing/boot-signing-cert.pem"
 SIGN_DER="$ROOT/config/signing/boot-signing-cert.der"

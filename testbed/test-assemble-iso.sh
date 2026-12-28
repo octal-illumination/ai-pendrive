@@ -17,7 +17,7 @@ pass() { printf 'TEST OK: %s\n' "$*"; }
 PROJ="$TMP/proj"
 mkdir -p "$PROJ/scripts/build" "$PROJ/config/signing" "$PROJ/config/mok" \
   "$PROJ/secrets/signing" "$PROJ/secrets/credentials"
-cp "$ROOT/scripts/build/"{common.sh,assemble-iso.sh,make-verity.sh,sign-boot.sh} \
+cp "$ROOT/scripts/build/"{common.sh,assemble-iso.sh,make-verity.sh,sign-boot.sh,inject-boot-menu.py} \
   "$PROJ/scripts/build/"
 cp "$ROOT/config/mok/ENROLL.txt" "$PROJ/config/mok/"
 printf 'dummy-cert\n' > "$PROJ/config/signing/boot-signing-cert.pem"
@@ -106,7 +106,13 @@ for f in live/filesystem.squashfs.verity live/filesystem.squashfs.roothash \
 done
 grep -q 'dm-verity-enforce-roothash-signature' "$TEST_LOG.cfg" \
   || fail "signed build did not enforce verity root-hash signature"
-pass "assemble-iso adds verity sidecars, MOK media, signed boot artifacts, and cfg enforcement"
+for mode in Ephemeral Persistent Snapshot Rescue Wipe; do
+  grep -q "AI Pendrive - $mode" "$TEST_LOG.cfg" \
+    || fail "boot menu missing mode: $mode"
+done
+grep -q 'ai.ipv6=1' "$TEST_LOG.cfg" || fail "boot menu missing IPv6 override"
+grep -q 'ai.mac=stable' "$TEST_LOG.cfg" || fail "boot menu missing stable MAC override"
+pass "assemble-iso adds verity sidecars, MOK media, signed boot artifacts, boot menu, and cfg enforcement"
 
 rm -f "$PROJ/secrets/signing/boot-signing.key"
 : > "$TEST_LOG"
