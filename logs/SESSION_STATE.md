@@ -36,10 +36,10 @@ Phase 1 integrity/signing/persistence helper scripts and assembly wiring impleme
 ## 6. Active Blockers
 - Full image build/signed ISO assembly requires explicit build consent and isolated Debian 13 environment.
 - End-to-end Secure Boot QEMU/hardware validation not run; UKI creation not implemented; MOK enrollment requires machine firmware.
-- No push performed in this step; push/CI run requires explicit go-ahead per Linux Rule 7 / consent policy.
+- Phase 1 helpers committed and pushed as 7b2d211; GitHub Actions CI run 52387578682 passed.
 
 ## 7. Pending Work
-- Commit done locally; monitor CI after any push.
+- Commit 7b2d211 pushed to origin/main; CI passed. No release/build workflow dispatched.
 - Phase 1 remaining: UKI generation, signed boot overrides (IPv6/MAC), non-Secure-Boot reduced-assurance reporting, boot menu modes (Ephemeral/Persistent/Snapshot/Rescue/Wipe), write-usb.sh, full build-image/verify-release/write-usb integration, end-to-end signed build + QEMU/hardware validation.
 - Later phases 2–6 remain per `ROADMAP.md`.
 

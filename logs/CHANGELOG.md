@@ -185,3 +185,7 @@
 - Added offline stub tests `testbed/test-phase1-helpers.sh` and `testbed/test-assemble-iso.sh`; wired both into `.github/workflows/ci.yml`.
 - Updated `ARCHITECTURE.md`, `SPECIFICATION.md` (LL-027), `HANDBOOK.md`, `ROADMAP.md`, and `PROJECT_CONTEXT.md`; regenerated their HTML siblings via workspace docs generator.
 - Verified `bash -n`, `shellcheck -S warning`, YAML parse, yamllint clean on changed workflows, docs `--check`, both offline test suites, and repository secret/path audits. No full image build, ISO assembly, partition, mount, or USB write was run.
+
+## 2026-12-29T02:49:58+05:30 — Phase 1 helpers pushed; CI passed
+- Pushed `7b2d211` to `origin/main`; GitHub Actions CI run `52387578682` completed success.
+- Updated session state to record push and CI result.
