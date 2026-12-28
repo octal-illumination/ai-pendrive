@@ -163,3 +163,10 @@
 ## 2026-12-28T05:39:53+05:30 — CI validation of QEMU smoke documentation update
 - Push of docs commit `4858800` triggered CI run 52192716286; validate job completed success.
 - Recorded final successful run details in `logs/SESSION_STATE.md`; committed log sync.
+
+
+## 2026-12-28T23:41:53+05:30 — Add pinned isolated Debian 13 build environment
+- Added `build-env/Containerfile` (digest-pinned Debian 13 base with build toolchain), `build-env/SNAPSHOT` (`20261227T000000Z`), and `build-env/debian.sources.in` (snapshot main/updates/security).
+- Added `scripts/build/run-in-build-env.sh` to build/cache the pinned image and run local/CI commands inside it; `build-rootfs.sh` now passes snapshot mirrors to `lb config`; `config/apt/apt.conf` permits pinned snapshot Release files after expiry.
+- Updated `build-core.yml` and `build-profiles.yml` to use the shared wrapper (and wrapped long YAML lines), plus HANDBOOK, SPECIFICATION, ARCHITECTURE, PROJECT_CONTEXT, and ROADMAP checkbox; regenerated HTML siblings.
+- Verified bash syntax, shellcheck, yamllint, YAML parse, docs HTML check, and secret/personal-path audits. No container build/image build was executed without explicit build consent.

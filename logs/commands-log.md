@@ -293,3 +293,31 @@
 - **Reason:** Confirm current repo state, workflows, and testbed files before answering status questions.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add logs/commands-log.md logs/Action-History.md && git commit -m "logs: record core pipeline status Q&A"`
 - **Reason:** Record the status query and command evidence per Rules 9 and 10.
+
+## 2026-12-28T23:41:53+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -6 && find . -maxdepth 3 ... | sort`
+- **Reason:** Inspect repository state, recent commits, and top-level file layout before selecting the next Phase 1 task..
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && wc -l scripts/build/*.sh scripts/build-image.sh .github/workflows/*.yml ... && cat config/package-lists/core.list.chroot && sed -n '1,200p' .github/workflows/build-core.yml`
+- **Reason:** Review build scripts, workflows, and package lists before editing the build environment..
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && date -Iseconds && sed -n '270,330p' SPECIFICATION.md && sed -n '1,160p' config/signing/README.md && cat .gitignore`
+- **Reason:** Confirm build/packaging requirements and ignore rules..
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && grep -nEi 'build env|snapshot|snapshot.debian|Containerfile|Dockerfile|debian 13|pinned|reproduc' SPECIFICATION.md ARCHITECTURE.md HANDBOOK.md | sed -n '1,160p'`
+- **Reason:** Locate build-environment and snapshot requirements in project docs..
+- **Command:** `curl status checks for snapshot.debian.org trixie/security Release timestamps`
+- **Reason:** Verify candidate Debian snapshot timestamps and repository paths before pinning them..
+- **Command:** `curl Release header checks for snapshot dates`
+- **Reason:** Confirm trixie, updates, and security snapshot Releases are valid..
+- **Command:** `git clone --depth=1 https://salsa.debian.org/live-team/live-build.git /tmp/live-build && grep ... live-build scripts`
+- **Reason:** Check live-build mirror options and config/apt/apt.conf support upstream..
+- **Command:** `curl Docker Hub registry manifest digest for debian:trixie-slim`
+- **Reason:** Obtain the immutable base image digest for the build-env Containerfile..
+- **Command:** `chmod +x scripts/build/run-in-build-env.sh && bash -n ... && shellcheck ... && static checks && yamllint ... && generate-docs-html.sh ... && --check && audit-secrets.sh`
+- **Reason:** Run post-modification syntax, lint, doc, and secret audits..
+- **Command:** `nl -ba workflow files`
+- **Reason:** Inspect reported yamllint long-line warnings for correction..
+- **Command:** `yamllint ... && generate-docs-html.sh PROJECT_CONTEXT.md && --check && audit-secrets.sh && git status --short`
+- **Reason:** Re-run validation after wrapping workflow lines and updating line counts..
+- **Command:** `yamllint -d relaxed workflows && bash -n ... && shellcheck ... && YAML parse && docs --check && audits`
+- **Reason:** Confirm all static validation is clean after final edits..
+- **Command:** `git add -A && git commit -m 'build: add pinned Debian 13 build environment' && git push origin main`
+- **Reason:** Commit and push the approved Phase 1 build-environment implementation for CI validation..

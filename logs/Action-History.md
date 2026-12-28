@@ -244,3 +244,11 @@ so all github actionns and kvm done? anything pending? ALso Is this ISO everythi
 
 #### Verbatim Output Response
 Answered: GitHub Actions core build/release and hosted KVM QEMU smoke passed for the minimal core; full profiles are not built and the local host lacks KVM. Summarized pending roadmap phases and clarified that v0.1.0-core is a minimal Debian live-build smoke/foundation ISO, not the full discussed AI workstation.
+
+
+## 2026-12-28T23:41:53+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Implemented the next unchecked Phase 1 item: added a pinned isolated Debian 13 build environment (`build-env/Containerfile`, `SNAPSHOT`, snapshot apt sources), shared `scripts/build/run-in-build-env.sh`, snapshot mirrors in `build-rootfs.sh`, and `config/apt/apt.conf`; updated both component workflows and project docs/roadmap/HTML. Verified syntax, shellcheck, yamllint, docs --check, and repository audits. Committed and pushed; no full image build run yet.

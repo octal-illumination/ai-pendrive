@@ -100,19 +100,19 @@ repository.</p>
 <td><code>ARCHITECTURE.md</code></td>
 <td>Design: components, boot/signing, release pipeline, storage,
 egress/DNS, runtime, apps, VMs</td>
-<td style="text-align: right;">1010</td>
+<td style="text-align: right;">1018</td>
 </tr>
 <tr class="even">
 <td><code>SPECIFICATION.md</code></td>
 <td>Requirements, decisions, upstream rules, standards, gates,
 lessons</td>
-<td style="text-align: right;">500</td>
+<td style="text-align: right;">512</td>
 </tr>
 <tr class="odd">
 <td><code>HANDBOOK.md</code></td>
 <td>Current/planned user/developer interface, build/release/storage
 guidance</td>
-<td style="text-align: right;">391</td>
+<td style="text-align: right;">407</td>
 </tr>
 <tr class="even">
 <td><code>TOOLS-AND-APPLICATIONS.md</code></td>
@@ -123,81 +123,97 @@ guidance</td>
 <tr class="odd">
 <td><code>PROJECT_CONTEXT.md</code></td>
 <td>This state snapshot</td>
-<td style="text-align: right;">~150</td>
+<td style="text-align: right;">~161</td>
 </tr>
 <tr class="even">
 <td><code>ROADMAP.md</code></td>
 <td>Implementation phases, completion criteria, acceptance gates</td>
-<td style="text-align: right;">172</td>
+<td style="text-align: right;">174</td>
 </tr>
 <tr class="odd">
+<td><code>build-env/</code></td>
+<td>Pinned Debian 13 build container, snapshot timestamp, snapshot apt
+sources</td>
+<td style="text-align: right;">3 files</td>
+</tr>
+<tr class="even">
+<td><code>config/apt/apt.conf</code></td>
+<td>Snapshot-friendly apt settings for build chroot and container</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td><code>scripts/build/run-in-build-env.sh</code></td>
+<td>Build/enter pinned Debian 13 container for local and CI builds</td>
+<td style="text-align: right;">47</td>
+</tr>
+<tr class="even">
 <td><code>config/signing/</code></td>
 <td>Public MOK cert, Ed25519 release pubkey, signing manifest +
 README</td>
 <td style="text-align: right;">4 files</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>secrets/</code></td>
 <td>Gitignored local private keys and generated passphrases</td>
 <td style="text-align: right;">local only</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>config/chooser/applications.{html,csv,xlsx}</code></td>
 <td>Interactive catalog and machine/spreadsheet chooser assets</td>
 <td style="text-align: right;">generated</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>scripts/generate-chooser-*</code></td>
 <td>Regenerate chooser HTML/CSV/XLSX from catalog</td>
 <td style="text-align: right;">3 files</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>scripts/backup/</code></td>
 <td>Chunked external-volume copy/verify, resumable gdrive upload/verify,
 restore, ETA dashboard</td>
 <td style="text-align: right;">11 scripts</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>.github/workflows/</code></td>
 <td>CI, core/profile component builds, release assembly, hosted QEMU
 smoke test</td>
 <td style="text-align: right;">5 workflows</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>testbed/run-qemu-smoke.py</code></td>
 <td>QEMU smoke coordinator: direct/UEFI/all modes, acceleration
 selection, run directory</td>
 <td style="text-align: right;">47</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>testbed/qemu_serial_smoke.py</code></td>
 <td>Direct-kernel serial boot and core-tool smoke test</td>
 <td style="text-align: right;">117</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>testbed/qemu_uefi_smoke.py</code></td>
 <td>OVMF/UEFI boot, firmware discovery, boot-key entry, screenshot
 capture</td>
 <td style="text-align: right;">127</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>scripts/keys/</code>, <code>scripts/ci/</code></td>
 <td>Local key generation/secret audit/backup; runner cleanup, release
 API/signing/mirror helpers</td>
 <td style="text-align: right;">11 scripts</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>scripts/fetch-image.sh</code>,
 <code>scripts/fetch-stream-repo.sh</code></td>
 <td>Fetch/verify/reassemble or stream-verify GitHub release assets</td>
 <td style="text-align: right;">220</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>assets/wallpapers/</code></td>
 <td>Shared wallpaper folder consumed by all desktop/WM profiles</td>
 <td style="text-align: right;">README</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>logs/</code></td>
 <td>CHANGELOG, Audit, Action-History, commands-log, output/research,
 SESSION_STATE ledgers</td>
@@ -211,8 +227,9 @@ SESSION_STATE ledgers</td>
 <code>config/scripts/</code>, <code>runtime/</code>,
 <code>providers/</code>, <code>profiles/</code>, and
 <code>docs/research/</code> are scaffolded; <code>testbed/</code>
-contains the QEMU smoke harness. live-build image/runtime source files
-are still planned.</p>
+contains the QEMU smoke harness. The pinned build environment and
+minimal live-build core configuration exist; full image/runtime source
+files are still planned.</p>
 <h2 id="architecture-summary">3. Architecture Summary</h2>
 <p>Signed Debian 13 live image on USB. UEFI Secure Boot chain
 (shim/GRUB/UKI), dm-verity read-only root, LUKS2 authenticated encrypted
@@ -243,7 +260,11 @@ external media.</p>
 <ul>
 <li>Current image build: <strong>minimal core 0.1.0 built on GitHub
 Actions</strong> from the <code>live-build</code> core skeleton; full
-runtime/security layers and other profiles remain pending.</li>
+runtime/security layers and other profiles remain pending. Build
+environment is defined in <code>build-env/</code> with Debian snapshot
+<code>20261227T000000Z</code>, pinned base image digest, and shared
+<code>scripts/build/run-in-build-env.sh</code> wrapper used by local
+builds and both component workflows.</li>
 <li>Published release <code>v0.1.0-core</code>
 (https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core):
 direct ISO <code>ai-pendrive-0.1.0-core-amd64.iso</code> (963,864,576 B,
@@ -297,8 +318,9 @@ the available fine-grained token lacks <code>actions:write</code>.</li>
 <code>gdrive-crypt:ai-pendrive/credentials/</code> (done at setup; rerun
 after key rotation).</li>
 <li>Phase 1 — build/signing pipeline and boot foundation
-(workflows/signing/fetch/minimal core build done; signed UEFI chain,
-dm-verity, LUKS2 partitioning, boot modes, full image pending).</li>
+(workflows/signing/fetch/minimal core build/pinned build environment
+done; signed UEFI chain, dm-verity, LUKS2 partitioning, boot modes, full
+image pending).</li>
 <li>Phase 2 — vault, storage mount behavior, fish/bash shells.</li>
 <li>Phase 3 — egress namespaces/providers (both Tor/VPN dirs), DNS
 policy, Tailscale manual.</li>
@@ -350,7 +372,7 @@ Actions runners (KVM available and verified in run
 builds: none configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-28T05:34:00+05:30 — build agent (QEMU smoke run 52191057618
-passed; UEFI harness fix)</p>
+<p>2026-12-28T13:40:00+05:30 — build agent (pinned Debian 13 build
+environment and snapshot config added)</p>
 </body>
 </html>

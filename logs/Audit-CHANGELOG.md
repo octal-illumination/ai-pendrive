@@ -91,3 +91,10 @@
 ## 2026-12-28T05:37:33+05:30 — Hosted QEMU smoke success audit
 - Run 52191057618 passed on hosted `ubuntu-24.04` with KVM; workflow permissions remain read-only (`contents: read`), no signing secrets used, and artifacts contain only QEMU/OCR smoke output.
 - Verified UEFI screenshots show the Debian live system login on tty1 rather than the boot menu; OCR guard now rejects menu-only text.
+
+
+## 2026-12-28T23:41:53+05:30 — Pinned build environment audit
+- Build env base image digest pinned; Debian snapshot timestamp pinned to a verified snapshot date; apt sources use snapshot main/updates/security with Debian archive keyring verification.
+- No signing keys or passphrases are copied into the build container; CI remains keyless and local signing stays outside hosted workflows.
+- Snapshot Release expiry checks disabled only for pinned snapshot apt inputs; build commands still run in an isolated privileged Debian 13 container, not on the host.
+- No container build, image build, USB write, mount, or partition action performed in this step.

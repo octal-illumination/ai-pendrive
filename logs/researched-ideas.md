@@ -27,3 +27,12 @@ Status: [Complete]
 2. **Why the search was done:** User proposed public repo for unlimited standard minutes and gdrive-crypt for secret/large-artifact storage; feasibility and key-security boundaries needed confirmation.
 3. **Summary of Findings:** Public standard runners: free/unlimited, 4 vCPU/16 GB/14 GB SSD, 6 h/job, 20 concurrent; private Free: $12/month compute + 500 MB artifacts. Releases: up to 1000 assets, <2 GiB each, no total/bandwidth cap. `gdrive-crypt:` accessible via rclone (no local mount present; no ai-pendrive folder yet). Monolithic full image is risky on 14 GB disk; use split component/profile jobs, runner cleanup, direct split Release uploads, local final assembly/signing. Private keys/credentials must never enter public repo or public CI.
 4. **Final Decision & Rationale:** Yes with caveats. Plan split workflows + modular scripts, local signing/publish, public cert/minisign pubkey in repo, private keys in gitignored `secrets/`, age-encrypted archive in `gdrive-crypt:ai-pendrive/credentials/`, image chunks in `gdrive-crypt:ai-pendrive/images/`. Awaiting explicit consent and passphrase/public/gdrive confirmations.
+
+
+## 2026-12-28T23:41:53+05:30 — Debian snapshot pinning for live-build and container build environment
+Status: [Complete]
+
+1. **What was asked / The Problem:** Pin the isolated Debian 13 build environment and live-build inputs to a reproducible Debian snapshot.
+2. **Why the search was done:** Need correct live-build mirror/config options and valid snapshot repositories for trixie, updates, and security.
+3. **Summary of Findings:** Debian snapshot `20261227T000000Z` serves trixie, trixie-updates, and trixie-security with signed Releases; live-build supports `--mirror-bootstrap`, `--mirror-chroot`, `--mirror-chroot-security` and copies `config/apt/apt.conf` into the build chroot; snapshot security Release files expire, so `Acquire::Check-Valid-Until "false"` is needed for pinned builds.
+4. **Final Decision & Rationale:** Pin the container base digest and snapshot timestamp in `build-env/`, share `config/apt/apt.conf` between container and live-build, and route local/CI builds through one wrapper so both paths use identical inputs.

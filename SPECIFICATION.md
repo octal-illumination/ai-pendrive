@@ -283,6 +283,11 @@ distros/ai-pendrive/
 
 - Build only inside an isolated Debian 13 VM/container with explicit user
   approval for any build execution; never on the host directly.
+- Build environment definition lives in `build-env/`: `Containerfile` pins the
+  Debian 13 base image digest and build tooling, and `SNAPSHOT` pins the Debian
+  snapshot timestamp (`20261227T000000Z` initially). `scripts/build/run-in-build-env.sh`
+  is the shared local/CI entrypoint; `config/apt/apt.conf` disables expired
+  Release checks for pinned snapshots.
 - Use Debian snapshot pinning, recorded package versions, and generated SBOM.
 - Build/release interface and user steps live in `HANDBOOK.md`; release
   pipeline helpers exist, while live-build image configuration remains planned.

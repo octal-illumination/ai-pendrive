@@ -15,12 +15,15 @@ VMs, Windows compatibility, and Android development. Platform: Debian GNU/Linux 
 
 | Path | Responsibility | Approx lines |
 |---|---|---:|
-| `ARCHITECTURE.md` | Design: components, boot/signing, release pipeline, storage, egress/DNS, runtime, apps, VMs | 1010 |
-| `SPECIFICATION.md` | Requirements, decisions, upstream rules, standards, gates, lessons | 500 |
-| `HANDBOOK.md` | Current/planned user/developer interface, build/release/storage guidance | 391 |
+| `ARCHITECTURE.md` | Design: components, boot/signing, release pipeline, storage, egress/DNS, runtime, apps, VMs | 1018 |
+| `SPECIFICATION.md` | Requirements, decisions, upstream rules, standards, gates, lessons | 512 |
+| `HANDBOOK.md` | Current/planned user/developer interface, build/release/storage guidance | 407 |
 | `TOOLS-AND-APPLICATIONS.md` | Categorized planned GUI/TUI app and tool catalog (Markdown-readable) | 221 |
-| `PROJECT_CONTEXT.md` | This state snapshot | ~150 |
-| `ROADMAP.md` | Implementation phases, completion criteria, acceptance gates | 172 |
+| `PROJECT_CONTEXT.md` | This state snapshot | ~161 |
+| `ROADMAP.md` | Implementation phases, completion criteria, acceptance gates | 174 |
+| `build-env/` | Pinned Debian 13 build container, snapshot timestamp, snapshot apt sources | 3 files |
+| `config/apt/apt.conf` | Snapshot-friendly apt settings for build chroot and container | 4 |
+| `scripts/build/run-in-build-env.sh` | Build/enter pinned Debian 13 container for local and CI builds | 47 |
 | `config/signing/` | Public MOK cert, Ed25519 release pubkey, signing manifest + README | 4 files |
 | `secrets/` | Gitignored local private keys and generated passphrases | local only |
 | `config/chooser/applications.{html,csv,xlsx}` | Interactive catalog and machine/spreadsheet chooser assets | generated |
@@ -38,7 +41,8 @@ VMs, Windows compatibility, and Android development. Platform: Debian GNU/Linux 
 Remaining directories `auto/`, `config/package-lists/`, `config/includes.chroot/`,
 `config/hooks/`, `config/scripts/`, `runtime/`, `providers/`, `profiles/`, and
 `docs/research/` are scaffolded; `testbed/` contains the QEMU smoke harness.
-live-build image/runtime source files are still planned.
+The pinned build environment and minimal live-build core configuration exist;
+full image/runtime source files are still planned.
 
 ## 3. Architecture Summary
 
@@ -70,7 +74,10 @@ content live in persistence or user-mounted external media.
 
 - Current image build: **minimal core 0.1.0 built on GitHub Actions** from the
   `live-build` core skeleton; full runtime/security layers and other profiles
-  remain pending.
+  remain pending. Build environment is defined in `build-env/` with Debian
+  snapshot `20261227T000000Z`, pinned base image digest, and shared
+  `scripts/build/run-in-build-env.sh` wrapper used by local builds and both
+  component workflows.
 - Published release `v0.1.0-core` (https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.1.0-core):
   direct ISO `ai-pendrive-0.1.0-core-amd64.iso` (963,864,576 B, SHA256
   `282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842`), signed
@@ -112,7 +119,7 @@ content live in persistence or user-mounted external media.
 Ordered work is in `ROADMAP.md`:
 
 0. Back up local signing material to `gdrive-crypt:ai-pendrive/credentials/` (done at setup; rerun after key rotation).
-1. Phase 1 — build/signing pipeline and boot foundation (workflows/signing/fetch/minimal core build done; signed UEFI chain, dm-verity, LUKS2 partitioning, boot modes, full image pending).
+1. Phase 1 — build/signing pipeline and boot foundation (workflows/signing/fetch/minimal core build/pinned build environment done; signed UEFI chain, dm-verity, LUKS2 partitioning, boot modes, full image pending).
 2. Phase 2 — vault, storage mount behavior, fish/bash shells.
 3. Phase 3 — egress namespaces/providers (both Tor/VPN dirs), DNS policy, Tailscale manual.
 4. Phase 4 — desktops/window modes, GUI control/context menus, chooser/wallpapers, browsers, comms/docs/media, sharing/remote desktop, AI runtime, app manager.
@@ -151,4 +158,4 @@ Ordered work is in `ROADMAP.md`:
 
 ## 10. Last Updated
 
-2026-12-28T05:34:00+05:30 — build agent (QEMU smoke run 52191057618 passed; UEFI harness fix)
+2026-12-28T13:40:00+05:30 — build agent (pinned Debian 13 build environment and snapshot config added)

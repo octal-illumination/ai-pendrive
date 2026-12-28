@@ -16,7 +16,14 @@ is_isolated_build_env || die "build must run inside an isolated Debian 13 VM/con
 require_cmd lb
 
 require_file "$ROOT/config/package-lists/core.list.chroot"
+require_file "$ROOT/config/apt/apt.conf"
+require_file "$ROOT/build-env/SNAPSHOT"
 [[ "$PROFILE" == "core" ]] || require_file "$ROOT/profiles/$PROFILE/packages.list.chroot"
+SNAPSHOT="${AI_PENDRIVE_SNAPSHOT:-$(tr -d '[:space:]' < "$ROOT/build-env/SNAPSHOT")}"
+[[ "$SNAPSHOT" =~ ^[0-9]{8}T[0-9]{6}Z$ ]] \
+  || die "invalid Debian snapshot timestamp: $SNAPSHOT"
+SNAPSHOT_MAIN="https://snapshot.debian.org/archive/debian/$SNAPSHOT/"
+SNAPSHOT_SECURITY="https://snapshot.debian.org/archive/debian-security/$SNAPSHOT/"
 ensure_clean_dir "$WORK_DIR"
 ensure_clean_dir "$BUNDLE_DIR"
 mkdir -p "$WORK_DIR/config" "$WORK_DIR/auto"
@@ -32,6 +39,9 @@ fi
   lb config --distribution trixie --architecture amd64 \
     --binary-images iso-hybrid --mode debian --system live \
     --archive-areas "main contrib non-free-firmware" \
+    --mirror-bootstrap "$SNAPSHOT_MAIN" \
+    --mirror-chroot "$SNAPSHOT_MAIN" \
+    --mirror-chroot-security "$SNAPSHOT_SECURITY" \
     --debian-installer none --bootappend-live "boot=live components"
   lb build
 )

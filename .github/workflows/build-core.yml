@@ -28,8 +28,13 @@ jobs:
         id: meta
         run: |
           version="${{ inputs.version }}"
-          if [[ -z "$version" ]]; then version="${GITHUB_REF_NAME#build-core-}"; fi
-          [[ "$version" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "invalid version: $version" >&2; exit 1; }
+          if [[ -z "$version" ]]; then
+            version="${GITHUB_REF_NAME#build-core-}"
+          fi
+          if [[ ! "$version" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "invalid version: $version" >&2
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Check for existing component release
         id: check
@@ -38,8 +43,10 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           tag="build-${VERSION}-core"
-          if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'manifest.json'; then
-            echo "Component release $tag already has manifest.json; skipping rebuild."
+          if gh release view "$tag" --json assets \
+              --jq '.assets[].name' 2>/dev/null | grep -qx 'manifest.json'; then
+            echo "Component release $tag already has manifest.json;" \
+              "skipping rebuild."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
@@ -49,23 +56,14 @@ jobs:
         env:
           AI_PENDRIVE_ALLOW_RUNNER_CLEANUP: "1"
         run: bash scripts/ci/cleanup-runner.sh
-      - name: Build core bundle in Debian 13 container
+      - name: Build core bundle in pinned Debian 13 container
         if: steps.check.outputs.skip != 'true'
         env:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          docker run --rm --privileged \
-            -e AI_PENDRIVE_BUILD_ENV=1 \
-            -e VERSION="$VERSION" \
-            -v "$GITHUB_WORKSPACE:/work" \
-            -w /work \
-            debian:trixie-slim bash -c '
-              set -euo pipefail
-              apt-get update
-              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-                ca-certificates coreutils python3 live-build debootstrap squashfs-tools tar xorriso zstd xz-utils mtools dosfstools grub-efi-amd64-bin grub-pc-bin syslinux-common isolinux syslinux-efi
-              bash scripts/build/build-component.sh core "$VERSION" /work/out/components
-            '
+          bash scripts/build/run-in-build-env.sh \
+            bash scripts/build/build-component.sh \
+              core "$VERSION" /work/out/components
       - name: Upload component to draft release
         if: steps.check.outputs.skip != 'true'
         env:
@@ -77,7 +75,10 @@ jobs:
           TAG="build-${VERSION}-core"
           DIR="out/components/core/${VERSION}"
           mapfile -t ASSETS < <(bash scripts/ci/release-asset-paths.sh "$DIR")
-          [[ ${#ASSETS[@]} -gt 0 ]] || { echo "no release assets found in $DIR" >&2; exit 1; }
+          if [[ ${#ASSETS[@]} -eq 0 ]]; then
+            echo "no release assets found in $DIR" >&2
+            exit 1
+          fi
           bash scripts/ci/github-release.sh upload "$TAG" \
             "Component build ${VERSION} (core)" \
             "$DIR/manifest.json" "$DIR/SHA256SUMS" "${ASSETS[@]}"

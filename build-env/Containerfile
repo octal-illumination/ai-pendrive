@@ -1,0 +1,35 @@
+# Note: This code is purely AI-generated.
+# Isolated Debian 13 build environment, pinned to a Debian snapshot.
+ARG BASE_IMAGE=debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+FROM ${BASE_IMAGE}
+ARG DEBIAN_SNAPSHOT=20261227T000000Z
+ENV DEBIAN_FRONTEND=noninteractive \
+    AI_PENDRIVE_BUILD_ENV=1 \
+    AI_PENDRIVE_SNAPSHOT=${DEBIAN_SNAPSHOT}
+COPY build-env/debian.sources.in /tmp/debian.sources.in
+COPY config/apt/apt.conf /etc/apt/apt.conf.d/99snapshot.conf
+RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources \
+ && sed -e "s/@SNAPSHOT@/${DEBIAN_SNAPSHOT}/g" /tmp/debian.sources.in \
+      > /etc/apt/sources.list.d/debian.sources \
+ && rm -f /tmp/debian.sources.in \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      coreutils \
+      python3 \
+      live-build \
+      debootstrap \
+      squashfs-tools \
+      tar \
+      xorriso \
+      zstd \
+      xz-utils \
+      mtools \
+      dosfstools \
+      grub-efi-amd64-bin \
+      grub-pc-bin \
+      syslinux-common \
+      isolinux \
+      syslinux-efi \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /work

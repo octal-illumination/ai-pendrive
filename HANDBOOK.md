@@ -7,19 +7,23 @@
 
 This handbook describes the current and planned user/developer interface. The
 architecture, specification, roadmap, scaffold, chooser assets, backup tooling,
-signing-key tooling, minimal `live-build` core configuration, and chunked
-GitHub-release pipeline exist. The minimal core image has been built on hosted
-GitHub runners, assembled, signed locally, and published as `v0.1.0-core`
-(runtime tools, signed UEFI boot, dm-verity, LUKS2 partitioning, and boot modes
-remain **not implemented yet**). Commands marked **(planned)** are the intended
-interface and will be implemented in later roadmap phases.
+signing-key tooling, pinned Debian 13 build environment, minimal `live-build`
+core configuration, and chunked GitHub-release pipeline exist. The minimal core
+image has been built on hosted GitHub runners, assembled, signed locally, and
+published as `v0.1.0-core` (runtime tools, signed UEFI boot, dm-verity, LUKS2
+partitioning, and boot modes remain **not implemented yet**). Commands marked
+**(planned)** are the intended interface and will be implemented in later
+roadmap phases.
 
 ## Build and Write the Image (Developer)
 
 ### Prerequisites
 
 - Debian 13 (trixie) build host inside an isolated VM/container (never build
-  directly on the daily host).
+  directly on the daily host). The container definition lives in `build-env/`:
+  `Containerfile` pins the Debian 13 base digest and build tooling, while
+  `SNAPSHOT` pins the Debian snapshot timestamp used by both the container and
+  live-build mirrors. Enter it with `scripts/build/run-in-build-env.sh`.
 - Root/sudo only inside the isolated build environment.
 - Project signing keys and enrollment certificate available only in that
   environment; never committed to the repository.
@@ -30,10 +34,17 @@ interface and will be implemented in later roadmap phases.
 
 ```bash
 cd the project root
-bash scripts/build-image.sh --profile core --version 0.1.0
+# Build inside the pinned Debian 13 container:
+bash scripts/build/run-in-build-env.sh \
+  bash scripts/build-image.sh --profile core --version 0.1.0
 # Verify release metadata and a downloaded/reassembled ISO:
 bash scripts/verify-release.sh --dir <release-dir> --iso <iso-file>
 ```
+
+To refresh inputs, review and update `build-env/SNAPSHOT` and the pinned base
+image digest in `build-env/Containerfile` in the same change. Hosted workflows
+invoke the same wrapper, so local and CI builds use identical snapshot
+sources.
 
 Current pipeline release artifacts are published directly when the ISO fits
 under the per-asset limit (default 1900 MiB, safely below GitHub's 2 GiB asset

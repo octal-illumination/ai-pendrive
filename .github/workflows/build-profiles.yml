@@ -30,7 +30,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: build-profiles-${{ inputs.version || github.ref_name }}-${{ inputs.profile || 'all' }}
+  group: >-
+    build-profiles-${{ inputs.version || github.ref_name }}-${{
+    inputs.profile || 'all' }}
   cancel-in-progress: false
 
 jobs:
@@ -55,15 +57,22 @@ jobs:
         run: |
           version="${{ inputs.version }}"
           profile="${{ inputs.profile }}"
-          if [[ -z "$version" ]]; then version="${GITHUB_REF_NAME#build-profiles-}"; fi
+          if [[ -z "$version" ]]; then
+            version="${GITHUB_REF_NAME#build-profiles-}"
+          fi
           if [[ -z "$profile" ]]; then profile="all"; fi
-          [[ "$version" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "invalid version: $version" >&2; exit 1; }
+          if [[ ! "$version" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "invalid version: $version" >&2
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
       - name: Select profile
         id: select
         run: |
-          if [[ "${{ steps.meta.outputs.profile }}" == "all" || "${{ steps.meta.outputs.profile }}" == "${{ matrix.profile }}" ]]; then
+          selected="${{ steps.meta.outputs.profile }}"
+          if [[ "$selected" == "all" || \
+                "$selected" == "${{ matrix.profile }}" ]]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
@@ -75,25 +84,15 @@ jobs:
         env:
           AI_PENDRIVE_ALLOW_RUNNER_CLEANUP: "1"
         run: bash scripts/ci/cleanup-runner.sh
-      - name: Build profile bundle in Debian 13 container
+      - name: Build profile bundle in pinned Debian 13 container
         if: steps.select.outputs.enabled == 'true'
         env:
           VERSION: ${{ steps.meta.outputs.version }}
           PROFILE: ${{ matrix.profile }}
         run: |
-          docker run --rm --privileged \
-            -e AI_PENDRIVE_BUILD_ENV=1 \
-            -e VERSION="$VERSION" \
-            -e PROFILE="$PROFILE" \
-            -v "$GITHUB_WORKSPACE:/work" \
-            -w /work \
-            debian:trixie-slim bash -c '
-              set -euo pipefail
-              apt-get update
-              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-                ca-certificates coreutils python3 live-build debootstrap squashfs-tools tar xorriso zstd xz-utils mtools dosfstools grub-efi-amd64-bin grub-pc-bin syslinux-common isolinux syslinux-efi
-              bash scripts/build/build-component.sh "$PROFILE" "$VERSION" /work/out/components
-            '
+          bash scripts/build/run-in-build-env.sh \
+            bash scripts/build/build-component.sh \
+              "$PROFILE" "$VERSION" /work/out/components
       - name: Upload component to draft release
         if: steps.select.outputs.enabled == 'true'
         env:
@@ -106,7 +105,10 @@ jobs:
           TAG="build-${VERSION}-${PROFILE}"
           DIR="out/components/${PROFILE}/${VERSION}"
           mapfile -t ASSETS < <(bash scripts/ci/release-asset-paths.sh "$DIR")
-          [[ ${#ASSETS[@]} -gt 0 ]] || { echo "no release assets found in $DIR" >&2; exit 1; }
+          if [[ ${#ASSETS[@]} -eq 0 ]]; then
+            echo "no release assets found in $DIR" >&2
+            exit 1
+          fi
           bash scripts/ci/github-release.sh upload "$TAG" \
             "Component build ${VERSION} (${PROFILE})" \
             "$DIR/manifest.json" "$DIR/SHA256SUMS" "${ASSETS[@]}"

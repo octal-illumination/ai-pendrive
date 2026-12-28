@@ -1,56 +1,47 @@
-# Session State — AI Pendrive QEMU Smoke
+# Session State — AI Pendrive Pinned Build Environment
 
 ## 1. Timestamp
-2026-12-28T05:35:00+05:30
+2026-12-28T23:41:53+05:30
 
 ## 2. Current Objective
-Hosted QEMU smoke test verified to complete success on `v0.1.0-core` after fixing UEFI boot-menu and screenshot-capture bugs; finalize logs/docs and hand off.
+Phase 1 pinned isolated Debian 13 build environment implemented, validated statically, committed, and pushed for CI validation.
 
 ## 3. Discovered Facts
-- Repo: `~/Projects/linux/distros/ai-pendrive` → `octal-illumination/ai-pendrive`, branch `main`.
-- Token in `~/.keys/github` authenticates as `octal-illumination`; lacks `actions:write`, so GitHub UI `workflow_dispatch` returns HTTP 403. A `repository_dispatch` event with `event_type=qemu-smoke` works with HTTP 204.
-- Workflow `.github/workflows/qemu-smoke.yml` accepts `client_payload`: `version=0.1.0`, `profile=core`, `mode=all`, `uefi_wait=420`.
-- Run 52188555024 failed: direct checks passed; UEFI stayed at Debian GRUB boot menu; `screendump` PPM conversion raced file creation, yielding `screenshots=[]`.
-- Run 52191057618 at commit `e6ccb15` completed **success** on `ubuntu-24.04` with KVM:
-  - Direct: `debian_trixie=True`, `live_cmdline=True`, `live_rootfs=True`, `all_core_tools=True`.
-  - UEFI: `alive_before_quit=True`; 7 nonblank PNGs (`uefi-060..420.png`).
-  - OCR: `debian login: user (automatic login)`, `Linux debian 6.12.122+deb13-amd64`, shell prompt `user@debian:~$`; strict markers matched.
-- Release asset `ai-pendrive-0.1.0-core-amd64.iso` size ≈ 963,864,576 bytes; release tag `v0.1.0-core`.
-- `generate-docs-html.sh --check .` passes (`CHECK OK (1 dir(s))`).
+- Debian snapshot `20261227T000000Z` serves valid signed Releases for `trixie`, `trixie-updates`, and `trixie-security`.
+- `debian:trixie-slim` pinned base index digest: `sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979`.
+- live-build supports `--mirror-bootstrap`, `--mirror-chroot`, `--mirror-chroot-security`, and copies `config/apt/apt.conf` into the chroot.
+- Snapshot security Release expires; `Acquire::Check-Valid-Until "false"` and `Acquire::Check-Date "false"` are required for future pinned builds.
+- No container image build or live-build execution was run locally; only static checks were run.
 
 ## 4. File Changes
-- `.github/workflows/qemu-smoke.yml` — OCR accepts PNG/PPM, fails on missing frames, strict markers `login:`, `linux version`, `systemd`.
-- `testbed/qemu_uefi_smoke.py` — sends Enter to boot menu, polls for complete screendump PPM before PNG conversion, 127 lines.
-- `PROJECT_CONTEXT.md` + `.html` — updated QEMU smoke status, run 52191057618 success, token/dispatch note, line counts, Last Updated.
-- `HANDBOOK.md` + `.html` — documented UEFI boot-key/screenshot behavior and repository_dispatch fallback.
-- `SPECIFICATION.md` + `.html` — added LL-026 (UEFI boot-menu entry + asynchronous screendump + menu-safe OCR markers).
-- `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, `logs/Action-History.md`, `logs/commands-log.md`, `logs/SESSION_STATE.md` — recorded failure analysis, fix, successful run, and verification.
+- `build-env/Containerfile` (new) — digest-pinned Debian 13 base and pinned build toolchain.
+- `build-env/SNAPSHOT` (new) — `20261227T000000Z` snapshot pin.
+- `build-env/debian.sources.in` (new) — snapshot main/updates/security apt sources.
+- `config/apt/apt.conf` (new) — snapshot expiry-check override for container and live-build chroot.
+- `scripts/build/run-in-build-env.sh` (new, 47 lines) — build/cache image and run commands isolated.
+- `scripts/build/build-rootfs.sh` — pass snapshot mirrors to `lb config`.
+- `.github/workflows/build-core.yml`, `.github/workflows/build-profiles.yml` — use wrapper; YAML lint clean.
+- `ARCHITECTURE.md`, `SPECIFICATION.md`, `HANDBOOK.md`, `PROJECT_CONTEXT.md`, `ROADMAP.md` + `.html` siblings — document and check off pinned build env.
+- `logs/*` — CHANGELOG, Audit-CHANGELOG, Action-History, commands-log, researched-ideas, output-history, SESSION_STATE.
 
 ## 5. Decisions & Rationale
-- Use QEMU monitor `sendkey ret` periodically during first 30s to select default Debian live boot entry; boot menu otherwise waits indefinitely in OVMF.
-- Poll PPM existence/readability for up to 10s after `screendump`; QEMU writes asynchronously, immediate conversion failed.
-- Tighten OCR markers to live-system-only evidence; removed `debian`, `trixie`, `live-boot` because Debian boot menu itself contains those strings and would false-pass.
-- Keep workflow `contents: read`; use `repository_dispatch` rather than requesting broader token permissions.
-- Updated project docs and regenerated HTML siblings per Rule 18.
+- One `build-env/` definition plus shared wrapper avoids duplicated inline Docker setup across workflows and keeps local/CI inputs identical.
+- Pin base image digest and snapshot timestamp; keep final image apt mirror default Debian while pinning build bootstrap/chroot mirrors.
+- Keep build execution separate from implementation; full image build still requires explicit user approval.
 
 ## 6. Active Blockers
-None for hosted QEMU smoke. Limited-scope GitHub token cannot use Actions `workflow_dispatch`; repository_dispatch remains the working programmatic path.
+- Explicit build consent needed before running `scripts/build/run-in-build-env.sh bash scripts/build/build-image.sh --profile core --version 0.1.0`.
+- Local host has no `/dev/kvm`; physical USB validation not started.
+- GitHub fine-grained token lacks `actions:write`; use `repository_dispatch` for QEMU smoke dispatch.
 
 ## 7. Pending Work
-- Commit and push the documentation/log update commit.
-- Local physical hardware verification remains unverified; hosted QEMU smoke is not a hardware certification or full graphical-session test.
-- Broader project phases in `ROADMAP.md` remain pending (signed UEFI chain, dm-verity, LUKS2, runtime tools, etc.).
+- Confirm pushed commit passes GitHub Actions CI.
+- Next Phase 1 items: LUKS2/Btrfs partitioning + dm-verity root; signed shim/GRUB/UKI boot chain and MOK media; non-Secure-Boot path; boot menu modes and signed overrides; full image/verify/write-usb scripts.
+- Later phases 2–6 remain per `ROADMAP.md`.
 
 ## 8. Full Context Dump
-- Fix commit: `e6ccb15 testbed: fix UEFI boot menu entry and screenshot polling`.
-- Successful workflow run: https://github.com/octal-illumination/ai-pendrive/actions/runs/52191057618
-- Failed workflow run: https://github.com/octal-illumination/ai-pendrive/actions/runs/52188555024
-- Successful run log saved at `/tmp/qemu-success.log`.
-- Strict OCR marker check in workflow:
-  `markers = ("login:", "linux version", "systemd")`
-- Run mode args: `--mode all --uefi-wait 420 --version 0.1.0 --profile core`.
+- Verification passed: `bash -n`, `shellcheck -S warning`, `yamllint -d relaxed .github/workflows/build-core.yml .github/workflows/build-profiles.yml`, YAML parse, `generate-docs-html.sh --check .` (`CHECK OK (1 dir(s))`), `audit-secrets.sh` tracked/history.
+- Validation command example: `bash scripts/build/run-in-build-env.sh bash scripts/build/build-image.sh --profile core --version 0.1.0`.
 
 ## 9. Next Agent Handoff Message
-Read `PROJECT_CONTEXT.md` first, then confirm `git status` is clean after committing/pushing the docs+logs snapshot. Do not re-run QEMU smoke unless needed; if dispatch is requested, use:
-`curl -X POST https://api.github.com/repos/octal-illumination/ai-pendrive/dispatches -H "Authorization: Bearer $(tr -d '\r\n' < ~/.keys/github)" -H 'Accept: application/vnd.github+json' -d '{"event_type":"qemu-smoke","client_payload":{"version":"0.1.0","profile":"core","mode":"all","uefi_wait":"420"}}'`
-Then identify the new run with `gh run list --workflow qemu-smoke.yml`.
+Read `PROJECT_CONTEXT.md` and `logs/SESSION_STATE.md`; check `git status` and CI run for the pushed commit. Do not run a container/image build unless the user explicitly approves build execution. Next implementation: Phase 1 partitioning (LUKS2 authenticated Btrfs persistence + dm-verity root) and signed UEFI boot chain configuration.

@@ -25,7 +25,7 @@ HTML check clean, logs current.
 ## Phase 1 — Build and Secure Boot Foundation
 
 - [x] Decide standalone project git boundary / commit policy — standalone public GitHub repository, `main` branch, commit per logical change, runtime/secret paths ignored, no personal paths/usernames
-- [ ] Create isolated Debian 13 build environment definition and pinned snapshot config
+- [x] Create isolated Debian 13 build environment definition and pinned snapshot config
 - [x] Implement minimal `live-build` configuration and core package lists
 - [ ] Implement partitioning: LUKS2 authenticated encrypted Btrfs persistence + dm-verity root
 - [ ] Build signed UEFI boot chain: shim/GRUB/UKI + project cert/MOK enrollment media

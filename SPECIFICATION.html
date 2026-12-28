@@ -671,6 +671,13 @@ Specification</h2>
 <ul>
 <li>Build only inside an isolated Debian 13 VM/container with explicit
 user approval for any build execution; never on the host directly.</li>
+<li>Build environment definition lives in <code>build-env/</code>:
+<code>Containerfile</code> pins the Debian 13 base image digest and
+build tooling, and <code>SNAPSHOT</code> pins the Debian snapshot
+timestamp (<code>20261227T000000Z</code> initially).
+<code>scripts/build/run-in-build-env.sh</code> is the shared local/CI
+entrypoint; <code>config/apt/apt.conf</code> disables expired Release
+checks for pinned snapshots.</li>
 <li>Use Debian snapshot pinning, recorded package versions, and
 generated SBOM.</li>
 <li>Build/release interface and user steps live in

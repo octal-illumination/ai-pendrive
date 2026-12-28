@@ -126,7 +126,10 @@ and arbitrary user-directed computing.
 ### 3.2 Secure build environment
 
 - Build in an isolated offline/controlled build VM or container with pinned
-  Debian snapshot repositories and reproducible live-build inputs.
+  Debian snapshot repositories and reproducible live-build inputs. The
+  container and snapshot pin live in `build-env/`; `scripts/build/run-in-build-env.sh`
+  runs local and hosted builds through the same image, and `build-rootfs.sh`
+  passes the pinned snapshot mirrors to `lb config`.
 - Produce an SBOM, package manifest, image digest manifest, and detached
   signatures for release artifacts.
 - Signing keys live only in the secure build environment; private signing keys
@@ -914,6 +917,7 @@ ai-pendrive/
 ├── PROJECT_CONTEXT.md        # state snapshot, build state, targets
 ├── ROADMAP.md                # phased implementation and acceptance gates
 ├── auto/                     # live-build auto scripts
+├── build-env/                # pinned Debian 13 container + snapshot timestamp
 ├── config/
 │   ├── package-lists/        # core, dev, desktop, browser, network, android
 │   ├── includes.chroot/      # /etc/ai, systemd units, wrappers, menus

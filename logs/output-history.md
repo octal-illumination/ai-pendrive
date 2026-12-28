@@ -15,3 +15,9 @@
 - Recorded VPN-over-Tor constraints honestly (TCP-capable transport only; WireGuard UDP cannot traverse Tor) and both layering directions as separate profiles.
 - Documented VM disk placement only on already-mounted storage to preserve Rule 24 and user consent; no OS images bundled due to licensing/size.
 - Left all runtime/build directories empty; only chooser generator scripts and documentation/assets exist so far.
+
+
+## 2026-12-28T23:41:53+05:30
+- Chose one `build-env/` definition plus `scripts/build/run-in-build-env.sh` wrapper instead of repeating inline container setup in each workflow; avoids drift between core and profile builds and makes snapshot refreshes a single reviewed change.
+- Kept final image binary mirrors on normal Debian defaults while pinning bootstrap/chroot build mirrors to the snapshot; runtime apt remains usable while build inputs stay reproducible.
+- Did not run a container or image build because workspace rules require explicit build execution consent; static validation only.
