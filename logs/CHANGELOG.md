@@ -170,3 +170,6 @@
 - Added `scripts/build/run-in-build-env.sh` to build/cache the pinned image and run local/CI commands inside it; `build-rootfs.sh` now passes snapshot mirrors to `lb config`; `config/apt/apt.conf` permits pinned snapshot Release files after expiry.
 - Updated `build-core.yml` and `build-profiles.yml` to use the shared wrapper (and wrapped long YAML lines), plus HANDBOOK, SPECIFICATION, ARCHITECTURE, PROJECT_CONTEXT, and ROADMAP checkbox; regenerated HTML siblings.
 - Verified bash syntax, shellcheck, yamllint, YAML parse, docs HTML check, and secret/personal-path audits. No container build/image build was executed without explicit build consent.
+
+## 2026-12-28T23:43:44+05:30 — CI passed for pinned build environment
+- Pushed build-environment commit `a6f8a6c`; GitHub Actions CI run `52355435916` completed success.

@@ -35,7 +35,7 @@ Phase 1 pinned isolated Debian 13 build environment implemented, validated stati
 - GitHub fine-grained token lacks `actions:write`; use `repository_dispatch` for QEMU smoke dispatch.
 
 ## 7. Pending Work
-- Confirm pushed commit passes GitHub Actions CI.
+- CI run `52355435916` passed for build-environment commit `a6f8a6c`.
 - Next Phase 1 items: LUKS2/Btrfs partitioning + dm-verity root; signed shim/GRUB/UKI boot chain and MOK media; non-Secure-Boot path; boot menu modes and signed overrides; full image/verify/write-usb scripts.
 - Later phases 2–6 remain per `ROADMAP.md`.
 
