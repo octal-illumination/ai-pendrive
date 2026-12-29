@@ -113,7 +113,7 @@ def build_command(profile):
 
 def _block(output, name):
     match = re.search(
-        rf"(?:^|\r){name}_BEGIN__\r?\n(.*?)(?:^|\r){name}_END__\r?$",
+        rf"(?:^|\r)__{name}_BEGIN__\r?\n(.*?)(?:^|\r)__{name}_END__\r?$",
         output, re.M | re.S,
     )
     return match.group(1) if match else ""

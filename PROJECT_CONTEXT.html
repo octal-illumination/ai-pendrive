@@ -175,9 +175,10 @@ configs</td>
 <td><code>config/hooks/live/0100-ai-defaults.hook.chroot</code>,
 <code>0150-ai-selection.hook.chroot</code>,
 <code>0200-ai-kernel-check.hook.chroot</code></td>
-<td>Build hooks: fish/defaults/services, strip build backports, extract
-checkpatch, enable selected repos, validate kernel config manifest</td>
-<td style="text-align: right;">48 / 12 / 12</td>
+<td>Build hooks: fish/defaults/services (presence-guarded unit
+enable/disable), strip build backports, extract checkpatch, enable
+selected repos, validate kernel config manifest</td>
+<td style="text-align: right;">65 / 12 / 12</td>
 </tr>
 <tr class="odd">
 <td><code>config/includes.chroot/usr/share/ai-pendrive/repos/</code></td>
@@ -235,9 +236,10 @@ core/profiles/assemble/QEMU smoke</td>
 <td style="text-align: right;">5 workflows</td>
 </tr>
 <tr class="odd">
-<td><code>testbed/test-{phase1-helpers,assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh</code></td>
+<td><code>testbed/test-{phase1-helpers,assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh</code>,
+<code>test-qemu-checks.py</code></td>
 <td>Offline tests wired into CI</td>
-<td style="text-align: right;">128 / 129 / 129 / 144 / 83</td>
+<td style="text-align: right;">128 / 129 / 129 / 144 / 83 / 33</td>
 </tr>
 <tr class="even">
 <td><code>scripts/fetch-image.sh</code>,
@@ -317,11 +319,22 @@ requests <code>debian-backports</code> (passes
 entry; journald 256M/7d, logrotate 25M/3, tmpfiles,
 <code>ai-storage</code>. <code>ai-boot-setup</code> mode installed
 detection covered by offline tests.</li>
-<li>Remote <code>origin/main</code> at <code>4cad0e1</code>; prior CI
-run <code>52435122334</code> success; local changes
-(kernel/hardware/prereq fixes, software selection, installed USB/logs,
-repository_dispatch workflows) are uncommitted/pending tests, commit,
-push, CI, cloud build + KVM smoke.</li>
+<li><code>v0.2.0-core</code> and <code>v0.2.0-desktop-xfce</code>
+components were built in cloud CI and assembled into the
+<code>v0.2.0-desktop-xfce</code> ISO. QEMU smoke run
+<code>52517874958</code> booted the ISO in both direct and UEFI modes;
+UEFI screenshots were nonblank (XFCE desktop) but OCR marker check
+false-failed, and direct checks missed boot.env plus airgap/persistence
+blocks due hook unit enablement and marker regex bugs now fixed. Re-run
+KVM smoke pending after push.</li>
+<li>Latest fixes in this commit: <code>0100-ai-defaults</code> enables
+required units iff present (with optional lightdm) and fails build on
+missing required units; <code>systemd-resolved</code> added to core
+package baseline; QEMU <code>_block</code> matches double-underscore
+markers; UEFI OCR accepts rendered desktop/user markers;
+<code>test-qemu-checks.py</code> added to CI. <code>origin/main</code>
+prior commit <code>df49951</code>; CI/build/KVM smoke rerun
+pending.</li>
 <li>Local build host: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no
 <code>/dev/kvm</code>, rootful podman, no <code>swtpm</code>; no
 partition/VM/USB writes performed.</li>
@@ -383,16 +396,17 @@ to workflow_dispatch/tags for cloud build/smoke.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
-<li>Run local full syntax/shellcheck/offline tests/audits, update
-docs/HTML/logs, commit and push; wait CI success.</li>
-<li>Trigger cloud build (version <code>0.2.0</code> or chosen) via
-repository_dispatch: build core + desktop-xfce profile (and optionally
-other profiles); assemble ISO; then QEMU/KVM smoke via
-<code>repository_dispatch</code> type <code>qemu-smoke</code> (requires
-release tag <code>v&lt;version&gt;-desktop-xfce</code>).</li>
+<li>Commit/push this fix set; wait CI success; re-run
+<code>qemu-smoke</code> for <code>v0.2.0-desktop-xfce</code> mode
+<code>all</code> via <code>repository_dispatch</code> and confirm direct
++ UEFI pass (including boot.env, airgap, LUKS2/Btrfs persistence, OCR
+desktop markers).</li>
+<li>Rebuild core and desktop-xfce components + ISO if the hook/package
+fix changes them (old ISO lacks guaranteed systemd-resolved/boot setup;
+cloud builds required before release claims).</li>
 <li>Validate built ISO: installed-USB installer boot entry/launcher,
 kernel config hook, hardware layer, selection packages/repos, bounded
-logs, QEMU direct/UEFI KVM smoke; fix any build/smoke failures.</li>
+logs; fix any failures.</li>
 <li>Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end,
 non-SB report, write-usb/verify-release, persistence GUI,
 netns/nftables, full GUI/tray/apps, Android/container end-to-end builds,
@@ -401,8 +415,12 @@ physical hardware validation).</li>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
 <li>Published <code>v0.1.0-core</code> is minimal, unsigned, old, not
-hardware-validated; latest commit has not been cloud-built or KVM-smoked
-yet.</li>
+hardware-validated. <code>v0.2.0-desktop-xfce</code> ISO boots in QEMU
+direct + UEFI (desktop rendered) but full acceptance smoke has not
+passed yet: boot setup/airgap/persistence checks were fixed in this
+commit and need a fresh KVM smoke run; existing ISO was built before the
+systemd-resolved/core hook fix so a rebuild is needed for release
+validation.</li>
 <li>Signed Secure Boot path wired but not built/booted end-to-end; no
 UKI; custom boot overrides not signed/enforced; installed-USB Secure
 Boot/MOK enrollment not automated.</li>
@@ -422,7 +440,8 @@ auto-lock; <code>ai-control</code> not full page set/tray/context menus;
 <code>ai-vm create</code> uses qemu:///session user ISO (no GPU
 passthrough).</li>
 <li>Fish suggestions (conditional Node heap, vault key hook) not
-implemented; UEFI smoke OCR remains a boot-text heuristic.</li>
+implemented; UEFI smoke OCR validates rendered text (login/desktop
+markers) rather than a cryptographic boot attestation.</li>
 </ul>
 <h2 id="connected-targets">9. Connected Targets</h2>
 <ul>
@@ -436,9 +455,9 @@ QEMU smoke on <code>ubuntu-24.04</code> runners requiring KVM (old run
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-29T09:31:26+05:30 — build agent (kernel/firmware/prereq
-fixes, HTML software groups selection, dual-mode live+installed USB,
-bounded logs/ai-storage, workflow repository_dispatch, tests; cloud
-build/smoke pending)</p>
+<p>2026-12-29T20:40:16+05:30 — build agent (fix boot-setup unit
+enablement + resolved baseline; fix QEMU marker regex and OCR desktop
+detection; add QEMU checks regression test; KVM smoke/release rerun
+pending)</p>
 </body>
 </html>

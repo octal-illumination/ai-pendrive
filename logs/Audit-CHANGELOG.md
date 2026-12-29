@@ -147,3 +147,7 @@
 
 ## 2026-12-29T11:15:00+05:30 — Build workdir isolation fix
 - Restored `cd "$WORK_DIR"` so live-build writes `chroot/`/`binary/`/ISO inside the isolated work tree instead of repo root in build container; regression test added. No security/credential change.
+
+## 2026-12-29T20:42:56+05:30 — Boot setup hardening and QEMU verification fix
+- Build hook now fails closed if baseline units (`ai-boot-setup`, `NetworkManager`, `systemd-resolved`) are missing instead of silently skipping all enables; optional lightdm only enabled when installed. Added `systemd-resolved` to core baseline package list. Optional libvirt daemons/sockets disabled when present (user action required to start).
+- QEMU direct smoke now correctly parses double-underscore marker blocks; airgap/persistence evaluation matches actual guest output. UEFI OCR check still validates rendered boot/desktop text, no security claim beyond prior heuristic. No secrets or credentials touched.

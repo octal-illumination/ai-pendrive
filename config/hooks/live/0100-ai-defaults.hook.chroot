@@ -13,8 +13,9 @@ FISH
 if id user >/dev/null 2>&1; then
   chsh -s /bin/fish user >/dev/null 2>&1 || true
   for grp in kvm libvirt netdev; do
-    getent group "$grp" >/dev/null 2>&1 && \
+    if getent group "$grp" >/dev/null 2>&1; then
       usermod -aG "$grp" user >/dev/null 2>&1 || true
+    fi
   done
   user_home="$(getent passwd user | cut -d: -f6)"
   if [[ -n "$user_home" ]]; then
@@ -25,12 +26,27 @@ if id user >/dev/null 2>&1; then
 fi
 chmod 440 /etc/sudoers.d/90-ai-pendrive 2>/dev/null || true
 printf 'ai-pendrive\n' > /etc/hostname
-systemctl enable --no-reload \
-  ai-boot-setup.service systemd-resolved.service lightdm.service \
-  NetworkManager.service 2>/dev/null || true
+unit_exists() {
+  local unit="$1"
+  [[ -e "/etc/systemd/system/$unit" || -e "/usr/lib/systemd/system/$unit" ||
+     -e "/lib/systemd/system/$unit" ]]
+}
+# Required baseline units must exist and be enabled; optional desktop units are
+# enabled only when the selected profile installed them.
+for unit in ai-boot-setup.service NetworkManager.service systemd-resolved.service; do
+  unit_exists "$unit"
+  systemctl enable --no-reload "$unit"
+done
+if unit_exists lightdm.service; then
+  systemctl enable --no-reload lightdm.service
+fi
 # Optional daemons must never auto-start; ai-vm starts libvirtd on user action.
-systemctl disable --no-reload \
-  libvirtd.service virtlogd.service virtlockd.service 2>/dev/null || true
+for unit in libvirtd.service libvirtd.socket virtlogd.service virtlogd.socket \
+    virtlockd.service virtlockd.socket; do
+  if unit_exists "$unit"; then
+    systemctl disable --no-reload "$unit" || true
+  fi
+done
 # The live image manages backports via ai-repo (deb.debian.org); keep snapshot
 # build-only backports out of the runtime apt sources.
 if [[ -f /etc/apt/sources.list ]]; then
@@ -38,7 +54,8 @@ if [[ -f /etc/apt/sources.list ]]; then
 fi
 # Extract kernel checkpatch helpers from the official linux-source tarball.
 if compgen -G '/usr/src/linux-source-*.tar.xz' >/dev/null; then
-  src_tarball="$(ls -1 /usr/src/linux-source-*.tar.xz | sort -V | tail -n 1)"
+  src_tarball="$(find /usr/src -maxdepth 1 -name 'linux-source-*.tar.xz' \
+    -printf '%p\n' | sort -V | tail -n 1)"
   cp_dir=/usr/local/share/ai-pendrive/checkpatch
   mkdir -p "$cp_dir"
   for cp_file in checkpatch.pl spelling.txt const_structs.checkpatch; do

@@ -33,6 +33,7 @@ jobs:
           bash scripts/keys/audit-secrets.sh --history
       - name: Run offline helper and assembly tests
         run: |
+          python3 testbed/test-qemu-checks.py
           bash testbed/test-phase1-helpers.sh
           bash testbed/test-assemble-iso.sh
           bash testbed/test-runtime-helpers.sh

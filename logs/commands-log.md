@@ -484,3 +484,13 @@
   **Reason:** Retrieve direct-serial.log to identify where guest smoke stopped.
 - **Command:** `python3 - <<'PY' ... qemu_serial_smoke.py line-by-line prompt wait ... PY && python3 -m py_compile ...`
   **Reason:** Prevent sudo tty input flush from dropping queued smoke commands; syntax-check.
+
+## 2026-12-29T20:42:56+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && nl -ba config/hooks/live/0100-ai-defaults.hook.chroot; nl -ba testbed/qemu_direct_checks.py ...; tail -180 logs/run/qemu-smoke-52517874958-failed.log`
+  **Reason:** Confirm live root causes from failed QEMU smoke run and current hook/check code.
+- **Command:** `python3 - <<'PY' ... patch 0100 hook, core.list, qemu_direct_checks, qemu-smoke OCR ... PY`
+  **Reason:** Implement unit presence guards, resolved baseline, marker regex fix, OCR desktop markers.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && set -e; bash -n loops; py_compile; test-phase1-helpers.sh; test-assemble-iso.sh; test-runtime-helpers.sh; test-repo-tools.sh; test-selection-and-kernel.sh`
+  **Reason:** Verify all offline syntax/tests after fix.
+- **Command:** `cat > testbed/test-qemu-checks.py ...; python3 testbed/test-qemu-checks.py`
+  **Reason:** Add CI regression coverage for double-underscore smoke markers and evaluate().

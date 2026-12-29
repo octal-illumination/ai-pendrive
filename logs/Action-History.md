@@ -392,3 +392,10 @@ continue
 
 #### Verbatim Output Response
 QEMU smoke run 52510617284 booted the 0.2.0 desktop-xfce ISO to login and passed boot/security checks, then timed out at the first sudo airgap command. Serial log showed sudo flushed the tty input queue holding the rest of the burst script. Updated testbed/qemu_serial_smoke.py to send one line at a time and wait for a prompt between lines; syntax-checked and preparing to push/rerun KVM smoke.
+
+## 2026-12-29T20:42:56+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Diagnosed QEMU smoke run 52517874958 (direct failed boot_state/airgap/persistence, UEFI OCR false-fail on a booted XFCE desktop). Fixed `0100-ai-defaults.hook.chroot` unit-enable loop + added `systemd-resolved` to core packages; fixed `qemu_direct_checks.py` marker regex; broadened OCR desktop markers; added `testbed/test-qemu-checks.py` to CI. Offline tests all pass. Updating docs/HTML/logs, then commit/push CI, rebuild core+desktop-xfce, assemble ISO, and rerun KVM smoke.

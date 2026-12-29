@@ -136,9 +136,12 @@ jobs:
           out = pathlib.Path("logs/run/uefi-ocr.txt")
           out.write_text("\n".join(report))
           print(out.read_text())
-          markers = ("login:", "linux version", "systemd", "ai pendrive")
+          markers = (
+              "login:", "linux version", "systemd", "ai pendrive",
+              "ai app chooser", "debian live user", "applications",
+          )
           if not any(m in out.read_text().lower() for m in markers):
-              raise SystemExit("OCR did not detect Debian live boot/login text")
+              raise SystemExit("OCR did not detect Debian live boot/desktop text")
           PY
       - name: Upload QEMU smoke artifacts
         if: always()

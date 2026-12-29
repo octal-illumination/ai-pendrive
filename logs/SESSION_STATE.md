@@ -1,47 +1,50 @@
-# Session State — Kernel/Hardware Fixes, Software Selection, Dual-mode USB, Cloud Build/KVM Pending
+# Session State — QEMU Smoke Fixes and Cloud Rerun
 
 ## 1. Timestamp
-2026-12-29T09:31:26+05:30
+2026-12-29T20:42:56+05:30
 
 ## 2. Current Objective
-Implement user's four requests, pass local/CI tests, commit/push, then trigger GitHub cloud build (core + profile) and KVM QEMU smoke via repository_dispatch; record results.
+Commit/push boot-setup + QEMU smoke fixes, pass CI, then rebuild core/desktop-xfce components, assemble ISO, and rerun KVM QEMU smoke until acceptance checks pass.
 
 ## 3. Discovered Facts
-- Latest remote before this work: `4cad0e1` (logs Q&A), CI run `52435122334` success. Worktree now contains uncommitted implementation from this turn.
-- Debian stock kernel 6.12.117 merged config passes 130-option manifest `config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt`; live-boot hook adds dm-verity/squashfs/loop/overlay/sd_mod/net modules; MODULES=most config shipped.
-- Software catalog: 5 groups, 14 categories, 47 options, 220 unique packages validated against pinned trixie main+backports (`rpmdevtools` removed as absent). Default selection 38 options -> 196 packages + repos kernel-checkpatch, fedora-mock; HTML has 47 checkboxes and Save/Download JSON.
-- Build-rootfs appends hardware-support list to every profile including core; non-core uses selection JSON if present else legacy profile/shared; `--debian-installer live` enables live-installer; live-build snapshot has `live-installer` udeb and `debian-installer-launcher` package 44; binary apt sources use deb.debian.org normal Debian mirrors.
-- Workflows modified: repository_dispatch types build-core, build-profiles, assemble-release (qemu-smoke existing); payload version/profile fallbacks; YAML parses.
-- Local checks passed: loop5 tests, shellcheck, bash -n, py_compile, YAML parse, docs `--check`/equality, secret/path audits.
-- No local image build/KVM run; user previously directed cloud resources only (local host no /dev/kvm).
+- Failed run 52517874958 on v0.2.0-desktop-xfce: direct checks passed boot/os/tools/ipv6/dns/packages/lightdm; failed `boot_state_ephemeral`, `airgap_isolated`, `persistence_luks_btrfs`. UEFI booted XFCE desktop (screenshots nonblank) but OCR marker check failed because OCR text says `Al Pendrive`/`Debian Live user`/`Applications`.
+- Root cause boot env: `0100-ai-defaults.hook.chroot` single-systemctl enable aborted when `systemd-resolved.service` (and core `lightdm.service`) was missing in selection-built image; `|| true` hid failure so ai-boot-setup/NetworkManager were not enabled and /run/ai-pendrive/boot.env absent.
+- Root cause airgap/persist: `_block` used `{NAME}_BEGIN__` but guest emits `__{NAME}_BEGIN__`, returning empty blocks.
+- Fixed package baseline: `systemd-resolved` added to `config/package-lists/core.list.chroot`.
+- Git baseline: HEAD df49951 (origin/main); worktree now contains fixes + logs/docs updates. Token file `~/.keys/github` valid (used earlier for API run fetch); no token values printed.
+- Local host no /dev/kvm; all builds/smoke via GitHub Actions; release tag currently v0.2.0-desktop-xfce (old ISO lacks latest hook/package fix; needs rebuild).
+- CI triggers via repository_dispatch (token lacks actions:write): events build-core, build-profiles, assemble-release, qemu-smoke with client_payload version/profile/mode/uefi_wait. Payload version 0.2.0, profile desktop-xfce.
 
 ## 4. File Changes
-- New: `config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt`, `usr/lib/ai-pendrive/check-kernel-config.sh`, `etc/initramfs-tools/conf.d/90-ai-live.conf`, `config/hooks/live/0200-ai-kernel-check.hook.chroot`, `profiles/shared/hardware-support.list.chroot`, `config/chooser/software-catalog.json`, `scripts/generate-software-chooser.py`, `config/chooser/software-groups.html`, `config/software-selection.json`, `scripts/build/resolve-selection.py`, `config/hooks/live/0150-ai-selection.hook.chroot`, `ai-storage`, `ai-install-usb.desktop`, `journald/logrotate/tmpfiles configs`, `testbed/test-selection-and-kernel.sh`.
-- Modified: `scripts/build/build-rootfs.sh`, `ai-repo`, `repo-common.sh`, `ai-boot-setup`, `ai-stick`, `ai-control`, repo README/kernel-checkpatch conf, `test-repo-tools.sh`, `test-runtime-helpers.sh`, `qemu_direct_checks.py`, workflows `build-core/build-profiles/assemble-release/ci`, docs (HANDBOOK/SPEC/ARCH/TOOLS/ROADMAP/PROJECT_CONTEXT + HTML), logs.
+- Modified `config/hooks/live/0100-ai-defaults.hook.chroot`: presence-guarded unit_exists; required enable loop fails closed; optional lightdm; libvirt service/socket disable loop; fish/getent shellcheck clean; find for linux-source.
+- Modified `config/package-lists/core.list.chroot`: added systemd-resolved.
+- Modified `testbed/qemu_direct_checks.py`: double-underscore `_block` regex.
+- Modified `.github/workflows/qemu-smoke.yml`: OCR markers include ai app chooser/debian live user/applications; message updated.
+- Modified `.github/workflows/ci.yml`: run test-qemu-checks.py.
+- Added `testbed/test-qemu-checks.py`: offline regression for markers/evaluate.
+- Updated `PROJECT_CONTEXT.md` (+ HTML regenerate), logs/CHANGELOG.md, logs/Audit-CHANGELOG.md, logs/Action-History.md, logs/commands-log.md, logs/SESSION_STATE.md (this file).
 
 ## 5. Decisions & Rationale
-- Kernel: rely on Debian signed kernel + manifest/hook verification + MODULES=most + shared hardware layer (full firmware/microcode/storage/VPN/perl/installer/Podman) applied to all profiles including core; no custom kernel compile.
-- Selection: JSON catalog -> generated self-contained HTML with checkboxes/save; resolver recomputes packages/repos and fails invalid options; core+hardware always included; default selection is full Xfce/agentic workstation; legacy profiles fallback when selection absent.
-- Repo prerequisites fail fast (Podman/Java/checkpatch+perl); kernel-checkpatch default disabled and selected via catalog with linux-source/perl; Google SDK selection downloads cmdline-tools into ISO (license remains runtime); Qubes/mock/catalyst enable profile state/source only.
-- Dual-mode: Debian live-installer `--debian-installer live` + launcher/desktop/`ai-stick install-usb`; installed mode detected when boot=live absent; separate target USB required; normal apt sources in binary stage. Bounded logs: journald caps 256M/64M/7d, logrotate 25M/3, tmpfiles cache cleanup, ai-storage check/prune.
-- Cloud trigger: added repository_dispatch events because token lacks actions:write for workflow_dispatch; use `gh api repos/octal-illumination/ai-pendrive/dispatches -f event_type=... -f client_payload[...]`.
+- Fail build when baseline units missing rather than silently `|| true`: prevents shipping images without boot setup/DNS/NM enabled. Optional lightdm only if installed so core works.
+- Rely on desktop/user OCR markers ("debian live user", "applications", "ai app chooser") in addition to boot text: real desktop screenshot OCR misreads "AI" as "Al"; still requires Debian live content and already nonblank UEFI alive check.
+- Keep systemd-resolved in core baseline: NM config ships dns=systemd-resolved and runtime ai-dns expects resolved; prevents absent resolver stack across profiles.
+- Rebuild components before smoke: old ISO was built with broken hook and lacks resolved/boot.env; rerun against old ISO would still fail boot_state.
 
 ## 6. Active Blockers
-- None local; implementation uncommitted at time of writing. Cloud build/KVM smoke pending commit/push + CI success.
-- Build profile strategy to choose: likely version `0.2.0`, build core + desktop-xfce first; assemble `v0.2.0-desktop-xfce`; dispatch qemu-smoke with mode all. Other profiles available via same repo dispatch.
+- None local; push/CI/build/assemble/smoke pending. No external storage actions.
 
 ## 7. Pending Work
-1. Commit all changes (code/catalog/docs/HTML/logs), push `main`; monitor CI run; fix failures.
-2. Trigger repository_dispatch `build-core` version 0.2.0; `build-profiles` version 0.2.0 profile desktop-xfce; wait; trigger `assemble-release` version 0.2.0 profile desktop-xfce; wait; then `qemu-smoke` payload version 0.2.0/profile desktop-xfce/mode all/uefi_wait 420.
-3. Monitor runs, download/check logs for kernel check/hardware/installer/selection failures; fix/rebuild as needed; record results in logs/SESSION_STATE.
-4. If cloud build succeeds, optionally build additional profiles (hyprland/android/dev) as time permits; report ISO/KVM status.
+1. Regenerate PROJECT_CONTEXT.html (Rule 18) and docs check; commit all changes and push main.
+2. Wait CI validate success.
+3. Trigger repository_dispatch build-core version 0.2.0; build-profiles version 0.2.0 profile desktop-xfce; wait both; trigger assemble-release version 0.2.0 profile desktop-xfce; wait success.
+4. Trigger qemu-smoke payload version 0.2.0 profile desktop-xfce mode all uefi_wait 420; monitor; confirm direct + UEFI + OCR pass. Record results in logs and PROJECT_CONTEXT.
+5. If failures, inspect logs/artifacts, fix, repeat.
 
 ## 8. Full Context Dump
-- CI workflow tests: phase1, assemble, runtime, repo-tools, selection-and-kernel. `github.token` in build/assemble workflows has contents:write for releases; `qemu-smoke` requires KVM (earlier hosted success on ubuntu-24.04).
-- repository_dispatch payload field names: `version`, `profile`, `mode`, `uefi_wait` (workflows read client_payload.version/profile; qemu reads client_payload.mode etc).
-- Default selection repos kernel-checkpatch + fedora-mock; hook 0150 enables them in chroot (requires checkpatch extracted by 0100 and podman installed via hardware layer).
-- Live-build `--debian-installer live` snapshot installer packages verified: live-installer udeb exists; debian-installer-launcher 44 in main.
-- No code changes pending before commit; docs generated.
+- Offline test results all passed: QEMU direct check test, phase1 helpers, assemble-iso, runtime helpers, repo tools, selection/kernel; shellcheck hook clean; py_compile clean.
+- QEMU run dir artifact 52510617284 showed previous serial: desktop login worked, package/tools checks pass; direct harness now sends line-by-line (df49951).
+- Current ISO release: v0.2.0-desktop-xfce from prior fixed assembly workflows; releases build-0.2.0-core etc exist.
+- Workflow run IDs: prior CI success 52435122334 (older commit); failed QEMU 52510617284 and 52517874958 captured in logs/run.
 
 ## 9. Next Agent Handoff Message
-Read this file and `git status`; stage/commit/push implementation; wait CI; then trigger cloud build/assemble/qemu smoke via repository_dispatch using GH_TOKEN from `~/.keys/github`; monitor `gh run list/view` and record results/pending in logs. Do not build locally or attach/mount storage without explicit permission.
+Finish docs HTML regen for PROJECT_CONTEXT, run docs check/audits, commit and push. Wait CI, then dispatch build-core/build-profiles/assemble-release/qemu-smoke for 0.2.0 desktop-xfce via GitHub API using token from `~/.keys/github` (do not print token), monitor and record results. Do not run local builds or mount external storage.

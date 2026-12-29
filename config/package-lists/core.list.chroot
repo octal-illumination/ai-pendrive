@@ -33,6 +33,7 @@ iproute2
 iputils-ping
 bind9-dnsutils
 network-manager
+systemd-resolved
 wireless-tools
 rfkill
 usbutils

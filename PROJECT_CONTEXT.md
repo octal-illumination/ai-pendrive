@@ -22,7 +22,7 @@ Portable AI workstation on a signed, encrypted Debian 13 live USB: secure-by-def
 | `config/chooser/software-catalog.json`, `software-groups.html`, `scripts/generate-software-chooser.py` | Pre-build groups/categories checkbox UI and JSON catalog generator | 783 / 126 / 146 |
 | `config/software-selection.json` | Default selected option ids processed by build-rootfs; user edits via Save from HTML | 44 |
 | `config/includes.chroot/usr/local/bin/ai-*`, `usr/lib/ai-pendrive/{common,repo-common,check-kernel-config}.sh`, `etc/` | Runtime helpers (vault, dns, net, run, browser, mount, wallpaper, chooser, persistence, vm, control, tray, repo, storage, installer) + static sysctl/NM/DNS/lightdm/sudoers/units/autostart/logrotate/journald/tmpfiles/initramfs configs | 40+ files |
-| `config/hooks/live/0100-ai-defaults.hook.chroot`, `0150-ai-selection.hook.chroot`, `0200-ai-kernel-check.hook.chroot` | Build hooks: fish/defaults/services, strip build backports, extract checkpatch, enable selected repos, validate kernel config manifest | 48 / 12 / 12 |
+| `config/hooks/live/0100-ai-defaults.hook.chroot`, `0150-ai-selection.hook.chroot`, `0200-ai-kernel-check.hook.chroot` | Build hooks: fish/defaults/services (presence-guarded unit enable/disable), strip build backports, extract checkpatch, enable selected repos, validate kernel config manifest | 65 / 12 / 12 |
 | `config/includes.chroot/usr/share/ai-pendrive/repos/` | Optional repo profiles/README/Containerfiles: Debian backports, Qubes domU, Google Android SDK, Fedora mock, Gentoo catalyst, kernel-checkpatch | 9 files |
 | `config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt`, `usr/share/keyrings/ai-qubes-os.gpg` | Required Debian kernel CONFIG manifest (130 options); official Qubes OS 4.3 domU signing key (fingerprint `1B49..C804`) | 130 lines + key |
 | `config/includes.chroot/usr/local/bin/{ai-repo,ai-checkpatch,ai-mock,ai-catalyst,ai-storage}`, `usr/lib/ai-pendrive/repo-common.sh` | Optional repo manager (`list/show/status/enable/disable`, risk confirmation, state/signed sources), checkpatch/mock/Catalyst wrappers, storage/log check+prune | 143 / 15 / 21 / 21 / 56 / 63 |
@@ -31,7 +31,7 @@ Portable AI workstation on a signed, encrypted Debian 13 live USB: secure-by-def
 | `config/signing/`, `config/mok/`, `secrets/` | Public MOK cert/der, Ed25519 release pubkey, manifest/enrollment text; gitignored local private keys/passphrases | public / local only |
 | `config/chooser/applications.{html,csv,xlsx}` | Interactive app catalog and machine/spreadsheet chooser assets | generated |
 | `.github/workflows/` | CI validate; tag/dispatch/repository_dispatch builds for core/profiles/assemble/QEMU smoke | 5 workflows |
-| `testbed/test-{phase1-helpers,assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh` | Offline tests wired into CI | 128 / 129 / 129 / 144 / 83 |
+| `testbed/test-{phase1-helpers,assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh`, `test-qemu-checks.py` | Offline tests wired into CI | 128 / 129 / 129 / 144 / 83 / 33 |
 | `scripts/fetch-image.sh`, `scripts/fetch-stream-repo.sh` | Fetch/verify/reassemble or stream-verify GitHub release assets | 220 |
 | `assets/wallpapers/default.svg`, `README.md` | Shared wallpaper folder consumed by all desktop/WM profiles | live |
 | `runtime/`, `providers/`, `auto/`, `docs/research/` | Target-layout scaffolds (current helpers live under `config/includes.chroot/`) | scaffold |
@@ -50,7 +50,8 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 - Build env: `build-env/` pinned Debian snapshot `20261227T000000Z`, pinned base digest; shared container wrapper. Core/desktop/shared package names and software catalog packages were validated against pinned snapshot main + backports (except `rpmdevtools`, removed); `hyprland` `0.55.2+ds-1~bpo13+1`/`xdg-desktop-portal-hyprland`/`hyprpaper` in backports. Required kernel options (130) validated against Debian 6.12.117 config; build hook rechecks in image.
 - Software selection default (`config/software-selection.json`, 38 options) resolves to 196 packages + repos `kernel-checkpatch`, `fedora-mock`; `software-groups.html` has 47 options across 5 groups/14 categories; `hyprland` option requests `debian-backports` (passes `--backports true`).
 - Dual-mode USB: `--debian-installer live` + `debian-installer-launcher`/`ai-stick install-usb`/desktop entry; journald 256M/7d, logrotate 25M/3, tmpfiles, `ai-storage`. `ai-boot-setup` mode installed detection covered by offline tests.
-- Remote `origin/main` at `4cad0e1`; prior CI run `52435122334` success; local changes (kernel/hardware/prereq fixes, software selection, installed USB/logs, repository_dispatch workflows) are uncommitted/pending tests, commit, push, CI, cloud build + KVM smoke.
+- `v0.2.0-core` and `v0.2.0-desktop-xfce` components were built in cloud CI and assembled into the `v0.2.0-desktop-xfce` ISO. QEMU smoke run `52517874958` booted the ISO in both direct and UEFI modes; UEFI screenshots were nonblank (XFCE desktop) but OCR marker check false-failed, and direct checks missed boot.env plus airgap/persistence blocks due hook unit enablement and marker regex bugs now fixed. Re-run KVM smoke pending after push.
+- Latest fixes in this commit: `0100-ai-defaults` enables required units iff present (with optional lightdm) and fails build on missing required units; `systemd-resolved` added to core package baseline; QEMU `_block` matches double-underscore markers; UEFI OCR accepts rendered desktop/user markers; `test-qemu-checks.py` added to CI. `origin/main` prior commit `df49951`; CI/build/KVM smoke rerun pending.
 - Local build host: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no `/dev/kvm`, rootful podman, no `swtpm`; no partition/VM/USB writes performed.
 
 ## 6. Active Features
@@ -67,19 +68,19 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 
 ## 7. Pending / In-Progress
 
-1. Run local full syntax/shellcheck/offline tests/audits, update docs/HTML/logs, commit and push; wait CI success.
-2. Trigger cloud build (version `0.2.0` or chosen) via repository_dispatch: build core + desktop-xfce profile (and optionally other profiles); assemble ISO; then QEMU/KVM smoke via `repository_dispatch` type `qemu-smoke` (requires release tag `v<version>-desktop-xfce`).
-3. Validate built ISO: installed-USB installer boot entry/launcher, kernel config hook, hardware layer, selection packages/repos, bounded logs, QEMU direct/UEFI KVM smoke; fix any build/smoke failures.
+1. Commit/push this fix set; wait CI success; re-run `qemu-smoke` for `v0.2.0-desktop-xfce` mode `all` via `repository_dispatch` and confirm direct + UEFI pass (including boot.env, airgap, LUKS2/Btrfs persistence, OCR desktop markers).
+2. Rebuild core and desktop-xfce components + ISO if the hook/package fix changes them (old ISO lacks guaranteed systemd-resolved/boot setup; cloud builds required before release claims).
+3. Validate built ISO: installed-USB installer boot entry/launcher, kernel config hook, hardware layer, selection packages/repos, bounded logs; fix any failures.
 4. Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end, non-SB report, write-usb/verify-release, persistence GUI, netns/nftables, full GUI/tray/apps, Android/container end-to-end builds, physical hardware validation).
 
 ## 8. Known Issues
 
-- Published `v0.1.0-core` is minimal, unsigned, old, not hardware-validated; latest commit has not been cloud-built or KVM-smoked yet.
+- Published `v0.1.0-core` is minimal, unsigned, old, not hardware-validated. `v0.2.0-desktop-xfce` ISO boots in QEMU direct + UEFI (desktop rendered) but full acceptance smoke has not passed yet: boot setup/airgap/persistence checks were fixed in this commit and need a fresh KVM smoke run; existing ISO was built before the systemd-resolved/core hook fix so a rebuild is needed for release validation.
 - Signed Secure Boot path wired but not built/booted end-to-end; no UKI; custom boot overrides not signed/enforced; installed-USB Secure Boot/MOK enrollment not automated.
 - Installed-USB mode via Debian live-installer is not yet exercised in cloud build/QEMU; requires separate target USB/disk (cannot install onto running live USB); apt source behavior and installer boot menu need verification after build.
 - Mock/Catalyst containers rootless `--privileged` loop/mount behavior not validated in real VM; Qubes domU requires Xen/Qubes host; Google cmdline-tools selection downloads proprietary software and still needs runtime license acceptance; Waydroid/binderfs not covered by stock Debian kernel.
 - Runtime helpers remain partial: `ai-net` lacks nftables/kill-switch and full providers; `ai-vault` lacks auto-lock; `ai-control` not full page set/tray/context menus; `ai-chooser add` creates desktop entry not package install; `ai-vm create` uses qemu:///session user ISO (no GPU passthrough).
-- Fish suggestions (conditional Node heap, vault key hook) not implemented; UEFI smoke OCR remains a boot-text heuristic.
+- Fish suggestions (conditional Node heap, vault key hook) not implemented; UEFI smoke OCR validates rendered text (login/desktop markers) rather than a cryptographic boot attestation.
 
 ## 9. Connected Targets
 
@@ -89,4 +90,4 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 
 ## 10. Last Updated
 
-2026-12-29T09:31:26+05:30 — build agent (kernel/firmware/prereq fixes, HTML software groups selection, dual-mode live+installed USB, bounded logs/ai-storage, workflow repository_dispatch, tests; cloud build/smoke pending)
+2026-12-29T20:40:16+05:30 — build agent (fix boot-setup unit enablement + resolved baseline; fix QEMU marker regex and OCR desktop detection; add QEMU checks regression test; KVM smoke/release rerun pending)
