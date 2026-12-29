@@ -83,18 +83,29 @@ fi
   lb build
 )
 ROOTFS="$WORK_DIR/binary/live/filesystem.squashfs"
-if [[ ! -f "$ROOTFS" ]]; then
-  echo "rootfs squashfs missing at expected path; searching $WORK_DIR" >&2
-  find "$WORK_DIR" -maxdepth 5 \( -name 'filesystem.squashfs' -o -type d -name binary \) -ls >&2 || true
-  ROOTFS="$(find "$WORK_DIR" -maxdepth 6 -path '*/live/filesystem.squashfs' -type f | head -n 1 || true)"
-fi
-[[ -n "$ROOTFS" && -f "$ROOTFS" ]] || die "missing rootfs squashfs after live-build"
-BINARY_DIR="${ROOTFS%/live/filesystem.squashfs}"
-cp -- "$ROOTFS" "$BUNDLE_DIR/rootfs.squashfs"
-
-if [[ "$PROFILE" == "core" ]]; then
-  mkdir -p "$BUNDLE_DIR/boot"
-  tar -C "$BINARY_DIR" --exclude='live/filesystem.squashfs' -cf - . \
-    | tar -C "$BUNDLE_DIR/boot" -xf -
+if [[ -f "$ROOTFS" ]]; then
+  BINARY_DIR="${ROOTFS%/live/filesystem.squashfs}"
+  cp -- "$ROOTFS" "$BUNDLE_DIR/rootfs.squashfs"
+  if [[ "$PROFILE" == "core" ]]; then
+    mkdir -p "$BUNDLE_DIR/boot"
+    tar -C "$BINARY_DIR" --exclude='live/filesystem.squashfs' -cf - . \
+      | tar -C "$BUNDLE_DIR/boot" -xf -
+  fi
+else
+  ISO="$WORK_DIR/live-image-amd64.hybrid.iso"
+  [[ -f "$ISO" ]] || { ls -la "$WORK_DIR" >&2 || true; die "missing live-build ISO and rootfs squashfs"; }
+  require_cmd xorriso
+  EXTRACT="$WORK_DIR/iso-extract"
+  rm -rf -- "$EXTRACT"
+  mkdir -p "$EXTRACT"
+  xorriso -osirrox on -indev "$ISO" -extract / "$EXTRACT" >/dev/null
+  [[ -f "$EXTRACT/live/filesystem.squashfs" ]] || die "ISO missing live/filesystem.squashfs"
+  cp -- "$EXTRACT/live/filesystem.squashfs" "$BUNDLE_DIR/rootfs.squashfs"
+  if [[ "$PROFILE" == "core" ]]; then
+    mkdir -p "$BUNDLE_DIR/boot"
+    cp -a "$EXTRACT/." "$BUNDLE_DIR/boot/"
+    rm -f -- "$BUNDLE_DIR/boot/live/filesystem.squashfs"
+  fi
+  rm -rf -- "$EXTRACT"
 fi
 log "rootfs bundle ready for profile=$PROFILE version=$VERSION: $BUNDLE_DIR"

@@ -241,3 +241,6 @@
 ## 2026-12-29T10:25:00+05:30 — Make rootfs squashfs discovery robust; add file to build env
 - Third cloud build runs (`52447758785`/`52447760165`) passed build env, kernel hook, package install, squashfs creation and ISO creation, but `build-rootfs.sh` failed checking hardcoded `binary/live/filesystem.squashfs` after live-build restored/moved the binary tree with `--debian-installer live`. Added search/fallback discovery of `*/live/filesystem.squashfs` and derived binary dir for core boot tar; added debug listing if truly missing.
 - Added missing `file` package to `build-env/Containerfile` to remove `/usr/lib/live/build/installer_debian-installer: file: not found` warning during installer creation.
+
+## 2026-12-29T10:50:00+05:30 — Extract squashfs/boot from generated ISO when live-build binary dir is unavailable
+- Fourth cloud build attempt showed post-`lb build` work dir had no `binary/live/filesystem.squashfs` (and no matching binary dir under work dir) although live-build reported success and produced `live-image-amd64.hybrid.iso`. Added fallback: if `binary/live/filesystem.squashfs` is absent, extract the generated ISO with `xorriso -osirrox on -indev ... -extract /` into a temp dir, copy `live/filesystem.squashfs` to the bundle and (for core) copy boot contents excluding squashfs. Keeps primary fast path when binary dir exists.

@@ -357,3 +357,10 @@ continue
 
 #### Verbatim Output Response
 Third cloud builds reached ISO creation successfully (kernel hook/repos/selection worked) but build-rootfs failed checking hardcoded `binary/live/filesystem.squashfs` path after live-build binary-tree restore with `--debian-installer live`; added robust squashfs discovery + debug listing and added missing `file` package to build-env to remove installer warning. Pushing and retrying core + desktop-xfce cloud build/KVM smoke.
+
+## 2026-12-29T10:50:00+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+After cloud build reached successful ISO creation but lost binary/live squashfs in work dir, added xorriso extraction fallback from the generated hybrid ISO for rootfs and core boot files. Pushing fix; retrying core + desktop-xfce cloud builds then KVM smoke.

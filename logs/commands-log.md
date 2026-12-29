@@ -452,3 +452,9 @@
   **Reason:** Inspect third cloud build failures; builds completed ISO successfully but hardcoded squashfs path missing after live-build binary tree restore; also saw missing `file` warning in installer script.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... patch build-rootfs squashfs discovery + Containerfile file ... PY`
   **Reason:** Make rootfs discovery robust for live-installer layout and install `file` tool in build env.
+
+## 2026-12-29T10:50:00+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=... && gh run view 52450760681/52450762059 --log-failed`
+  **Reason:** Inspect fourth cloud build failure: live-build succeeded but binary/live filesystem missing under work dir; find debug no matches.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... add ISO extraction fallback in build-rootfs ... PY`
+  **Reason:** Recover rootfs/boot deterministically from the successfully generated hybrid ISO when binary dir unavailable.
