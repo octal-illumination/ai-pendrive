@@ -50,8 +50,9 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 - Build env: `build-env/` pinned Debian snapshot `20261227T000000Z`, pinned base digest; shared container wrapper. Core/desktop/shared package names and software catalog packages were validated against pinned snapshot main + backports (except `rpmdevtools`, removed); `hyprland` `0.55.2+ds-1~bpo13+1`/`xdg-desktop-portal-hyprland`/`hyprpaper` in backports. Required kernel options (130) validated against Debian 6.12.117 config; build hook rechecks in image.
 - Software selection default (`config/software-selection.json`, 38 options) resolves to 196 packages + repos `kernel-checkpatch`, `fedora-mock`; `software-groups.html` has 47 options across 5 groups/14 categories; `hyprland` option requests `debian-backports` (passes `--backports true`).
 - Dual-mode USB: `--debian-installer live` + `debian-installer-launcher`/`ai-stick install-usb`/desktop entry; journald 256M/7d, logrotate 25M/3, tmpfiles, `ai-storage`. `ai-boot-setup` mode installed detection covered by offline tests.
-- `v0.2.0-core` and `v0.2.0-desktop-xfce` components were built in cloud CI and assembled into the `v0.2.0-desktop-xfce` ISO. QEMU smoke run `52517874958` booted the ISO in both direct and UEFI modes; UEFI screenshots were nonblank (XFCE desktop) but OCR marker check false-failed, and direct checks missed boot.env plus airgap/persistence blocks due hook unit enablement and marker regex bugs now fixed. Re-run KVM smoke pending after push.
-- Latest fixes in this commit: `0100-ai-defaults` enables required units iff present (with optional lightdm) and fails build on missing required units; `systemd-resolved` added to core package baseline; QEMU `_block` matches double-underscore markers; UEFI OCR accepts rendered desktop/user markers; `test-qemu-checks.py` added to CI. `origin/main` prior commit `df49951`; CI/build/KVM smoke rerun pending.
+- `v0.2.0-core` and `v0.2.0-desktop-xfce` components/ISO exist but predate the boot-setup/QEMU-check fixes; do not treat `v0.2.0` as acceptance-passed. QEMU smoke run `52517874958` booted the ISO in direct and UEFI modes; UEFI screenshots were nonblank (XFCE desktop), while boot/OCR/direct-check bugs are now fixed.
+- Latest fixes committed and pushed as `9f6efe5` (`build: fix boot-setup unit enablement and QEMU smoke checks`); GitHub Actions CI run `52549961591` completed success. Fixes: `0100-ai-defaults` enables required units iff present (optional lightdm), fails build on missing baseline units, disables libvirt services/sockets when present; `systemd-resolved` added to core package baseline; QEMU `_block` matches double-underscore markers; UEFI OCR accepts rendered desktop/user markers; `test-qemu-checks.py` added to CI.
+- Next: cloud rebuild as `0.2.1` (core + desktop-xfce), assemble ISO, rerun KVM QEMU smoke mode `all`. Local build host has no `/dev/kvm`; no destructive/USB actions.
 - Local build host: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no `/dev/kvm`, rootful podman, no `swtpm`; no partition/VM/USB writes performed.
 
 ## 6. Active Features
@@ -90,4 +91,4 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 
 ## 10. Last Updated
 
-2026-12-29T20:40:16+05:30 — build agent (fix boot-setup unit enablement + resolved baseline; fix QEMU marker regex and OCR desktop detection; add QEMU checks regression test; KVM smoke/release rerun pending)
+2026-12-29T20:52:28+05:30 — build agent (pushed 9f6efe5, CI 52549961591 passed; next cloud rebuild 0.2.1 + assemble + KVM smoke)

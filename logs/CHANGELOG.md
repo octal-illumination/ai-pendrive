@@ -265,3 +265,8 @@
 - Root cause 2 (airgap/persistence checks false): `testbed/qemu_direct_checks.py` `_block` matched `{NAME}_BEGIN__` while the guest script emits `__{NAME}_BEGIN__`; fixed regex to require the double underscore prefix. Added `testbed/test-qemu-checks.py` regression and wired it into CI.
 - Root cause 3 (UEFI OCR failure on successful desktop boot): screenshot OCR read `Al Pendrive`/`Debian Live user`/`Applications` rather than literal `ai pendrive`; broadened workflow OCR markers to rendered desktop/user text while still requiring real Debian live content.
 - Offline validation: bash -n, shellcheck (zero findings in modified hook), py_compile, new QEMU check test, all five existing offline tests, audits passed. Next: commit/push, wait CI, rebuild core + desktop-xfce components, assemble ISO, rerun KVM smoke.
+
+
+## 2026-12-29T20:52:28+05:30 — Boot-setup/QEMU fixes committed and CI passed; next cloud acceptance rebuild
+- Committed and pushed `9f6efe5` (`build: fix boot-setup unit enablement and QEMU smoke checks`) to `origin/main`; GitHub Actions CI run `52549961591` completed success (shell/python checks, audits, all offline suites including new `test-qemu-checks.py`).
+- Updated `PROJECT_CONTEXT.md` build/known-issue state to mark `v0.2.0` as pre-fix; cloud rebuild for acceptance will use a new version label `0.2.1`.

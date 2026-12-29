@@ -494,3 +494,16 @@
   **Reason:** Verify all offline syntax/tests after fix.
 - **Command:** `cat > testbed/test-qemu-checks.py ...; python3 testbed/test-qemu-checks.py`
   **Reason:** Add CI regression coverage for double-underscore smoke markers and evaluate().
+
+
+## 2026-12-29T20:52:28+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && set -e; bash ~/Projects/scripts/generate-docs-html.sh PROJECT_CONTEXT.md; bash ~/Projects/scripts/generate-docs-html.sh --check . || true; bash scripts/keys/audit-secrets.sh; bash scripts/keys/audit-secrets.sh --history; python3 - <<'PY' ... yaml.safe_load workflows ... PY; git diff --check; git status --short`
+  **Reason:** Regenerate PROJECT_CONTEXT HTML and verify docs/secret audits/workflow YAML before committing fixes.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add ... && git commit -m "build: fix boot-setup unit enablement and QEMU smoke checks" && git push origin main`
+  **Reason:** Commit and push the boot-setup/QEMU fixes; commit 9f6efe5 pushed to origin/main.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok="$(tr -d '\r\n' < ~/.keys/github)" && curl -fsSL -H "Authorization: Bearer $tok" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/octal-illumination/ai-pendrive/actions/runs?per_page=15' | python3 -c ...`
+  **Reason:** Check CI/KVM workflow status after push; confirmed CI 52549961591 success and no post-fix QEMU smoke yet.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n ... .github/workflows/assemble-release.yml ... ROADMAP.md logs/CHANGELOG.md etc.`
+  **Reason:** Inspect pipeline triggers, workflow payloads, and current status before next cloud rebuild.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... update PROJECT_CONTEXT.md/logs ... PY`
+  **Reason:** Record push/CI status and remaining pending work immediately (Rules 3/10/12/23).

@@ -1,50 +1,43 @@
-# Session State — QEMU Smoke Fixes and Cloud Rerun
+# Session State — QEMU Smoke Fixes and Cloud Acceptance Rerun
 
 ## 1. Timestamp
-2026-12-29T20:42:56+05:30
+2026-12-29T20:52:28+05:30
 
 ## 2. Current Objective
-Commit/push boot-setup + QEMU smoke fixes, pass CI, then rebuild core/desktop-xfce components, assemble ISO, and rerun KVM QEMU smoke until acceptance checks pass.
+Trigger cloud rebuild version `0.2.1` (core + desktop-xfce), assemble release ISO, and run KVM QEMU smoke mode `all`; report remaining pending Roadmap work.
 
 ## 3. Discovered Facts
-- Failed run 52517874958 on v0.2.0-desktop-xfce: direct checks passed boot/os/tools/ipv6/dns/packages/lightdm; failed `boot_state_ephemeral`, `airgap_isolated`, `persistence_luks_btrfs`. UEFI booted XFCE desktop (screenshots nonblank) but OCR marker check failed because OCR text says `Al Pendrive`/`Debian Live user`/`Applications`.
-- Root cause boot env: `0100-ai-defaults.hook.chroot` single-systemctl enable aborted when `systemd-resolved.service` (and core `lightdm.service`) was missing in selection-built image; `|| true` hid failure so ai-boot-setup/NetworkManager were not enabled and /run/ai-pendrive/boot.env absent.
-- Root cause airgap/persist: `_block` used `{NAME}_BEGIN__` but guest emits `__{NAME}_BEGIN__`, returning empty blocks.
-- Fixed package baseline: `systemd-resolved` added to `config/package-lists/core.list.chroot`.
-- Git baseline: HEAD df49951 (origin/main); worktree now contains fixes + logs/docs updates. Token file `~/.keys/github` valid (used earlier for API run fetch); no token values printed.
-- Local host no /dev/kvm; all builds/smoke via GitHub Actions; release tag currently v0.2.0-desktop-xfce (old ISO lacks latest hook/package fix; needs rebuild).
-- CI triggers via repository_dispatch (token lacks actions:write): events build-core, build-profiles, assemble-release, qemu-smoke with client_payload version/profile/mode/uefi_wait. Payload version 0.2.0, profile desktop-xfce.
+- Push `9f6efe5` succeeded; GitHub Actions CI run `52549961591` completed success on 2026-12-29T15:14:36Z.
+- Latest QEMU smoke run is still failed run `52517874958` on old commit `df49951`; no post-fix smoke has run.
+- Existing component releases `build-0.2.0-core` and `build-0.2.0-desktop-xfce` contain pre-fix images. `build-core.yml` skips if `manifest.json` exists, so use version `0.2.1` to guarantee rebuild; `build-profiles.yml` rebuilds and upload replaces assets.
+- Workflows support `repository_dispatch` with `client_payload`; token from `~/.keys/github` can POST `/repos/octal-illumination/ai-pendrive/dispatches` (HTTP 204) but lacks `actions:write` for workflow_dispatch.
+- GitHub Actions workflows: CI on push main (runs); build-core/build-profiles/assemble-release only via dispatch, tag, or workflow_dispatch; qemu-smoke only workflow_dispatch/repository_dispatch.
+- Tarball/release old `v0.2.0-desktop-xfce` ISO exists; after fresh 0.2.1 assembly use `v0.2.1-desktop-xfce`.
 
 ## 4. File Changes
-- Modified `config/hooks/live/0100-ai-defaults.hook.chroot`: presence-guarded unit_exists; required enable loop fails closed; optional lightdm; libvirt service/socket disable loop; fish/getent shellcheck clean; find for linux-source.
-- Modified `config/package-lists/core.list.chroot`: added systemd-resolved.
-- Modified `testbed/qemu_direct_checks.py`: double-underscore `_block` regex.
-- Modified `.github/workflows/qemu-smoke.yml`: OCR markers include ai app chooser/debian live user/applications; message updated.
-- Modified `.github/workflows/ci.yml`: run test-qemu-checks.py.
-- Added `testbed/test-qemu-checks.py`: offline regression for markers/evaluate.
-- Updated `PROJECT_CONTEXT.md` (+ HTML regenerate), logs/CHANGELOG.md, logs/Audit-CHANGELOG.md, logs/Action-History.md, logs/commands-log.md, logs/SESSION_STATE.md (this file).
+- `PROJECT_CONTEXT.md` updated build state/known issues/commit+CI status; pending HTML regen and log commit.
+- Logs updated: `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, `logs/Action-History.md`, `logs/commands-log.md`, `logs/SESSION_STATE.md`.
+- Earlier code fix commit `9f6efe5`: hook unit enablement, core systemd-resolved, QEMU marker regex, UEFI OCR markers, testbed test, workflows/docs (already pushed).
 
 ## 5. Decisions & Rationale
-- Fail build when baseline units missing rather than silently `|| true`: prevents shipping images without boot setup/DNS/NM enabled. Optional lightdm only if installed so core works.
-- Rely on desktop/user OCR markers ("debian live user", "applications", "ai app chooser") in addition to boot text: real desktop screenshot OCR misreads "AI" as "Al"; still requires Debian live content and already nonblank UEFI alive check.
-- Keep systemd-resolved in core baseline: NM config ships dns=systemd-resolved and runtime ai-dns expects resolved; prevents absent resolver stack across profiles.
-- Rebuild components before smoke: old ISO was built with broken hook and lacks resolved/boot.env; rerun against old ISO would still fail boot_state.
+- Use version `0.2.1` instead of overwriting `0.2.0`: `build-core` checks for existing manifest and skips rebuild for same version; new version preserves old artifacts and ensures fresh image contains fixed hook/package baseline.
+- Run core + desktop-xfce builds only (profile payload `desktop-xfce`; matrix disables others) because QEMU smoke target is desktop-xfce and core is required by assembly.
 
 ## 6. Active Blockers
-- None local; push/CI/build/assemble/smoke pending. No external storage actions.
+- None local; cloud rebuild/assemble/smoke pending.
 
 ## 7. Pending Work
-1. Regenerate PROJECT_CONTEXT.html (Rule 18) and docs check; commit all changes and push main.
-2. Wait CI validate success.
-3. Trigger repository_dispatch build-core version 0.2.0; build-profiles version 0.2.0 profile desktop-xfce; wait both; trigger assemble-release version 0.2.0 profile desktop-xfce; wait success.
-4. Trigger qemu-smoke payload version 0.2.0 profile desktop-xfce mode all uefi_wait 420; monitor; confirm direct + UEFI + OCR pass. Record results in logs and PROJECT_CONTEXT.
-5. If failures, inspect logs/artifacts, fix, repeat.
+1. Regenerate `PROJECT_CONTEXT.html`, run docs check, commit pushed fix status/log update and watch CI.
+2. Dispatch `build-core` payload `{version: 0.2.1}` and `build-profiles` payload `{version: 0.2.1, profile: desktop-xfce}` via GitHub API; wait both success.
+3. Dispatch `assemble-release` payload `{version: 0.2.1, profile: desktop-xfce}`; wait success.
+4. Dispatch `qemu-smoke` payload `{version: 0.2.1, profile: desktop-xfce, mode: all, uefi_wait: 420}`; wait; inspect artifacts/logs; fix failures and repeat if needed.
+5. Record outcome in logs/PROJECT_CONTEXT; answer user that full Roadmap phases beyond Phase 1 remain pending.
 
 ## 8. Full Context Dump
-- Offline test results all passed: QEMU direct check test, phase1 helpers, assemble-iso, runtime helpers, repo tools, selection/kernel; shellcheck hook clean; py_compile clean.
-- QEMU run dir artifact 52510617284 showed previous serial: desktop login worked, package/tools checks pass; direct harness now sends line-by-line (df49951).
-- Current ISO release: v0.2.0-desktop-xfce from prior fixed assembly workflows; releases build-0.2.0-core etc exist.
-- Workflow run IDs: prior CI success 52435122334 (older commit); failed QEMU 52510617284 and 52517874958 captured in logs/run.
+- Latest commit `9f6efe5`; repo clean after commit except current log/docs edits.
+- Package baseline core now includes `systemd-resolved`; hook requires `ai-boot-setup.service`, `NetworkManager.service`, `systemd-resolved.service` to exist and enable; optional lightdm only if installed; libvirt service/socket units disabled if present.
+- `testbed/test-qemu-checks.py` is in CI; all offline tests passed on 9f6efe5 CI.
+- All builds/smoke must stay cloud (local host no `/dev/kvm`; user consent constraints for destructive/mount actions).
 
 ## 9. Next Agent Handoff Message
-Finish docs HTML regen for PROJECT_CONTEXT, run docs check/audits, commit and push. Wait CI, then dispatch build-core/build-profiles/assemble-release/qemu-smoke for 0.2.0 desktop-xfce via GitHub API using token from `~/.keys/github` (do not print token), monitor and record results. Do not run local builds or mount external storage.
+Regenerate HTML for PROJECT_CONTEXT, run docs check, commit+push log update, wait new CI. Then dispatch repository_dispatch build-core 0.2.1 + build-profiles 0.2.1 desktop-xfce in parallel, wait, dispatch assemble-release, wait, dispatch qemu-smoke mode all, monitor. Do not print token; do not mount/write external storage or run local builds.

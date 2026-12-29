@@ -399,3 +399,11 @@ continue
 
 #### Verbatim Output Response
 Diagnosed QEMU smoke run 52517874958 (direct failed boot_state/airgap/persistence, UEFI OCR false-fail on a booted XFCE desktop). Fixed `0100-ai-defaults.hook.chroot` unit-enable loop + added `systemd-resolved` to core packages; fixed `qemu_direct_checks.py` marker regex; broadened OCR desktop markers; added `testbed/test-qemu-checks.py` to CI. Offline tests all pass. Updating docs/HTML/logs, then commit/push CI, rebuild core+desktop-xfce, assemble ISO, and rerun KVM smoke.
+
+
+## 2026-12-29T20:52:28+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Verified push CI success: commit `9f6efe5` triggered CI run `52549961591` (completed success). Investigated remaining pipeline state: component `v0.2.0` releases exist but were built before the hook/package/QEMU fixes, and QEMU smoke last failed on `df49951`; no new KVM smoke has run yet. Updated `PROJECT_CONTEXT.md`/HTML/logs; next triggering cloud rebuild `0.2.1` core + desktop-xfce, assembly, and KVM smoke. No local build/USB actions.

@@ -320,21 +320,23 @@ entry; journald 256M/7d, logrotate 25M/3, tmpfiles,
 <code>ai-storage</code>. <code>ai-boot-setup</code> mode installed
 detection covered by offline tests.</li>
 <li><code>v0.2.0-core</code> and <code>v0.2.0-desktop-xfce</code>
-components were built in cloud CI and assembled into the
-<code>v0.2.0-desktop-xfce</code> ISO. QEMU smoke run
-<code>52517874958</code> booted the ISO in both direct and UEFI modes;
-UEFI screenshots were nonblank (XFCE desktop) but OCR marker check
-false-failed, and direct checks missed boot.env plus airgap/persistence
-blocks due hook unit enablement and marker regex bugs now fixed. Re-run
-KVM smoke pending after push.</li>
-<li>Latest fixes in this commit: <code>0100-ai-defaults</code> enables
-required units iff present (with optional lightdm) and fails build on
-missing required units; <code>systemd-resolved</code> added to core
-package baseline; QEMU <code>_block</code> matches double-underscore
-markers; UEFI OCR accepts rendered desktop/user markers;
-<code>test-qemu-checks.py</code> added to CI. <code>origin/main</code>
-prior commit <code>df49951</code>; CI/build/KVM smoke rerun
-pending.</li>
+components/ISO exist but predate the boot-setup/QEMU-check fixes; do not
+treat <code>v0.2.0</code> as acceptance-passed. QEMU smoke run
+<code>52517874958</code> booted the ISO in direct and UEFI modes; UEFI
+screenshots were nonblank (XFCE desktop), while boot/OCR/direct-check
+bugs are now fixed.</li>
+<li>Latest fixes committed and pushed as <code>9f6efe5</code>
+(<code>build: fix boot-setup unit enablement and QEMU smoke checks</code>);
+GitHub Actions CI run <code>52549961591</code> completed success. Fixes:
+<code>0100-ai-defaults</code> enables required units iff present
+(optional lightdm), fails build on missing baseline units, disables
+libvirt services/sockets when present; <code>systemd-resolved</code>
+added to core package baseline; QEMU <code>_block</code> matches
+double-underscore markers; UEFI OCR accepts rendered desktop/user
+markers; <code>test-qemu-checks.py</code> added to CI.</li>
+<li>Next: cloud rebuild as <code>0.2.1</code> (core + desktop-xfce),
+assemble ISO, rerun KVM QEMU smoke mode <code>all</code>. Local build
+host has no <code>/dev/kvm</code>; no destructive/USB actions.</li>
 <li>Local build host: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no
 <code>/dev/kvm</code>, rootful podman, no <code>swtpm</code>; no
 partition/VM/USB writes performed.</li>
@@ -455,9 +457,7 @@ QEMU smoke on <code>ubuntu-24.04</code> runners requiring KVM (old run
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-29T20:40:16+05:30 — build agent (fix boot-setup unit
-enablement + resolved baseline; fix QEMU marker regex and OCR desktop
-detection; add QEMU checks regression test; KVM smoke/release rerun
-pending)</p>
+<p>2026-12-29T20:52:28+05:30 — build agent (pushed 9f6efe5, CI
+52549961591 passed; next cloud rebuild 0.2.1 + assemble + KVM smoke)</p>
 </body>
 </html>

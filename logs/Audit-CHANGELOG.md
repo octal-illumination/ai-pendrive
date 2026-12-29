@@ -151,3 +151,7 @@
 ## 2026-12-29T20:42:56+05:30 — Boot setup hardening and QEMU verification fix
 - Build hook now fails closed if baseline units (`ai-boot-setup`, `NetworkManager`, `systemd-resolved`) are missing instead of silently skipping all enables; optional lightdm only enabled when installed. Added `systemd-resolved` to core baseline package list. Optional libvirt daemons/sockets disabled when present (user action required to start).
 - QEMU direct smoke now correctly parses double-underscore marker blocks; airgap/persistence evaluation matches actual guest output. UEFI OCR check still validates rendered boot/desktop text, no security claim beyond prior heuristic. No secrets or credentials touched.
+
+
+## 2026-12-29T20:52:28+05:30 — Fix commit verified in CI
+- `9f6efe5` includes hook fail-closed baseline unit checks, `systemd-resolved` in core packages, QEMU marker regex fix, UEFI OCR desktop markers, and regression test `testbed/test-qemu-checks.py`. GitHub Actions CI run `52549961591` passed shell/python syntax, docs audit, secret/path audit, and offline tests. No secrets or credentials changed.
