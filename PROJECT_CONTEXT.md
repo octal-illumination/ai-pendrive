@@ -66,6 +66,7 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 - Installed USB/log limits: live-build `--debian-installer live`, launcher/desktop/`ai-stick install-usb`; journald/logrotate/tmpfiles caps; `ai-storage status|check|prune`; `ai-boot-setup` installed mode; normal apt updates in installed mode.
 - Workflows now support `repository_dispatch` events `build-core`, `build-profiles`, `assemble-release` (qemu-smoke already supported) in addition to workflow_dispatch/tags for cloud build/smoke.
 - Offline tests: `test-phase1-helpers.sh`, `test-assemble-iso.sh`, `test-runtime-helpers.sh`, `test-repo-tools.sh`, `test-selection-and-kernel.sh` (all wired into CI).
+- Commit `4661e1c` (boot assurance reporting, rescue/wipe mode handling, persistence state/by-label fixes, write-usb safety) passed GitHub Actions CI run `52577581693` (shell/python checks, secret/path audit, all offline suites).
 
 ## 7. Pending / In-Progress
 
@@ -76,7 +77,7 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 
 - Published `v0.2.1-desktop-xfce` ISO passed automated cloud KVM direct + UEFI smoke on `eab1b00` (signed metadata published), but is not physical-hardware validated; installed-USB installer path and Secure Boot chain remain unexercised end-to-end. `v0.1.0-core`/`v0.2.0` are historical pre-fix builds.
 - Signed Secure Boot path wired but not built/booted end-to-end; no UKI; custom boot overrides not signed/enforced; installed-USB Secure Boot/MOK enrollment not automated. Reduced-assurance reporting is implemented in runtime helpers and covered offline but not yet in a rebuilt ISO/smoke run; it reports firmware efivar state and signed-verity cmdline intent, not hardware attestation.
-- `write-usb.sh` safety checks are covered offline with argument/negative tests; an actual whole-disk write path is intentionally never exercised on the build host (requires explicit user hardware consent).
+- `write-usb.sh` safety checks are covered offline with argument/negative tests; an actual whole-disk write path is intentionally never exercised on the build host (requires explicit user hardware consent). Commit `4661e1c` passed CI and is not yet included in a rebuilt ISO/smoke artifact; `v0.2.1` remains the latest validated ISO.
 - Installed-USB mode via Debian live-installer is not yet exercised in cloud build/QEMU; requires separate target USB/disk (cannot install onto running live USB); apt source behavior and installer boot menu need verification after build.
 - Mock/Catalyst containers rootless `--privileged` loop/mount behavior not validated in real VM; Qubes domU requires Xen/Qubes host; Google cmdline-tools selection downloads proprietary software and still needs runtime license acceptance; Waydroid/binderfs not covered by stock Debian kernel.
 - Runtime helpers remain partial: `ai-net` lacks nftables/kill-switch and full providers; `ai-vault` lacks auto-lock; `ai-control` not full page set/tray/context menus; `ai-chooser add` creates desktop entry not package install; `ai-vm create` uses qemu:///session user ISO (no GPU passthrough).

@@ -564,3 +564,12 @@
   **Reason:** Regenerate modified doc HTML siblings and verify pointer/HTML/set equality, secret audits, and diff hygiene before commit.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && shellcheck -x config/includes.chroot/usr/lib/ai-pendrive/common.sh config/includes.chroot/usr/local/bin/ai-boot-setup config/includes.chroot/usr/local/bin/ai-persistence config/includes.chroot/usr/local/bin/ai-stick config/includes.chroot/usr/local/bin/ai-tray scripts/write-usb.sh`
   **Reason:** Check modified shell/helper scripts; add shellcheck disable comments for externally consumed assurance vars and re-run runtime test.
+
+
+## 2026-12-29T23:17:27+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "build: add boot assurance reporting, persistence fixes, and write-usb safety" && git push origin main`
+  **Reason:** Commit and push Phase 1 runtime boot-assurance/persistence/write-usb changes and synchronized docs/logs (commit `4661e1c`).
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && curl ... /actions/runs?head_sha=<4661e1c...>&per_page=5`
+  **Reason:** Verify GitHub Actions CI on commit `4661e1c`; run `52577581693` completed success.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... update PROJECT_CONTEXT.md, logs/SESSION_STATE.md, logs/commands-log.md ... PY; bash ~/Projects/scripts/generate-docs-html.sh PROJECT_CONTEXT.md`
+  **Reason:** Record CI verification and refresh PROJECT_CONTEXT HTML sibling.

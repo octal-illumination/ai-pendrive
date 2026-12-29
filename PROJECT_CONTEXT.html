@@ -401,6 +401,10 @@ to workflow_dispatch/tags for cloud build/smoke.</li>
 <code>test-assemble-iso.sh</code>, <code>test-runtime-helpers.sh</code>,
 <code>test-repo-tools.sh</code>,
 <code>test-selection-and-kernel.sh</code> (all wired into CI).</li>
+<li>Commit <code>4661e1c</code> (boot assurance reporting, rescue/wipe
+mode handling, persistence state/by-label fixes, write-usb safety)
+passed GitHub Actions CI run <code>52577581693</code> (shell/python
+checks, secret/path audit, all offline suites).</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
@@ -431,7 +435,9 @@ signed-verity cmdline intent, not hardware attestation.</li>
 <li><code>write-usb.sh</code> safety checks are covered offline with
 argument/negative tests; an actual whole-disk write path is
 intentionally never exercised on the build host (requires explicit user
-hardware consent).</li>
+hardware consent). Commit <code>4661e1c</code> passed CI and is not yet
+included in a rebuilt ISO/smoke artifact; <code>v0.2.1</code> remains
+the latest validated ISO.</li>
 <li>Installed-USB mode via Debian live-installer is not yet exercised in
 cloud build/QEMU; requires separate target USB/disk (cannot install onto
 running live USB); apt source behavior and installer boot menu need

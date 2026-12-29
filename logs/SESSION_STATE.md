@@ -4,7 +4,7 @@
 2026-12-29T23:06:23+05:30
 
 ## 2. Current Objective
-Commit and push the latest Phase 1 runtime boot-assurance/rescue/wipe/persistence fixes and write-usb safety changes; verify CI; then rebuild/assemble/smoke a new ISO to exercise them.
+Latest Phase 1 changes committed (`4661e1c`) and CI green; next rebuild/assemble/smoke a new ISO to exercise them.
 
 ## 3. Discovered Facts
 - Baseline `641f2f4` (`v0.2.1` docs/smoke pass) was clean before edits.
@@ -34,10 +34,8 @@ Commit and push the latest Phase 1 runtime boot-assurance/rescue/wipe/persistenc
 - None offline. Remaining work is roadmap scope; `v0.2.1` ISO predates these latest runtime changes.
 
 ## 7. Pending Work
-1. Regenerate HTML siblings (`ARCHITECTURE`, `HANDBOOK`, `SPECIFICATION`, `ROADMAP`, `PROJECT_CONTEXT`), run generator `--check` + 18e equality diff, commit and push.
-2. Watch GitHub Actions CI on the commit.
-3. Rebuild core + desktop-xfce components, assemble, sign/publish, and rerun hosted KVM QEMU smoke to exercise latest changes.
-4. Remaining Phase 1+: signed UKI/GRUB override enforcement, partition/LUKS ISO integration, persistence GUI, Phase 2-5 features, physical hardware validation.
+1. Rebuild core + desktop-xfce components, assemble, sign/publish, and rerun hosted KVM QEMU smoke to exercise latest changes (version label bump required, e.g. 0.2.2).
+2. Remaining Phase 1+: signed UKI/GRUB override enforcement, partition/LUKS ISO integration, persistence GUI, Phase 2-5 features, physical hardware validation.
 
 ## 8. Full Context Dump
 - Runtime state file: `/run/ai-pendrive/boot.env` now carries `AI_MODE`, `AI_IPV6`, `AI_MAC`, `AI_SECURE_BOOT`, `AI_ROOT_INTEGRITY`.
@@ -46,4 +44,4 @@ Commit and push the latest Phase 1 runtime boot-assurance/rescue/wipe/persistenc
 - Secret/PAT hygiene: never print token; use `$(tr -d '\r\n' < ~/.keys/github)` only in quoted contexts / env variables.
 
 ## 9. Next Agent Handoff Message
-Run HTML regeneration/check for modified core docs, commit/push the change set, verify CI, then ask whether to trigger a new cloud version rebuild + KVM smoke (requires version label bump and local release signing/publish). Do not perform any local device writes, mounts, or physical hardware actions.
+HTML siblings are regenerated/checked, commit `4661e1c` is pushed, and CI run `52577581693` passed. Next: trigger cloud component builds for a new version (e.g. `0.2.2`), assemble/sign/publish, and rerun KVM QEMU smoke; then continue Phase 1 signed UKI/override enforcement and persistence integration. Do not perform any local device writes, mounts, or physical hardware actions.
