@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Direct-kernel QEMU serial smoke test for the ai-pendrive live rootfs."""
 # Note: This code is purely AI-generated.
+import base64
 import os
 import re
 import select
@@ -49,6 +50,19 @@ def wait_for(proc, log, buf, pattern, timeout, pos=0):
     raise TimeoutError(f"timed out waiting for: {pattern}")
 
 
+def script_setup_commands(script):
+    """Return safe shell lines that transfer a script via base64 in canonical chunks."""
+    encoded = base64.b64encode(script.encode("utf-8")).decode("ascii")
+    chunks = [encoded[i:i + 900] for i in range(0, len(encoded), 900)]
+    lines = [": >/tmp/ai-smoke.b64"]
+    lines.extend(f"printf '%s' '{chunk}' >> /tmp/ai-smoke.b64" for chunk in chunks)
+    lines.extend([
+        "base64 -d /tmp/ai-smoke.b64 > /tmp/ai-smoke.sh",
+        "rm -f /tmp/ai-smoke.b64",
+    ])
+    return lines
+
+
 def stop(proc):
     """Terminate QEMU cleanly, then force-kill if it does not exit."""
     if proc.poll() is None:
@@ -93,14 +107,16 @@ def direct(args, run_dir):
         proc.stdin.write(b"stty -echo\n")
         proc.stdin.flush()
         buf, pos = wait_for(proc, log, buf, r"[$#] $", 30, pos)
-        # Send one line at a time: sudo may flush the tty input queue, which
-        # would discard any trailing commands buffered in a single burst.
-        lines = build_command(getattr(args, "profile", "core")).splitlines()
-        for line in lines[:-1]:
+        # Transfer one script file before any sudo call. Interactive serial
+        # bursts can lose lines around sudo's tty flush; running a file avoids
+        # prompt-dependent input entirely while keeping base64 lines below the
+        # canonical tty line limit.
+        command = build_command(getattr(args, "profile", "core"))
+        for line in script_setup_commands(command):
             proc.stdin.write(line.encode() + b"\n")
             proc.stdin.flush()
-            buf, pos = wait_for(proc, log, buf, r"[$#] $", 180, pos)
-        proc.stdin.write(lines[-1].encode() + b"\n")
+            buf, pos = wait_for(proc, log, buf, r"[$#] $", 60, pos)
+        proc.stdin.write(b"bash /tmp/ai-smoke.sh\n")
         proc.stdin.flush()
         buf, _ = wait_for(proc, log, buf, r"(?:^|\r)__AI_SMOKE_END__\r?$", 420, pos)
         out = re.search(
