@@ -213,3 +213,10 @@
 - Committed and pushed `64c4b3a` (`build: integrate optional repositories and build tools`) to `origin/main`; this also pushed local commits `3df35e9` and `fcb84c4`.
 - GitHub Actions CI run `52422196984` (workflow `CI`, validate job) completed success: shell/bash syntax incl. `usr/lib`, Python compile, secret/path audits, and offline phase1/assemble/runtime/repo-tools tests all passed in the hosted runner.
 - No local image build, ISO assembly, partition/mount, USB write, container build, or release tag was created.
+
+## 2026-12-29T08:07:26+05:30 — Research Q&A: kernel/modules audit, software group chooser, install-to-USB feasibility, cloud build status
+- Audited Debian 6.12.117 kernel config and live-boot initramfs hook; recorded supported module coverage and profile-specific kernel/firmware/dependency gaps.
+- Documented existing 121-row chooser catalog limitation (no group/bundle selection, no package apply/build integration) and proposed software-group manifest + UI/CI selection.
+- Researched install-to-USB options (`live-build --debian-installer live`, `debian-installer-launcher`, Calamares 3.3.14 in trixie snapshot, custom install script) and tradeoffs; no code/install action performed.
+- Explained why only CI validation ran (no build/KVM smoke): explicit version/profile/tag consent needed, token lacks workflow_dispatch actions write, local build/KVM avoided by user constraint; existing release `v0.1.0-core` and old QEMU smoke status recorded.
+- Logs updated only; no implementation changes or builds.

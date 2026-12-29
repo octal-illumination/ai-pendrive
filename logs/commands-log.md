@@ -406,3 +406,17 @@
   **Reason:** Push local commits `3df35e9`, `fcb84c4`, `64c4b3a` to origin/main for cloud CI validation.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=... && gh run list --repo octal-illumination/ai-pendrive --limit 8 --json ... && gh run view 52422196984 ...`
   **Reason:** Monitor GitHub Actions for pushed commit; CI run `52422196984` completed success.
+
+## 2026-12-29T08:07:26+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && grep -rn -i -E 'kernel config|config/linux|kernel-fragment|initramfs|modprobe|CONFIG_...' config profiles scripts auto build-env SPECIFICATION.md ARCHITECTURE.md HANDBOOK.md` and `find config auto`
+  **Reason:** Audit repo for existing kernel config fragments, initramfs/modules settings, and profile package coverage.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n ... .github/workflows/*.yml && export GH_TOKEN=... && gh run list ... && gh release list ...`
+  **Reason:** Verify build/KVM workflow triggers, latest GitHub Actions results, and published release state.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n ... config/includes.chroot/usr/local/bin/ai-chooser && python3 inventory of config/chooser/applications.csv && tail config/chooser/applications.html`
+  **Reason:** Determine exactly what software list/group chooser functionality exists today.
+- **Command:** `curl https://salsa.debian.org/kernel-team/linux/-/raw/debian/latest/debian/config/config and .../amd64/config` + Python merge/check of CONFIG_* options against Debian 6.12 amd64
+  **Reason:** Audit actual Debian stock kernel options/modules for dm/LUKS/verity, filesystems, containers, KVM/VFIO, virtio/vhost/vsock, Xen, DRM/audio, wireless/Bluetooth, Android and security.
+- **Command:** `curl https://sources.debian.org/data/main/l/live-boot/1%3A20250815~deb13u1/backend/initramfs-tools/live.hook` and `curl` Debian packages snapshot Packages/API for linux-image-amd64/linux-config-6.12/calamares/debian-installer-launcher/live-installer
+  **Reason:** Confirm live-boot initramfs module inclusion and installer package availability; confirm live-build `--debian-installer live` semantics via `/tmp/live-build/manpages/en/lb_config.1`.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -5` (final state check after research)
+  **Reason:** Confirm no implementation changes were made during research Q&A (only log updates).

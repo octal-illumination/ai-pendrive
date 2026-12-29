@@ -315,3 +315,13 @@ continue
 
 #### Verbatim Output Response
 Committed optional repository integration as `64c4b3a`, pushed `main` to `origin` (`52f3b69..64c4b3a`), and verified GitHub Actions CI run `52422196984` completed success for the `validate` job (shell/python checks, secret/path audits, and all offline tests). No local image build or release tag was triggered; cloud core/profile builds remain available via workflow/tag when explicitly requested.
+
+## 2026-12-29T08:07:26+05:30
+#### User Request
+- I hope you have considered all relvant kernel options / modules to make all these work when required.
+- What abou thte software list/group choices to be presented to me that i can choose?
+- Would it be possible to have an option where istead of this becoming a bootable oendrive, the iso can be installed to the pendrive? - This is only question, no action needs to be done, other than searching, researching to answer this question.
+- When everything is condered and donw, why are not building and carrying out buil+kvm smoke tests?
+
+#### Verbatim Output Response
+Researched and answered all four without implementation/build actions. Kernel audit: stock Debian 6.12.117 provides dm-crypt/integrity/verity, filesystems, namespace/cgroup/seccomp, KVM/VFIO/IOMMU, virtio/vhost/vsock, Xen, DRM/wireless/Bluetooth modules; live-boot hook handles dm-verity/squashfs/loop/overlay/sd_mod/net; identified gaps (firmware layer, xfce-only ntfs/exfat/wireguard/cryptsetup-initramfs, checkpatch prerequisites absent on core/browser/ai, podman absent on core, Java missing on some profiles, Waydroid binder not covered). Software chooser: existing 121-row catalog + custom app/export exists, but no group/bundle selection or package apply/build integration; proposed group manifest and chooser/UI/CI flow. Install-to-USB: feasible via Debian live-installer (`--debian-installer live`), Calamares packages available in trixie, or offline install script; current ISO has installer disabled; requires second target USB and bootloader/Secure Boot/LUKS/initramfs design; logged as research only. Build/KVM: CI passed for latest commits, but cloud component builds/assembly/KVM smoke not triggered because no version/tag/dispatch approval, token lacks actions:write for workflow_dispatch, local host lacks KVM and was kept out of builds; old release `v0.1.0-core` predates current features; proposed explicit cloud build/KVM smoke plan. Logs/ledgers updated only.

@@ -121,3 +121,9 @@
 - Kernel checkpatch comes only from official Debian `linux-source` tarball extraction, no third-party script/repo; wrapper runs `--no-tree` and fails closed if disabled/missing.
 - Tests run under temp `AI_REPO_ROOT` with stub tools; no real apt source writes, key imports, network downloads, container pulls/builds, or signing material touched. Secret/path audits (`--tracked`, `--history`) passed.
 - Residual risk: latest ISO with `ai-repo`/Hyprland/optional profiles has not been built or booted; actual Qubes repo enablement only validated at signature/key/source level; Google SDK/container images not downloaded/built in this step.
+
+## 2026-12-29T08:07:26+05:30 — Kernel/firmware/repository prerequisite audit (research Q&A)
+- Audited Debian 6.12.117 amd64 kernel config: dm-crypt/integrity/verity, squashfs/overlay/btrfs, namespaces/cgroups/seccomp, KVM/VFIO/IOMMU, virtio/vhost/vsock, Xen frontends, DRM/wireless/Bluetooth modules are present; live-boot initramfs hook adds dm-verity/loop/squashfs/overlay/sd_mod/net modules.
+- Found profile gaps to address later: full hardware firmware and ntfs/exfat/wireguard/cryptsetup-initramfs packages only in desktop-xfce; checkpatch enabled by default on core/browser/ai without perl/linux-source; mock/catalyst wrappers require podman absent on core; google-android requires Java only in android-dev profiles; Waydroid/binderfs not covered.
+- Install-to-USB research only: current ISO has no installer (`--debian-installer none`); live-installer udeb via live-build and Calamares packages exist; installing to USB needs second target medium, bootloader/Secure Boot/LUKS/initramfs/USB module handling; no destructive or installer action performed.
+- Cloud build/KVM smoke remains unrun for new commits; CI-only validation passed; no local build, token action, tag, or release created. Token still lacks workflow_dispatch actions permission; repository_dispatch works for qemu-smoke only.
