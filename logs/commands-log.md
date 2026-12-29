@@ -434,3 +434,9 @@
   **Reason:** Full offline syntax/lint/test verification after kernel/selection/installed-USB/log changes; all passed.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history && bash ~/Projects/scripts/generate-docs-html.sh ... && bash ~/Projects/scripts/generate-docs-html.sh --check .`
   **Reason:** Verify secret/path audits and regenerate/check sanctioned docs HTML siblings.
+
+## 2026-12-29T09:55:00+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=... && gh api repos/.../dispatches ... event_type=build-core/build-profiles ... && gh run view <id> --log-failed`
+  **Reason:** Trigger cloud build for c71f31e and inspect failures; both failed in build-env bootstrap due missing ca-certificates over HTTPS.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... update build-env/debian.sources.in to signed HTTP bootstrap ... PY`
+  **Reason:** Fix bootstrap apt certificate failure while keeping signed package verification.

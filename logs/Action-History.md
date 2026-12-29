@@ -336,3 +336,10 @@ continue
 
 #### Verbatim Output Response
 Implemented proposed fixes: kernel config manifest/hook/MODULES=most + shared hardware/firmware/storage/VPN/installer/Podman layer and fail-fast repo prerequisites; software groups/categories HTML (config/chooser/software-groups.html, 47 options/14 categories) with Save JSON to config/software-selection.json, catalog + resolver + build hook; dual-mode live + Debian live-installer (--debian-installer live, launcher/desktop/ai-stick install-usb), installed-mode detection, bounded journald/logrotate/tmpfiles/ai-storage; repository_dispatch workflow triggers for cloud build/assembly/KVM smoke; new/extended offline tests, docs/HTML/logs. All local syntax/shellcheck/offline tests/audits passed. Cloud build + KVM smoke proceeding next.
+
+## 2026-12-29T09:55:00+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Triggered cloud core + desktop-xfce builds for 0.2.0; both failed during pinned build-env container bootstrap because `debian:trixie-slim` lacks CA certificates for HTTPS snapshot apt. Changed build-env snapshot sources to signed HTTP for bootstrap (ca-certificates installed in same layer; Debian Release signatures/hashes verified); committing/pushing and retrying cloud build + KVM smoke.

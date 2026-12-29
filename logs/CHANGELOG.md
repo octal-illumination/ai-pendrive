@@ -228,3 +228,8 @@
 - Workflows: added `repository_dispatch` events `build-core`, `build-profiles`, `assemble-release` (qemu-smoke already had one) with client_payload version/profile fallbacks alongside workflow_dispatch/tags; CI runs new `testbed/test-selection-and-kernel.sh`.
 - Tests/docs: added `testbed/test-selection-and-kernel.sh`; extended `test-runtime-helpers.sh` (installed mode, ai-storage), updated `test-repo-tools.sh` (kernel-checkpatch default), `qemu_direct_checks.py` tools list; updated HANDBOOK, SPECIFICATION (decisions/LL-030..032), ARCHITECTURE (10.6/10.7), TOOLS-AND-APPLICATIONS, ROADMAP, PROJECT_CONTEXT, repo README; regenerated HTML siblings.
 - Verification: shell/bash syntax, shellcheck, py_compile, YAML parse, all five offline test suites, docs `--check`/doc-zone equality, secret/path audits passed. No local image build or QEMU run yet; cloud build + KVM smoke next.
+
+## 2026-12-29T09:55:00+05:30 — Fix build-env bootstrap certificate failure
+- Cloud build runs `52446086206`/`52446087429` failed during `build-env/Containerfile` bootstrap: `debian:trixie-slim` lacks CA certificates, so HTTPS snapshot apt failed with `certificate verify failed`.
+- Changed `build-env/debian.sources.in` URIs to signed HTTP snapshot sources for the initial container bootstrap (ca-certificates installed in same layer); live-build chroot uses HTTPS snapshot mirrors after ca-certificates is present.
+- Re-running CI/cloud build + KVM smoke after push.

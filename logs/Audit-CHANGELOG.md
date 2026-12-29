@@ -135,3 +135,6 @@
 - Installed-USB mode uses Debian live-installer (`--debian-installer live`) and manual target selection; cannot target currently mounted live USB by design; install is destructive and requires explicit user action/consent. `ai-storage prune` only deletes journal data via journalctl vacuum and files under `/var/log/ai` older than configured days (default 7); never touches user data/mounted storage.
 - Bounded journald (`256M`/`64M`, 7d), logrotate (`25M`, 3 rotations), tmpfiles cache cleanup; all shipped in image and inherited by installed system.
 - Offline tests use temp dirs/stubs; no real installer, target disk, network download, cloud build, or KVM run executed in this step. Secret/path audits passed. Residual: full ISO with new layers not yet built/booted; mock/Catalyst container runtime and installed-USB apt/boot behavior need cloud+KVM validation.
+
+## 2026-12-29T09:55:00+05:30 — Build environment bootstrap transport note
+- First cloud build attempt failed before building image (CA cert absent in slim base image); bootstrap sources now use HTTP snapshot metadata verified by signed Release/InRelease + Debian archive keyring + package hashes; ca-certificates installed in container before live-build HTTPS mirrors. No secret/key exposure; no build artifact released from failed runs.

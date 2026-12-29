@@ -1,13 +1,16 @@
 # Note: This code is purely AI-generated.
 # Debian snapshot package sources for the isolated build environment.
+# The build image installs ca-certificates in its first layer; bootstrap apt
+# uses signed HTTP snapshot metadata (Release/Packages verified by the Debian
+# archive keyring and package hashes), then live-build fetches over HTTPS.
 Types: deb
-URIs: https://snapshot.debian.org/archive/debian/@SNAPSHOT@
+URIs: http://snapshot.debian.org/archive/debian/@SNAPSHOT@
 Suites: trixie trixie-updates
 Components: main contrib non-free-firmware
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 
 Types: deb
-URIs: https://snapshot.debian.org/archive/debian-security/@SNAPSHOT@
+URIs: http://snapshot.debian.org/archive/debian-security/@SNAPSHOT@
 Suites: trixie-security
 Components: main contrib non-free-firmware
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
