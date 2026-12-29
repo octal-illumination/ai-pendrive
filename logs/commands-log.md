@@ -523,7 +523,21 @@
   **Reason:** Trigger full direct+UEFI KVM smoke test on the newly assembled v0.2.1-desktop-xfce ISO.
 
 ## 2026-12-29T21:40:08+05:30
-- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && GH_TOKEN="[GITHUB_TOKEN_REDACTED]" gh run view 52559277963 --log-failed > logs/run/qemu-smoke-52559277963-failed.log; gh run download ...`
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok="$(tr -d '\r\n' < ~/.keys/github)" && GH_TOKEN="$tok" gh run view 52559277963 --log-failed > logs/run/qemu-smoke-52559277963-failed.log; gh run download ...`
   **Reason:** Inspect post-assembly QEMU smoke failure; failed at ISO download with "release not found" because v0.2.1 release was still draft and qemu-smoke workflow ran before signing/publishing.
-- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && GH_TOKEN="[GITHUB_TOKEN_REDACTED]" bash scripts/ci/sign-published-release.sh v0.2.1-desktop-xfce --publish; gh release download ... metadata ...; bash scripts/verify-release.sh --dir "" --meta-only`
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok="$(tr -d '\r\n' < ~/.keys/github)" && GH_TOKEN="$tok" bash scripts/ci/sign-published-release.sh v0.2.1-desktop-xfce --publish; GH_TOKEN="$tok" gh release download v0.2.1-desktop-xfce --pattern SHA256SUMS --pattern manifest.json --pattern SHA256SUMS.sig --dir "$tmp"; bash scripts/verify-release.sh --dir "$tmp" --meta-only`
   **Reason:** Sign SHA256SUMS with project Ed25519 release key, publish the draft release, and verify metadata signature locally; release now public.
+
+
+## 2026-12-29T22:00:23+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && curl -fsSL -H "Authorization: Bearer $tok" ... /actions/runs/52561186261` (poll loop, plus jobs/artifacts API)
+  **Reason:** Monitor post-publish KVM QEMU smoke run; completed success in ~10 minutes (16:14:02Z-16:24:28Z), 1.19 GB artifact uploaded.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && GH_TOKEN="$tok" gh run view 52561186261 --log > logs/run/qemu-smoke-52561186261.log; grep ...`
+  **Reason:** Inspect smoke log: direct checks all true, UEFI screenshots nonblank, OCR detected Debian Live XFCE desktop markers.
+- **Command:** `python3 - <<'PY' ... update PROJECT_CONTEXT.md/ROADMAP.md/logs ... PY; bash ~/Projects/scripts/generate-docs-html.sh ...`
+  **Reason:** Record v0.2.1 publication and KVM smoke acceptance pass, update pending issues, regenerate HTML siblings.
+## 2026-12-29T22:03:38+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh PROJECT_CONTEXT.md ROADMAP.md; bash ~/Projects/scripts/generate-docs-html.sh --check .; bash scripts/keys/audit-secrets.sh; bash scripts/keys/audit-secrets.sh --history; git diff --check; git status --short`
+  **Reason:** Regenerate HTML siblings and verify docs/secret audits/hygiene before committing acceptance status.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add PROJECT_CONTEXT.md PROJECT_CONTEXT.html ROADMAP.md ROADMAP.html logs && git commit -m "docs: record v0.2.1 release and KVM QEMU smoke pass" && git push origin main`
+  **Reason:** Commit and push v0.2.1 publication/smoke acceptance pass and log sync.

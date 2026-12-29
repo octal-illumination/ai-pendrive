@@ -1,43 +1,40 @@
-# Session State — QEMU Smoke Fixes and Cloud Acceptance Rerun
+# Session State — v0.2.1 Release and QEMU/KVM Smoke Pass
 
 ## 1. Timestamp
-2026-12-29T20:52:28+05:30
+2026-12-29T22:00:23+05:30
 
 ## 2. Current Objective
-Trigger cloud rebuild version `0.2.1` (core + desktop-xfce), assemble release ISO, and run KVM QEMU smoke mode `all`; report remaining pending Roadmap work.
+Report completion status to user; remaining pending items are Roadmap work beyond the validated v0.2.1 foundation ISO.
 
 ## 3. Discovered Facts
-- Push `9f6efe5` succeeded; GitHub Actions CI run `52549961591` completed success on 2026-12-29T15:14:36Z.
-- Latest QEMU smoke run is still failed run `52517874958` on old commit `df49951`; no post-fix smoke has run.
-- Existing component releases `build-0.2.0-core` and `build-0.2.0-desktop-xfce` contain pre-fix images. `build-core.yml` skips if `manifest.json` exists, so use version `0.2.1` to guarantee rebuild; `build-profiles.yml` rebuilds and upload replaces assets.
-- Workflows support `repository_dispatch` with `client_payload`; token from `~/.keys/github` can POST `/repos/octal-illumination/ai-pendrive/dispatches` (HTTP 204) but lacks `actions:write` for workflow_dispatch.
-- GitHub Actions workflows: CI on push main (runs); build-core/build-profiles/assemble-release only via dispatch, tag, or workflow_dispatch; qemu-smoke only workflow_dispatch/repository_dispatch.
-- Tarball/release old `v0.2.0-desktop-xfce` ISO exists; after fresh 0.2.1 assembly use `v0.2.1-desktop-xfce`.
+- CI run `52561092762` passed on `eab1b00`.
+- `v0.2.1-core` + `v0.2.1-desktop-xfce` component builds succeeded (runs `52551689987`, `52551690375`); assemble run `52557149105` succeeded.
+- Draft QEMU smoke run `52559277963` failed because release was still draft; fixed by `scripts/ci/sign-published-release.sh v0.2.1-desktop-xfce --publish`; metadata verified with `verify-release.sh --meta-only`.
+- QEMU/KVM smoke run `52561186261` on `eab1b00` completed success: direct dict all true, UEFI 7 nonblank screenshots, OCR detected Debian Live XFCE desktop markers. Artifact 1.19 GB id 18162322593.
+- Release `v0.2.1-desktop-xfce` is public, signed.
+- First smoke log: `logs/run/qemu-smoke-52561186261.log`.
 
 ## 4. File Changes
-- `PROJECT_CONTEXT.md` updated build state/known issues/commit+CI status; pending HTML regen and log commit.
-- Logs updated: `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, `logs/Action-History.md`, `logs/commands-log.md`, `logs/SESSION_STATE.md`.
-- Earlier code fix commit `9f6efe5`: hook unit enablement, core systemd-resolved, QEMU marker regex, UEFI OCR markers, testbed test, workflows/docs (already pushed).
+- `PROJECT_CONTEXT.md`: updated build state, pending, known issues, targets, last updated.
+- `ROADMAP.md`: added checked Phase 1 milestone for cloud build/assemble/sign/publish + KVM smoke.
+- `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, `logs/Action-History.md`, `logs/commands-log.md`, `logs/SESSION_STATE.md` updated.
+- HTML siblings to regenerate for `PROJECT_CONTEXT.md` and `ROADMAP.md` if ROADMAP has sibling (check pointer); commit/push pending.
 
 ## 5. Decisions & Rationale
-- Use version `0.2.1` instead of overwriting `0.2.0`: `build-core` checks for existing manifest and skips rebuild for same version; new version preserves old artifacts and ensures fresh image contains fixed hook/package baseline.
-- Run core + desktop-xfce builds only (profile payload `desktop-xfce`; matrix disables others) because QEMU smoke target is desktop-xfce and core is required by assembly.
+- Publish signed release before QEMU smoke because qemu-smoke downloads a public release by tag; draft releases are not fetchable.
+- Keep old v0.1/v0.2 releases as historical; v0.2.1 is the acceptance-passed foundation image.
 
 ## 6. Active Blockers
-- None local; cloud rebuild/assemble/smoke pending.
+- None for pipeline. Remaining product work is roadmap scope, not pipeline failure.
 
 ## 7. Pending Work
-1. Regenerate `PROJECT_CONTEXT.html`, run docs check, commit pushed fix status/log update and watch CI.
-2. Dispatch `build-core` payload `{version: 0.2.1}` and `build-profiles` payload `{version: 0.2.1, profile: desktop-xfce}` via GitHub API; wait both success.
-3. Dispatch `assemble-release` payload `{version: 0.2.1, profile: desktop-xfce}`; wait success.
-4. Dispatch `qemu-smoke` payload `{version: 0.2.1, profile: desktop-xfce, mode: all, uefi_wait: 420}`; wait; inspect artifacts/logs; fix failures and repeat if needed.
-5. Record outcome in logs/PROJECT_CONTEXT; answer user that full Roadmap phases beyond Phase 1 remain pending.
+1. Regenerate doc HTML siblings, commit/push log/doc updates, verify CI green.
+2. Remaining Roadmap items: installed-USB installer validation, Secure Boot/UKI/MOK end-to-end, partition/dm-verity/persistence GUI, egress/netns/nftables, full GUI/apps, Android/container builds, physical hardware validation.
 
 ## 8. Full Context Dump
-- Latest commit `9f6efe5`; repo clean after commit except current log/docs edits.
-- Package baseline core now includes `systemd-resolved`; hook requires `ai-boot-setup.service`, `NetworkManager.service`, `systemd-resolved.service` to exist and enable; optional lightdm only if installed; libvirt service/socket units disabled if present.
-- `testbed/test-qemu-checks.py` is in CI; all offline tests passed on 9f6efe5 CI.
-- All builds/smoke must stay cloud (local host no `/dev/kvm`; user consent constraints for destructive/mount actions).
+- Acceptance smoke result JSON:
+  `{'direct': {'debian_trixie': True, 'live_cmdline': True, 'live_rootfs': True, 'all_core_tools': True, 'boot_state_ephemeral': True, 'ipv6_denied_default': True, 'dns_quad9_default': True, 'airgap_isolated': True, 'persistence_luks_btrfs': True, 'profile_packages': True, 'lightdm_enabled': True}, 'uefi': {'alive_before_quit': True, 'screenshots': 7 nonblank}}`
+- GitHub PAT was briefly expanded into commands-log by unquoted heredoc; push protection blocked; redacted 2 matches, amended commit to `eab1b00`, pushed clean. Do NOT print token; recommend user rotate PAT as hygiene.
 
 ## 9. Next Agent Handoff Message
-Regenerate HTML for PROJECT_CONTEXT, run docs check, commit+push log update, wait new CI. Then dispatch repository_dispatch build-core 0.2.1 + build-profiles 0.2.1 desktop-xfce in parallel, wait, dispatch assemble-release, wait, dispatch qemu-smoke mode all, monitor. Do not print token; do not mount/write external storage or run local builds.
+Regenerate HTML siblings for PROJECT_CONTEXT/ROADMAP, run docs check, commit/push docs+logs, verify CI. Then ask user which Roadmap phase to implement next; do not mount external storage or perform destructive device operations without explicit consent.

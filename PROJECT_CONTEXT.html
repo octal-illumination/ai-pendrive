@@ -319,24 +319,24 @@ requests <code>debian-backports</code> (passes
 entry; journald 256M/7d, logrotate 25M/3, tmpfiles,
 <code>ai-storage</code>. <code>ai-boot-setup</code> mode installed
 detection covered by offline tests.</li>
-<li><code>v0.2.0-core</code> and <code>v0.2.0-desktop-xfce</code>
-components/ISO exist but predate the boot-setup/QEMU-check fixes; do not
-treat <code>v0.2.0</code> as acceptance-passed. QEMU smoke run
-<code>52517874958</code> booted the ISO in direct and UEFI modes; UEFI
-screenshots were nonblank (XFCE desktop), while boot/OCR/direct-check
-bugs are now fixed.</li>
-<li>Latest fixes committed and pushed as <code>9f6efe5</code>
-(<code>build: fix boot-setup unit enablement and QEMU smoke checks</code>);
-GitHub Actions CI run <code>52549961591</code> completed success. Fixes:
-<code>0100-ai-defaults</code> enables required units iff present
-(optional lightdm), fails build on missing baseline units, disables
-libvirt services/sockets when present; <code>systemd-resolved</code>
-added to core package baseline; QEMU <code>_block</code> matches
-double-underscore markers; UEFI OCR accepts rendered desktop/user
-markers; <code>test-qemu-checks.py</code> added to CI.</li>
-<li>Next: cloud rebuild as <code>0.2.1</code> (core + desktop-xfce),
-assemble ISO, rerun KVM QEMU smoke mode <code>all</code>. Local build
-host has no <code>/dev/kvm</code>; no destructive/USB actions.</li>
+<li><code>v0.2.1-core</code> and <code>v0.2.1-desktop-xfce</code>
+components built from fixed <code>9f6efe5</code>; assemble run
+<code>52557149105</code> completed success.
+<code>v0.2.1-desktop-xfce</code> ISO release signed with project Ed25519
+key, verified locally (<code>verify-release.sh --meta-only</code>), and
+published public.</li>
+<li>QEMU smoke run <code>52561186261</code> completed success on
+<code>eab1b00</code> (version 0.2.1, desktop-xfce, mode
+<code>all</code>, host KVM): direct checks all true (Debian trixie, live
+cmdline/rootfs, core tools, ephemeral boot state, IPv6 denied by
+default, Quad9 DNS, airgap isolated, LUKS2/Btrfs persistence, profile
+packages, lightdm enabled); UEFI boot alive with 7 nonblank screenshots;
+OCR detected Debian Live XFCE desktop/chooser markers. Artifact 1.19 GB
+(7-day retention).</li>
+<li>Prior <code>v0.2.0</code> artifacts are superseded pre-fix builds;
+<code>v0.1.0-core</code> and <code>v0.2.0</code> remain historical only.
+Local build host has no <code>/dev/kvm</code>; all builds/smoke run in
+cloud (no local destructive/USB actions).</li>
 <li>Local build host: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no
 <code>/dev/kvm</code>, rootful podman, no <code>swtpm</code>; no
 partition/VM/USB writes performed.</li>
@@ -398,17 +398,10 @@ to workflow_dispatch/tags for cloud build/smoke.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
-<li>Commit/push this fix set; wait CI success; re-run
-<code>qemu-smoke</code> for <code>v0.2.0-desktop-xfce</code> mode
-<code>all</code> via <code>repository_dispatch</code> and confirm direct
-+ UEFI pass (including boot.env, airgap, LUKS2/Btrfs persistence, OCR
-desktop markers).</li>
-<li>Rebuild core and desktop-xfce components + ISO if the hook/package
-fix changes them (old ISO lacks guaranteed systemd-resolved/boot setup;
-cloud builds required before release claims).</li>
-<li>Validate built ISO: installed-USB installer boot entry/launcher,
-kernel config hook, hardware layer, selection packages/repos, bounded
-logs; fix any failures.</li>
+<li>Validate remaining ISO paths not covered by auto smoke:
+installed-USB Debian installer boot entry/launcher, kernel config hook,
+hardware layer, selection repos/packages, bounded logs; fix any
+failures.</li>
 <li>Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end,
 non-SB report, write-usb/verify-release, persistence GUI,
 netns/nftables, full GUI/tray/apps, Android/container end-to-end builds,
@@ -416,13 +409,12 @@ physical hardware validation).</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
-<li>Published <code>v0.1.0-core</code> is minimal, unsigned, old, not
-hardware-validated. <code>v0.2.0-desktop-xfce</code> ISO boots in QEMU
-direct + UEFI (desktop rendered) but full acceptance smoke has not
-passed yet: boot setup/airgap/persistence checks were fixed in this
-commit and need a fresh KVM smoke run; existing ISO was built before the
-systemd-resolved/core hook fix so a rebuild is needed for release
-validation.</li>
+<li>Published <code>v0.2.1-desktop-xfce</code> ISO passed automated
+cloud KVM direct + UEFI smoke on <code>eab1b00</code> (signed metadata
+published), but is not physical-hardware validated; installed-USB
+installer path and Secure Boot chain remain unexercised end-to-end.
+<code>v0.1.0-core</code>/<code>v0.2.0</code> are historical pre-fix
+builds.</li>
 <li>Signed Secure Boot path wired but not built/booted end-to-end; no
 UKI; custom boot overrides not signed/enforced; installed-USB Secure
 Boot/MOK enrollment not automated.</li>
@@ -451,13 +443,14 @@ markers) rather than a cryptographic boot attestation.</li>
 Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no <code>/dev/kvm</code>,
 rootful podman, no <code>swtpm</code>.</li>
 <li>Emulator/test: host qemu-system-x86_64 present (TCG only); hosted
-QEMU smoke on <code>ubuntu-24.04</code> runners requiring KVM (old run
-<code>52191057618</code> verified on <code>e6ccb15</code>).</li>
+QEMU smoke on <code>ubuntu-24.04</code> runners with KVM passed run
+<code>52561186261</code> on <code>eab1b00</code> (v0.2.1 desktop-xfce,
+direct + UEFI).</li>
 <li>Physical USB/device: none attached or written. Remote Mac: none
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-29T20:52:28+05:30 — build agent (pushed 9f6efe5, CI
-52549961591 passed; next cloud rebuild 0.2.1 + assemble + KVM smoke)</p>
+<p>2026-12-29T22:00:23+05:30 — build agent (v0.2.1 published+signed;
+QEMU/KVM smoke 52561186261 passed direct+UEFI)</p>
 </body>
 </html>

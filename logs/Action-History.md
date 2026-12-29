@@ -407,3 +407,11 @@ continue
 
 #### Verbatim Output Response
 Verified push CI success: commit `9f6efe5` triggered CI run `52549961591` (completed success). Investigated remaining pipeline state: component `v0.2.0` releases exist but were built before the hook/package/QEMU fixes, and QEMU smoke last failed on `df49951`; no new KVM smoke has run yet. Updated `PROJECT_CONTEXT.md`/HTML/logs; next triggering cloud rebuild `0.2.1` core + desktop-xfce, assembly, and KVM smoke. No local build/USB actions.
+
+
+## 2026-12-29T22:00:23+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Completed cloud rebuild/assemble for `v0.2.1-desktop-xfce` (components + assemble runs succeeded), signed/published the release after the first QEMU smoke run failed on drafting, and reran hosted KVM smoke. Run `52561186261` passed on `eab1b00`: direct checks all true, UEFI XFCE desktop OCR confirmed. Updated PROJECT_CONTEXT/ROADMAP/logs/HTML and pushed. Token exposure in a log heredoc was blocked by GitHub push protection, redacted, and amended before push. Next pending work: roadmap Phases 1 (remaining Secure Boot/partition/persistence/installer items)+2-4 and physical-hardware validation; this ISO is a validated foundation image, not all discussed features.

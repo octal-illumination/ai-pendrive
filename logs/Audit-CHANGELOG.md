@@ -155,3 +155,9 @@
 
 ## 2026-12-29T20:52:28+05:30 — Fix commit verified in CI
 - `9f6efe5` includes hook fail-closed baseline unit checks, `systemd-resolved` in core packages, QEMU marker regex fix, UEFI OCR desktop markers, and regression test `testbed/test-qemu-checks.py`. GitHub Actions CI run `52549961591` passed shell/python syntax, docs audit, secret/path audit, and offline tests. No secrets or credentials changed.
+
+
+## 2026-12-29T22:00:23+05:30 — Release publication, KVM smoke pass, and secret-scan incident
+- Published signed release `v0.2.1-desktop-xfce` (Ed25519 metadata signature verified locally); no signing secret was committed or printed.
+- KVM QEMU smoke run `52561186261` passed direct + UEFI checks on `eab1b00`; no local device/USB/kernel/boot-chain changes.
+- Incident: GitHub push protection blocked commit `d773bac` because an unquoted heredoc expanded a PAT into `logs/commands-log.md`; token was redacted locally, commit amended to `eab1b00`, push succeeded, secret scan clean. PAT was never pushed to remote; consider rotating it as defensive hygiene.

@@ -270,3 +270,11 @@
 ## 2026-12-29T20:52:28+05:30 — Boot-setup/QEMU fixes committed and CI passed; next cloud acceptance rebuild
 - Committed and pushed `9f6efe5` (`build: fix boot-setup unit enablement and QEMU smoke checks`) to `origin/main`; GitHub Actions CI run `52549961591` completed success (shell/python checks, audits, all offline suites including new `test-qemu-checks.py`).
 - Updated `PROJECT_CONTEXT.md` build/known-issue state to mark `v0.2.0` as pre-fix; cloud rebuild for acceptance will use a new version label `0.2.1`.
+
+
+## 2026-12-29T22:00:23+05:30 — v0.2.1 signed/published and KVM QEMU smoke acceptance pass
+- Signed `SHA256SUMS` locally with the project Ed25519 key, published public release `v0.2.1-desktop-xfce`, and verified metadata with `scripts/verify-release.sh --meta-only`.
+- First post-assembly QEMU smoke run `52559277963` failed at ISO download because the release was still a draft; after publish, re-dispatched KVM smoke run `52561186261` completed **success** on commit `eab1b00`.
+- Direct mode results all true: Debian trixie, live cmdline/rootfs, core tools, ephemeral boot state, IPv6 denied by default, Quad9 DNS, airgap isolated, LUKS2/Btrfs persistence, profile packages, lightdm enabled. UEFI mode stayed alive with 7 nonblank screenshots; OCR detected Debian Live XFCE desktop/chooser markers. Artifact `qemu-smoke-52561186261-1` uploaded (1.19 GB, 7-day retention).
+- Updated `PROJECT_CONTEXT.md` (build state/pending/known issues/connected targets) and `ROADMAP.md` Phase 1 milestone; regenerated HTML siblings. Remaining roadmap phases beyond Phase 1, installed-USB validation, Secure Boot end-to-end, and physical hardware validation stay pending.
+- Security note: a commands-log entry accidentally expanded the GitHub PAT via unquoted heredoc; GitHub push protection blocked the push, the token was redacted from the file/commit (amended), and push succeeded clean. Token was not published to remote.

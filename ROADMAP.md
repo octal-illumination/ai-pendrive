@@ -34,6 +34,7 @@ HTML check clean, logs current.
 - [ ] Implement boot menu modes: Ephemeral, Persistent, Snapshot, Rescue, Wipe
 - [ ] Implement signed boot overrides for IPv6 enable and stable MAC
 - [x] Release-pipeline scaffold: workflows, chunked components/releases, local-only key generation/backup, streaming verified fetch, gdrive-crypt mirror scripts
+- [x] Cloud build/assemble/sign/publish `v0.2.1-desktop-xfce` + KVM QEMU smoke pass (direct checks + UEFI XFCE desktop OCR)
 - [x] Public repo hygiene: secret audit + personal-path/username scrub before public visibility
 - [ ] Complete live-build image implementation and working `build-image.sh`/`verify-release.sh`/`write-usb.sh` end-to-end under 150 lines each
 - [ ] Implement `scripts/write-usb.sh` with explicit device confirmation and no auto-guess
