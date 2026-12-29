@@ -251,3 +251,6 @@
 ## 2026-12-29T11:40:00+05:30 — Fix duplicate release race in github-release upload; repair core 0.2.0 release
 - Assemble run `52460420880` failed downloading `build-0.2.0-core`: GitHub release-list eventual consistency caused `github-release.sh upload` (called `ensure_release` per asset) to create two draft releases with the same tag (one with `manifest.json`, one with `component-core.tar.zst`+`SHA256SUMS`).
 - Fixed `github-release.sh`: `upload` now calls `ensure_release` once per batch and uploads all assets to that release id (`upload_asset_to`). Repaired existing `build-0.2.0-core`: moved `manifest.json` into release id `501910646`, deleted duplicate `501910622`; assets now manifest.json + SHA256SUMS + component-core.tar.zst (1,743,828,336 B). Re-triggering assemble.
+
+## 2026-12-29T12:05:00+05:30 — Fix veritysetup unsupported `--batch-mode` option in ISO assembly
+- Assemble run `52462486376` downloaded joined components, injected boot menu, then failed at `make-verity.sh`: Ubuntu `veritysetup` (cryptsetup) rejects `--batch-mode` (unknown option). Removed `--batch-mode` from `veritysetup format`; other options (`--hash`, `--salt`, `--uuid`, `--root-hash-file`) remain. Re-running assembly.

@@ -378,3 +378,10 @@ continue
 
 #### Verbatim Output Response
 Assembly failed because GitHub release-list eventual consistency made github-release.sh create duplicate `build-0.2.0-core` draft releases (manifest in one, tar/SHA in the other). Fixed uploader to ensure one release id per batch, repaired assets into single release (id 501910646), deleted duplicate; re-triggering assemble-release + QEMU/KVM smoke.
+
+## 2026-12-29T12:05:00+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Assemble downloaded/verified core+profile components and injected boot menu, then failed because Ubuntu veritysetup rejects `--batch-mode`. Removed that option from make-verity.sh; offline phase1 test passes; pushing fix and re-triggering assembly + KVM smoke.

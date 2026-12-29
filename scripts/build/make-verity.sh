@@ -49,7 +49,7 @@ print(uuid.uuid5(uuid.NAMESPACE_OID, sys.argv[1]))
 PY
 )"
 
-veritysetup format --batch-mode --hash=sha256 \
+veritysetup format --hash=sha256 \
   --salt="$SALT" --uuid="$UUID" --root-hash-file="$ROOTHASH" \
   "$ROOTFS" "$VERITY_OUT" >/dev/null
 # live-boot/mount expects a bare hex root hash without a terminating newline.
