@@ -64,6 +64,7 @@ elif [[ "$PROFILE" != "core" ]]; then
 fi
 
 (
+  cd "$WORK_DIR"
   lb_extra=()
   if [[ "$PROFILE" == "desktop-hyprland" ]]; then
     lb_extra+=(--backports true)

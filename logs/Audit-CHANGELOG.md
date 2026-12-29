@@ -144,3 +144,6 @@
 
 ## 2026-12-29T10:25:00+05:30 — Build robustness fix for live-installer layout
 - No security change: build-rootfs now locates the generated squashfs deterministically under work dir (with fallback search) and uses its parent binary dir for boot tar; build-env includes `file` utility for installer script.
+
+## 2026-12-29T11:15:00+05:30 — Build workdir isolation fix
+- Restored `cd "$WORK_DIR"` so live-build writes `chroot/`/`binary/`/ISO inside the isolated work tree instead of repo root in build container; regression test added. No security/credential change.

@@ -458,3 +458,9 @@
   **Reason:** Inspect fourth cloud build failure: live-build succeeded but binary/live filesystem missing under work dir; find debug no matches.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... add ISO extraction fallback in build-rootfs ... PY`
   **Reason:** Recover rootfs/boot deterministically from the successfully generated hybrid ISO when binary dir unavailable.
+
+## 2026-12-29T11:15:00+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=... && gh run view 52453390205/52453391621 --log-failed && nl -ba scripts/build/build-rootfs.sh`
+  **Reason:** Diagnose fifth build failure; discovered missing `cd "$WORK_DIR"` in subshell caused live-build outputs in wrong directory.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... restore cd "$WORK_DIR" + regression test ... PY`
+  **Reason:** Restore isolated workdir for live-build and prevent regression.

@@ -244,3 +244,6 @@
 
 ## 2026-12-29T10:50:00+05:30 — Extract squashfs/boot from generated ISO when live-build binary dir is unavailable
 - Fourth cloud build attempt showed post-`lb build` work dir had no `binary/live/filesystem.squashfs` (and no matching binary dir under work dir) although live-build reported success and produced `live-image-amd64.hybrid.iso`. Added fallback: if `binary/live/filesystem.squashfs` is absent, extract the generated ISO with `xorriso -osirrox on -indev ... -extract /` into a temp dir, copy `live/filesystem.squashfs` to the bundle and (for core) copy boot contents excluding squashfs. Keeps primary fast path when binary dir exists.
+
+## 2026-12-29T11:15:00+05:30 — Fix lost `cd "$WORK_DIR"` in build-rootfs subshell
+- Fifth cloud build attempt revealed `ls $WORK_DIR` contained only `auto`/`config`: an earlier edit accidentally dropped `cd "$WORK_DIR"` from the build subshell, so live-build ran in repo root `/work` and outputs were not under `$WORK_DIR` (ISO created successfully elsewhere). Restored `cd "$WORK_DIR"` before `lb config`/`lb build`; added regression assertion in `testbed/test-selection-and-kernel.sh`.

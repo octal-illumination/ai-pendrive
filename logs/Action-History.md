@@ -364,3 +364,10 @@ continue
 
 #### Verbatim Output Response
 After cloud build reached successful ISO creation but lost binary/live squashfs in work dir, added xorriso extraction fallback from the generated hybrid ISO for rootfs and core boot files. Pushing fix; retrying core + desktop-xfce cloud builds then KVM smoke.
+
+## 2026-12-29T11:15:00+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Found fifth cloud build failure root cause: earlier edit dropped `cd "$WORK_DIR"` in build-rootfs subshell, so live-build built in repo root `/work` instead of the work dir (ISO created successfully, looked in wrong dir). Restored `cd "$WORK_DIR"` and added regression assertion; pushing and retrying cloud build/KVM smoke.

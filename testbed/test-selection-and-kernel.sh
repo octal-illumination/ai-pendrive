@@ -68,6 +68,7 @@ pass "selection resolver emits packages/repos and rejects unknown options"
 
 grep -q -- '--debian-installer live' "$ROOT/scripts/build/build-rootfs.sh" || fail "live installer not enabled"
 grep -q 'resolve-selection.py' "$ROOT/scripts/build/build-rootfs.sh" || fail "build-rootfs not processing selection"
+grep -q 'cd "$WORK_DIR"' "$ROOT/scripts/build/build-rootfs.sh" || fail "build-rootfs lost workdir cd"
 grep -q 'hardware-support.list.chroot' "$ROOT/scripts/build/build-rootfs.sh" || fail "hardware layer not appended"
 grep -q 'debian-installer-launcher' "$ROOT/profiles/shared/hardware-support.list.chroot" || fail "installer launcher missing"
 pass "build-rootfs wires selection, hardware layer, and live installer"
