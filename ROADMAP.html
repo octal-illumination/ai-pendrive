@@ -121,8 +121,8 @@ formatter, assembly wiring)</label></li>
 authenticated encrypted Btrfs persistence + dm-verity root</label></li>
 <li><label><input type="checkbox" />Build signed UEFI boot chain:
 shim/GRUB/UKI + project cert/MOK enrollment media</label></li>
-<li><label><input type="checkbox" />Add non-Secure-Boot boot path with
-clear reduced-assurance reporting</label></li>
+<li><label><input type="checkbox" checked="" />Add non-Secure-Boot boot
+path with clear reduced-assurance reporting</label></li>
 <li><label><input type="checkbox" />Implement boot menu modes:
 Ephemeral, Persistent, Snapshot, Rescue, Wipe</label></li>
 <li><label><input type="checkbox" />Implement signed boot overrides for
@@ -132,8 +132,9 @@ scaffold: workflows, chunked components/releases, local-only key
 generation/backup, streaming verified fetch, gdrive-crypt mirror
 scripts</label></li>
 <li><label><input type="checkbox" checked="" />Cloud
-build/assemble/sign/publish <code>v0.2.1-desktop-xfce</code> + KVM QEMU
-smoke pass (direct checks + UEFI XFCE desktop OCR)</label></li>
+build/assemble/sign/publish
+<code>v0.2.1</code>/<code>v0.2.2-desktop-xfce</code> + KVM QEMU smoke
+pass (direct checks + UEFI XFCE desktop OCR)</label></li>
 <li><label><input type="checkbox" checked="" />Public repo hygiene:
 secret audit + personal-path/username scrub before public
 visibility</label></li>

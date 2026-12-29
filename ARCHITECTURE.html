@@ -441,8 +441,10 @@ unpacking is handled by <code>ai-persistence</code> (explicit
 format/unlock/lock, boot-state loading so Snapshot mounts read-only,
 by-label symlink resolution, and binds for
 <code>@home</code>/<code>@state</code>). Wipe never erases automatically
-and requires explicit <code>--yes-destroy</code>. Signed UKI/GRUB
-override enforcement and QEMU validation remain incomplete.</p>
+and requires explicit <code>--yes-destroy</code>. Direct QEMU smoke
+transfers the guest command block as a base64 script file before any
+sudo call, avoiding tty-flush races. Signed UKI/GRUB override
+enforcement and full mode validation in QEMU remain incomplete.</p>
 <hr />
 <h3 id="hosted-release-pipeline-and-assembly-flow">3.5 Hosted release
 pipeline and assembly flow</h3>

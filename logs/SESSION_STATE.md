@@ -1,47 +1,43 @@
-# Session State — Phase 1 Boot Assurance, Persistence Fixes, Write-USB Safety
+# Session State — v0.2.2 Release and KVM QEMU Smoke Pass
 
 ## 1. Timestamp
-2026-12-29T23:06:23+05:30
+2026-12-30T00:00:00+05:30
 
 ## 2. Current Objective
-Latest Phase 1 changes committed (`4661e1c`) and CI green; next rebuild/assemble/smoke a new ISO to exercise them.
+Record v0.2.2 validation and direct-smoke harness fix; push docs/logs and verify CI.
 
 ## 3. Discovered Facts
-- Baseline `641f2f4` (`v0.2.1` docs/smoke pass) was clean before edits.
-- `ai-persistence` never loaded `/run/ai-pendrive/boot.env`; Snapshot mode could mount rw. Fixed by calling `ai_load_state`; default `/dev/disk/by-label/AI_PERSISTENCE` also failed strict partition regex. Fixed via `readlink -f` before validation.
-- `ai-boot-setup` previously wrote only mode/ipv6/mac; added Secure Boot detection (`SecureBoot-*` efivar byte at offset 4), signed dm-verity cmdline flag detection (`dm-verity-enforce-roothash-signature`), full/reduced assurance, rescue runtime masks, wipe marker.
-- Offline suites all passed after edits: `test-qemu-checks.py`, `test-phase1-helpers.sh`, `test-assemble-iso.sh`, `test-runtime-helpers.sh`, `test-repo-tools.sh`, `test-selection-and-kernel.sh`, plus bash/py compile and secret/path audits.
-- No local device writes, mounts, builds, or KVM actions performed.
+- 0.2.2 component builds: core `52580206674`, desktop-xfce `52580208576` both success on `06e9448`.
+- Assembly run `52586473802` success; release `v0.2.2-desktop-xfce` signed/published and metadata verified locally.
+- Direct QEMU smoke runs `52588637979` and `52594295655` failed only due flaky prompt-driven serial command delivery losing echo/marker lines after sudo calls. Guest output showed airgap namespace `lo DOWN` and LUKS2/Btrfs format/unlock/lock all working.
+- Fixed harness: `8257930` prints direct output on failure; `8222032` transfers guest command block as base64 script file before any sudo call and adds offline reconstruction test.
+- Final smoke run `52598368171` on `8222032` completed success: direct checks all true (Debian trixie, live cmdline/rootfs, tools, ephemeral boot state, IPv6 denied, Quad9, airgap isolated, persistence LUKS/Btrfs, profile packages, lightdm enabled); UEFI alive with 7 nonblank screenshots and OCR detected Debian Live XFCE desktop/chooser.
+- Logs: `logs/run/qemu-smoke-52598368171.log` (also prior failed logs retained).
 
 ## 4. File Changes
-- `config/includes.chroot/usr/lib/ai-pendrive/common.sh`: added `ai_assurance_state`.
-- `config/includes.chroot/usr/local/bin/ai-boot-setup`: Secure Boot/root-integrity detection, boot.env fields, reduced-assurance warning, rescue masks, wipe marker.
-- `config/includes.chroot/usr/local/bin/ai-persistence`: `ai_load_state` before actions; by-label symlink resolution before block/partition validation.
-- `config/includes.chroot/usr/local/bin/ai-tray`, `ai-stick`: status includes secure_boot/root_integrity/assurance; tray warns when reduced.
-- `scripts/write-usb.sh`: hash checked before device access; resolve `/dev`; disk/loop-only; refuse mounted disks/children; capacity check; typed `WRITE <device>` confirmation unless `--yes-destroy-device`.
-- `testbed/test-runtime-helpers.sh`, `testbed/test-phase1-helpers.sh`: added offline regressions.
-- `ARCHITECTURE.md`, `HANDBOOK.md`, `SPECIFICATION.md` (LL-033), `ROADMAP.md` (write-usb checked), `PROJECT_CONTEXT.md`, project logs updated.
-- HTML siblings regenerated after doc edits (pending final command).
+- `testbed/run-qemu-smoke.py`: print `direct-output.txt` on failed direct checks (`8257930`).
+- `testbed/qemu_serial_smoke.py`: base64 script transfer (`script_setup_commands`), run `/tmp/ai-smoke.sh` (`8222032`).
+- `testbed/test-qemu-checks.py`: verify script setup chunks reconstruct command and stay under canonical tty line length.
+- `ROADMAP.md`, `PROJECT_CONTEXT.md`, `HANDBOOK.md`, `ARCHITECTURE.md`: record v0.2.2 acceptance, non-SB reporting checkbox, harness limitation.
+- `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, `logs/Action-History.md`, `logs/commands-log.md`: record build/release/smoke/failure/fix/success.
+- HTML siblings regenerated next.
 
 ## 5. Decisions & Rationale
-- Wipe mode stays non-destructive by design: records `wipe-pending` marker and requires explicit `ai-persistence wipe --yes-destroy`; avoids accidental erase.
-- Assurance reporting uses firmware efivar state + signed verity cmdline intent; explicitly documented as status, not hardware attestation.
-- Rescue mode masks NetworkManager/systemd-resolved/sshd/tailscaled/lightdm via `/run/systemd/system` symlinks for the boot only.
-- `write-usb.sh` requires whole disk/loop and unmounted target; refuses ISO hash mismatch before probing/writing device.
-- Kept signed UKI/GRUB override enforcement and physical USB validation out of this change (remaining Phase 1/6 work).
+- Validate v0.2.2 before implementing further features so boot-assurance/persistence/write-usb changes are exercised in a real ISO.
+- Treat failed smoke runs as harness flakiness only after inspecting direct guest output; no product assertions weakened.
+- Use base64 script file transfer to avoid tty input flush/race conditions around `sudo`.
 
 ## 6. Active Blockers
-- None offline. Remaining work is roadmap scope; `v0.2.1` ISO predates these latest runtime changes.
+- None for pipeline. Remaining roadmap features remain unimplemented.
 
 ## 7. Pending Work
-1. Rebuild core + desktop-xfce components, assemble, sign/publish, and rerun hosted KVM QEMU smoke to exercise latest changes (version label bump required, e.g. 0.2.2).
-2. Remaining Phase 1+: signed UKI/GRUB override enforcement, partition/LUKS ISO integration, persistence GUI, Phase 2-5 features, physical hardware validation.
+1. Regenerate HTML, run docs check/audits/offline suites, commit/push, verify CI.
+2. Remaining Roadmap: signed UKI/GRUB override enforcement and MOK enrollment end-to-end; LUKS persistence partition integration/scripts/USB layout; full boot-mode semantics in QEMU; installed-USB installer validation; Phase 2 vault/storage/GUI; Phase 3 egress/DNS/providers; Phase 4 desktop/apps/sharing; Phase 5 VMs/dev/Android; Phase 6 gates + physical hardware validation (requires explicit user permission).
 
 ## 8. Full Context Dump
-- Runtime state file: `/run/ai-pendrive/boot.env` now carries `AI_MODE`, `AI_IPV6`, `AI_MAC`, `AI_SECURE_BOOT`, `AI_ROOT_INTEGRITY`.
-- Assurance is `full` only when `AI_SECURE_BOOT=enabled` and `AI_ROOT_INTEGRITY=signed-verity`; otherwise `reduced`.
-- `write-usb.sh` usage: `bash scripts/write-usb.sh --device /dev/sdX --iso FILE [--sha256 HASH] [--yes-destroy-device]`.
-- Secret/PAT hygiene: never print token; use `$(tr -d '\r\n' < ~/.keys/github)` only in quoted contexts / env variables.
+- Release URL: https://github.com/octal-illumination/ai-pendrive/releases/tag/v0.2.2-desktop-xfce
+- Assets: `ai-pendrive-0.2.2-desktop-xfce-amd64.iso.part.000/.001/.002`, `manifest.json`, `SHA256SUMS`, `SHA256SUMS.sig`.
+- KVM smoke direct JSON all booleans true; UEFI 7 screenshots nonblank.
 
 ## 9. Next Agent Handoff Message
-HTML siblings are regenerated/checked, commit `4661e1c` is pushed, and CI run `52577581693` passed. Next: trigger cloud component builds for a new version (e.g. `0.2.2`), assemble/sign/publish, and rerun KVM QEMU smoke; then continue Phase 1 signed UKI/override enforcement and persistence integration. Do not perform any local device writes, mounts, or physical hardware actions.
+Regenerate HTML siblings for modified docs, run `--check`/audits/all offline suites, commit/push docs+logs, verify CI. Then proceed with remaining roadmap phases only with user consent for destructive/build/hardware actions; do not perform physical USB writes or external mounts without explicit per-instance approval.

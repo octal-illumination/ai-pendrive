@@ -652,9 +652,10 @@ or standard `systemctl`) and optionally enable persistence only if intended.
   is not supported. iPhone Bluetooth file transfer is limited; use Wi-Fi/USB.
 - Windows and Android guest media are user-supplied; GPU passthrough depends on
   hardware/IOMMU support.
-- The published `v0.1.0-core` ISO predates the runtime helpers and virtual-
-  isation/build package layers; full signed Secure Boot, boot modes, egress
-  providers, GUI/tray parity, and hardware validation remain incomplete.
+- `v0.2.2-desktop-xfce` is the latest cloud-built and KVM-smoke-validated ISO
+  (direct + UEFI); `v0.2.1`/`v0.1.0-core` are historical. Full signed UKI/Secure
+  Boot enforcement, complete boot-mode semantics, egress providers, GUI/tray
+  parity, and hardware validation remain incomplete.
 - Pinned Debian trixie snapshot main has no `hyprland`, Qubes packages, Google
   Android Emulator/NDK/platforms, `mock`, `catalyst`, or `checkpatch` package.
   The image integrates official sources through `ai-repo` and the pre-build
@@ -667,5 +668,5 @@ or standard `systemctl`) and optionally enable persistence only if intended.
   template/builder VMs only; mock/Catalyst share the host kernel and need VM
   isolation for untrusted inputs. Installed-to-USB mode is available through
   Debian live-installer but Secure Boot/MOK enrollment for the installed system
-  and hardware validation remain incomplete; a full ISO with these newest
-  layers must still pass cloud build + QEMU/KVM smoke.
+  and hardware validation remain incomplete; `v0.2.2-desktop-xfce` passed cloud
+  build + QEMU/KVM smoke for the current runtime/boot-reporting layers.

@@ -286,3 +286,10 @@
 - `ai-persistence`: loads `/run/ai-pendrive/boot.env` so Snapshot mode mounts read-only, and resolves `/dev/disk/by-label/AI_PERSISTENCE` symlinks before strict partition validation.
 - `scripts/write-usb.sh`: validates ISO SHA-256 before device access, resolves `/dev` paths, requires an entire disk/loop device with no mounted partitions, checks target capacity >= ISO, prints identity, and requires typed `WRITE <device>` confirmation unless `--yes-destroy-device` is supplied.
 - `testbed/test-runtime-helpers.sh` / `testbed/test-phase1-helpers.sh`: added offline coverage for Secure Boot/efivar, full/reduced assurance, tray status, snapshot/rescue/wipe modes, and write-usb confirmation/hash/device refusals. All offline suites and secret audits pass.
+
+
+## 2026-12-30T01:21:02+05:30 — v0.2.2 cloud build, signing, and KVM QEMU smoke acceptance
+- Built `v0.2.2-core` and `v0.2.2-desktop-xfce` components (runs `52580206674`, `52580208576`), assembled ISO (run `52586473802`), signed/published release `v0.2.2-desktop-xfce`, and verified release metadata signature locally.
+- First `qemu-smoke` runs `52588637979` and `52594295655` failed on direct checks because prompt-driven serial command delivery lost echo/marker lines after sudo calls (not a product regression; direct guest output showed airgap namespace `lo DOWN`, LUKS2/Btrfs format/unlock/lock all working). Added failure output printing (`8257930`) then transferred the smoke command block as a base64 script file (`8222032`) with offline coverage in `testbed/test-qemu-checks.py`.
+- Final KVM QEMU smoke run `52598368171` on `8222032` passed: all direct checks true, UEFI alive with 7 nonblank screenshots, OCR detected Debian Live XFCE desktop/chooser. Logs saved under `logs/run/qemu-smoke-52598368171.log`.
+- Updated ROADMAP (`v0.2.1`/`v0.2.2` smoke milestone; non-SB reduced-assurance item checked), PROJECT_CONTEXT, HANDBOOK, ARCHITECTURE, and logs.

@@ -577,3 +577,28 @@
 ## 2026-12-29T23:22:48+05:30
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "logs: record boot assurance changes CI pass" && git push origin main; python3 - <sha> (GitHub Actions runs API)`
   **Reason:** Record CI pass on commit `2817f34` and verify GitHub Actions run `52578506102` completed success.
+
+
+## 2026-12-30T01:21:02+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... dispatch build-core/build-profiles 0.2.2 ... PY`
+  **Reason:** Trigger cloud component builds for core and desktop-xfce version 0.2.2 (runs `52580206674`, `52580208576`; both completed success).
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... dispatch assemble-release 0.2.2 desktop-xfce ... PY`
+  **Reason:** Assemble ISO from built 0.2.2 components (run `52586473802` completed success).
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=... && bash scripts/ci/sign-published-release.sh v0.2.2-desktop-xfce --publish && gh release download ... && bash scripts/verify-release.sh --dir "$tmp" --meta-only`
+  **Reason:** Sign SHA256SUMS, publish release, and verify release metadata signature locally.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... dispatch qemu-smoke 0.2.2 desktop-xfce all ... PY; gh run view ... --log-failed`
+  **Reason:** Run hosted KVM direct+UEFI smoke; diagnose failed direct runs `52588637979`/`52594295655` via direct-output logging.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... patch testbed/run-qemu-smoke.py ... PY; python3 -m py_compile ... && python3 testbed/test-qemu-checks.py`
+  **Reason:** Add direct-output printing on failure (commit `8257930`).
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... patch testbed/qemu_serial_smoke.py and testbed/test-qemu-checks.py ... PY; python3 -m py_compile ... && python3 testbed/test-qemu-checks.py; git commit/push`
+  **Reason:** Transfer guest smoke script via base64 before sudo calls to eliminate serial tty-flush flakiness; commit `8222032`.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... dispatch qemu-smoke 0.2.2 desktop-xfce all ... PY` and API poll
+  **Reason:** Re-run hosted KVM smoke on fixed harness; run `52598368171` completed success.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=... && gh run view 52598368171 --log > logs/run/qemu-smoke-52598368171.log`
+  **Reason:** Capture successful smoke log evidence: all direct checks true, 7 nonblank UEFI screenshots, XFCE desktop OCR.
+
+## 2026-12-30T01:26:41+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh ROADMAP.md PROJECT_CONTEXT.md HANDBOOK.md ARCHITECTURE.md; bash ~/Projects/scripts/generate-docs-html.sh --check .; ... bash -n, py_compile, audits, offline suites; git diff --check`
+  **Reason:** Regenerate updated doc HTML siblings and run full offline validation/audits before committing v0.2.2 acceptance docs.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "docs: record v0.2.2 release and KVM smoke pass" && git push origin main`
+  **Reason:** Commit and push v0.2.2 release/smoke acceptance, direct harness fix notes, and synchronized logs/HTML.

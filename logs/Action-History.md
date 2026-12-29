@@ -423,3 +423,11 @@ continue
 
 #### Verbatim Output Response
 Implemented the next Phase 1 slice: `ai-boot-setup` now detects Secure Boot EFI state and signed dm-verity cmdline intent, writes assurance state, warns on reduced assurance, masks network/display services in Rescue mode, and records a non-destructive Wipe marker. `ai-tray`/`ai-stick` report assurance; `ai-persistence` loads boot state for read-only Snapshot mounts and resolves by-label devices; `write-usb.sh` now enforces hash-before-device, whole-disk/unmounted/capacity checks, and typed device confirmation. Added offline tests; all suites and secret audits pass. Updated ARCHITECTURE/HANDBOOK/SPECIFICATION (LL-033)/ROADMAP/PROJECT_CONTEXT and logs; regenerating HTML and committing next. No local device or build operations.
+
+
+## 2026-12-30T01:21:02+05:30
+#### User Request
+Do all remaining work as per your recommendation.
+
+#### Verbatim Output Response
+Completed the recommended v0.2.2 pipeline: built core + desktop-xfce components, assembled ISO, signed and published `v0.2.2-desktop-xfce`, then diagnosed two failed direct QEMU smoke runs as flaky prompt-driven serial input delivery (product checks showed airgap namespace and persistence working). Fixed harness by printing direct output on failure and transferring the guest command block as a base64 script file before sudo calls, added regression coverage, and reran smoke. KVM run `52598368171` passed all direct checks and UEFI desktop OCR. Updated roadmap/docs/logs and verified metadata signature. Remaining roadmap work (signed UKI/Secure Boot enforcement, persistence partition integration, full GUI/egress phases, hardware validation) still pending.

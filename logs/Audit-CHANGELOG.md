@@ -168,3 +168,9 @@
 - Rescue mode masks network and display services at runtime; Wipe mode only records a marker and requires explicit `ai-persistence wipe --yes-destroy`, preventing automatic erasure.
 - `write-usb.sh` validates release hash before touching a block device, rejects partitions, mounted disks, undersized targets, and non-/dev paths, and requires typed confirmation unless the explicit destructive flag is provided. No real device writes or partition operations were performed.
 - Persistence helper now loads boot state before unlock (fixing Snapshot read-only enforcement) and resolves `/dev/disk/by-label/AI_PERSISTENCE` symlinks. Secret/path audits remain clean.
+
+
+## 2026-12-30T01:21:02+05:30 — v0.2.2 release published and smoke-validated
+- `v0.2.2-desktop-xfce` release assets are signed and public; signature metadata verified locally with `verify-release.sh --meta-only`.
+- KVM QEMU smoke `52598368171` passed on commit `8222032`: direct checks include airgap network namespace isolation, LUKS2 authenticated integrity + Btrfs format/unlock/lock, default IPv6 denial, Quad9 DNS, and ephemeral boot state; UEFI boot produced nonblank desktop screenshots. No signing secrets or credentials were committed; secret/path audits remain clean.
+- Direct smoke harness now transfers a base64 script file to avoid serial tty-flush loss of commands; no product security checks weakened. Failed runs `52588637979`/`52594295655` were harness flakiness and are documented.

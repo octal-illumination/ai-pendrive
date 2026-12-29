@@ -213,8 +213,10 @@ defaults ship in `/etc/sysctl.d/90-ai-ipv6.conf` and
 handled by `ai-persistence` (explicit format/unlock/lock, boot-state loading so
 Snapshot mounts read-only, by-label symlink resolution, and binds for
 `@home`/`@state`). Wipe never erases automatically and requires explicit
-`--yes-destroy`. Signed UKI/GRUB override enforcement and QEMU validation
-remain incomplete.
+`--yes-destroy`. Direct QEMU smoke transfers the guest command block as a
+base64 script file before any sudo call, avoiding tty-flush races. Signed
+UKI/GRUB override enforcement and full mode validation in QEMU remain
+incomplete.
 
 ---
 

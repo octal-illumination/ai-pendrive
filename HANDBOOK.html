@@ -1113,10 +1113,12 @@ through Tor is not supported. iPhone Bluetooth file transfer is limited;
 use Wi-Fi/USB.</li>
 <li>Windows and Android guest media are user-supplied; GPU passthrough
 depends on hardware/IOMMU support.</li>
-<li>The published <code>v0.1.0-core</code> ISO predates the runtime
-helpers and virtual- isation/build package layers; full signed Secure
-Boot, boot modes, egress providers, GUI/tray parity, and hardware
-validation remain incomplete.</li>
+<li><code>v0.2.2-desktop-xfce</code> is the latest cloud-built and
+KVM-smoke-validated ISO (direct + UEFI);
+<code>v0.2.1</code>/<code>v0.1.0-core</code> are historical. Full signed
+UKI/Secure Boot enforcement, complete boot-mode semantics, egress
+providers, GUI/tray parity, and hardware validation remain
+incomplete.</li>
 <li>Pinned Debian trixie snapshot main has no <code>hyprland</code>,
 Qubes packages, Google Android Emulator/NDK/platforms,
 <code>mock</code>, <code>catalyst</code>, or <code>checkpatch</code>
@@ -1132,8 +1134,9 @@ runtime); Qubes is for dedicated template/builder VMs only;
 mock/Catalyst share the host kernel and need VM isolation for untrusted
 inputs. Installed-to-USB mode is available through Debian live-installer
 but Secure Boot/MOK enrollment for the installed system and hardware
-validation remain incomplete; a full ISO with these newest layers must
-still pass cloud build + QEMU/KVM smoke.</li>
+validation remain incomplete; <code>v0.2.2-desktop-xfce</code> passed
+cloud build + QEMU/KVM smoke for the current runtime/boot-reporting
+layers.</li>
 </ul>
 </body>
 </html>

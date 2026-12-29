@@ -293,6 +293,13 @@ sidecars for rootfs when signed locally; VM disks on user-mounted
 storage only; installed USB mode uses normal writable root + apt.</p>
 <h2 id="build-state">5. Build State</h2>
 <ul>
+<li><strong>Latest validated image
+<code>v0.2.2-desktop-xfce</code></strong>: signed/published release;
+hosted KVM QEMU smoke run <code>52598368171</code> passed direct + UEFI
+on <code>8222032</code> (all direct checks true; 7 nonblank UEFI
+screenshots; OCR detected Debian Live XFCE desktop/chooser). Includes
+boot assurance reporting, Rescue/Wipe behavior, persistence
+boot-state/by-label fixes, and write-usb safety.</li>
 <li><strong>Minimal core 0.1.0</strong> published:
 <code>v0.1.0-core</code> direct ISO (963,864,576 B, SHA256
 <code>282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842</code>),
@@ -319,20 +326,26 @@ requests <code>debian-backports</code> (passes
 entry; journald 256M/7d, logrotate 25M/3, tmpfiles,
 <code>ai-storage</code>. <code>ai-boot-setup</code> mode installed
 detection covered by offline tests.</li>
+<li><code>v0.2.2-core</code> and <code>v0.2.2-desktop-xfce</code>
+components built from <code>06e9448</code> (runs
+<code>52580206674</code>, <code>52580208576</code>); assemble run
+<code>52586473802</code> completed success and release
+<code>v0.2.2-desktop-xfce</code> was signed with project Ed25519 key,
+metadata-verified locally, and published public.</li>
 <li><code>v0.2.1-core</code> and <code>v0.2.1-desktop-xfce</code>
 components built from fixed <code>9f6efe5</code>; assemble run
-<code>52557149105</code> completed success.
-<code>v0.2.1-desktop-xfce</code> ISO release signed with project Ed25519
-key, verified locally (<code>verify-release.sh --meta-only</code>), and
-published public.</li>
-<li>QEMU smoke run <code>52561186261</code> completed success on
-<code>eab1b00</code> (version 0.2.1, desktop-xfce, mode
+<code>52557149105</code> completed success;
+<code>v0.2.1-desktop-xfce</code> retained as historical validated
+release.</li>
+<li>QEMU smoke run <code>52598368171</code> completed success on
+<code>8222032</code> (version 0.2.2, desktop-xfce, mode
 <code>all</code>, host KVM): direct checks all true (Debian trixie, live
 cmdline/rootfs, core tools, ephemeral boot state, IPv6 denied by
 default, Quad9 DNS, airgap isolated, LUKS2/Btrfs persistence, profile
 packages, lightdm enabled); UEFI boot alive with 7 nonblank screenshots;
-OCR detected Debian Live XFCE desktop/chooser markers. Artifact 1.19 GB
-(7-day retention).</li>
+OCR detected Debian Live XFCE desktop/chooser markers. Artifact uploaded
+(7-day retention). Earlier run <code>52561186261</code> passed v0.2.1 on
+<code>eab1b00</code>.</li>
 <li>Prior <code>v0.2.0</code> artifacts are superseded pre-fix builds;
 <code>v0.1.0-core</code> and <code>v0.2.0</code> remain historical only.
 Local build host has no <code>/dev/kvm</code>; all builds/smoke run in
@@ -403,16 +416,17 @@ to workflow_dispatch/tags for cloud build/smoke.</li>
 <code>test-selection-and-kernel.sh</code> (all wired into CI).</li>
 <li>Commit <code>4661e1c</code> (boot assurance reporting, rescue/wipe
 mode handling, persistence state/by-label fixes, write-usb safety)
-passed GitHub Actions CI run <code>52577581693</code> (shell/python
-checks, secret/path audit, all offline suites).</li>
+passed GitHub Actions CI run <code>52577581693</code>; smoke attempts on
+<code>0.2.2</code> exposed flaky prompt-driven direct-serial command
+delivery, fixed by transferring the guest command block as a base64
+script file (<code>8222032</code>, tests extended) and validated by
+smoke run <code>52598368171</code>.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
-<li>Rebuild/assemble/smoke a new ISO to exercise latest runtime
-boot-state/reporting, persistence, and write-usb safety changes (v0.2.1
-predates them); validate installed-USB Debian installer entry/launcher,
-kernel config hook, hardware layer, selection repos/packages, bounded
-logs.</li>
+<li>Validate installed-USB Debian installer entry/launcher, kernel
+config hook, hardware layer, selection repos/packages, and bounded logs
+in cloud/QEMU.</li>
 <li>Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end
 and signed override enforcement, persistence partition/ISO integration +
 GUI, netns/nftables egress, full GUI/tray/apps, Android/container
@@ -420,12 +434,12 @@ end-to-end builds, physical hardware validation).</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
-<li>Published <code>v0.2.1-desktop-xfce</code> ISO passed automated
-cloud KVM direct + UEFI smoke on <code>eab1b00</code> (signed metadata
-published), but is not physical-hardware validated; installed-USB
-installer path and Secure Boot chain remain unexercised end-to-end.
-<code>v0.1.0-core</code>/<code>v0.2.0</code> are historical pre-fix
-builds.</li>
+<li><code>v0.2.2-desktop-xfce</code> ISO passed automated cloud KVM
+direct + UEFI smoke on <code>8222032</code> (signed metadata published),
+but is not physical-hardware validated; installed-USB installer path and
+Secure Boot chain remain unexercised end-to-end. <code>v0.2.1</code> is
+historical; <code>v0.1.0-core</code>/<code>v0.2.0</code> are superseded
+pre-fix builds.</li>
 <li>Signed Secure Boot path wired but not built/booted end-to-end; no
 UKI; custom boot overrides not signed/enforced; installed-USB Secure
 Boot/MOK enrollment not automated. Reduced-assurance reporting is
