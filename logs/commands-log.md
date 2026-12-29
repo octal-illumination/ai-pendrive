@@ -602,3 +602,13 @@
   **Reason:** Regenerate updated doc HTML siblings and run full offline validation/audits before committing v0.2.2 acceptance docs.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "docs: record v0.2.2 release and KVM smoke pass" && git push origin main`
   **Reason:** Commit and push v0.2.2 release/smoke acceptance, direct harness fix notes, and synchronized logs/HTML.
+
+## 2026-12-30T01:54:16+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && date -Iseconds && git status --short && git log --oneline -6 && gh run list --limit 15 --json ...`
+  **Reason:** Verify current git state, latest hosted GitHub Actions outcomes, and published releases.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && gh release view v0.2.2-desktop-xfce --json ... && cat config/software-selection.json && cat profiles/desktop-xfce/packages.list.chroot`
+  **Reason:** Confirm release assets and default selected software composition for the published ISO.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 scripts/build/resolve-selection.py ... --output-packages /tmp/ai-selected-packages.list ... && tail logs/run/qemu-smoke-52598368171.log`
+  **Reason:** Count resolved default packages and inspect KVM smoke evidence (direct checks, UEFI OCR, KVM availability).
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n '1,220p' HANDBOOK.md && sed -n '25,45p' ROADMAP.md && wc -l scripts/build-image.sh scripts/verify-release.sh scripts/write-usb.sh`
+  **Reason:** Compare published ISO scope against remaining roadmap phases and identify pending work.
