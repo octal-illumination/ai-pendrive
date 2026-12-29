@@ -37,7 +37,7 @@ HTML check clean, logs current.
 - [x] Cloud build/assemble/sign/publish `v0.2.1-desktop-xfce` + KVM QEMU smoke pass (direct checks + UEFI XFCE desktop OCR)
 - [x] Public repo hygiene: secret audit + personal-path/username scrub before public visibility
 - [ ] Complete live-build image implementation and working `build-image.sh`/`verify-release.sh`/`write-usb.sh` end-to-end under 150 lines each
-- [ ] Implement `scripts/write-usb.sh` with explicit device confirmation and no auto-guess
+- [x] Implement `scripts/write-usb.sh` with explicit device confirmation and no auto-guess
 
 Completion: reproducible QEMU-bootable image builds, verifies, and enforces signed
 boot/root/persistence tamper refusal plus mode/override behavior.

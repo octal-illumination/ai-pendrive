@@ -125,4 +125,22 @@ grep -q 'mkfs.btrfs' "$TEST_LOG" || fail "Btrfs filesystem not created"
 grep -q 'subvolume create' "$TEST_LOG" || fail "Btrfs subvolumes not created"
 pass "make-persistence configures LUKS2 integrity + Btrfs subvolumes"
 
+printf 'fake-iso-data\n' > "$TMP/fake.iso"
+if bash "$ROOT/scripts/write-usb.sh" --device /dev/null --iso "$TMP/fake.iso" >/dev/null 2>&1; then
+  fail "write-usb accepted missing destructive confirmation"
+fi
+if bash "$ROOT/scripts/write-usb.sh" --device /dev/null --iso "$TMP/fake.iso" \
+  --sha256 badhash --yes-destroy-device >/dev/null 2>&1; then
+  fail "write-usb accepted ISO hash mismatch"
+fi
+if bash "$ROOT/scripts/write-usb.sh" --device /dev/null --iso "$TMP/fake.iso" \
+  --yes-destroy-device >/dev/null 2>&1; then
+  fail "write-usb accepted non-block device"
+fi
+if bash "$ROOT/scripts/write-usb.sh" --device "$TMP/not-a-device" --iso "$TMP/fake.iso" \
+  --yes-destroy-device >/dev/null 2>&1; then
+  fail "write-usb accepted non-/dev path"
+fi
+pass "write-usb requires confirmation, matching hash, and an explicit block device"
+
 printf 'All Phase 1 helper tests passed\n'

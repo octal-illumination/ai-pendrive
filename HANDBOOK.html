@@ -253,13 +253,19 @@ ISO:</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> testbed/run-qemu-smoke.py <span class="at">--iso</span> out/ai-pendrive-0.1.0-core-amd64.iso <span class="dt">\</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--mode</span> all <span class="at">--accel</span> auto</span></code></pre></div>
-<h3 id="planned-write-workflow">Planned write workflow</h3>
+<h3 id="write-workflow">Write workflow</h3>
 <div class="sourceCode" id="cb7"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (planned — verify device path first; this destroys the target device)</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lsblk</span> <span class="at">-o</span> NAME,SIZE,MODEL,TRAN</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/write-usb.sh /dev/sdX out/ai-pendrive-0.1.0-amd64.iso</span></code></pre></div>
-<p>No write tool may run automatically or guess a device path. Hardware
-writes require explicit user confirmation in the current session.</p>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># verify device path first; this destroys the target device</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lsblk</span> <span class="at">-o</span> NAME,SIZE,MODEL,SERIAL,TRAN,TYPE</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/write-usb.sh <span class="at">--device</span> /dev/sdX <span class="dt">\</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--iso</span> out/ai-pendrive-0.1.0-core-amd64.iso <span class="at">--sha256</span> <span class="op">&lt;</span>release-sha256<span class="op">&gt;</span></span></code></pre></div>
+<p>The script refuses mounted disks/partitions, partitions (whole disk
+or loop only), smaller targets, hash mismatches, and non-/dev paths; it
+shows the device identity and requires typing
+<code>WRITE /dev/sdX</code> unless the explicit
+<code>--yes-destroy-device</code> flag is supplied. No write tool may
+run automatically or guess a device path. Hardware writes require
+explicit user confirmation in the current session.</p>
 <h3 id="package-contents">Package contents</h3>
 <p>See <code>ARCHITECTURE.md</code> Section 11 for the full
 package/tooling inventory and <code>TOOLS-AND-APPLICATIONS.md</code> for
@@ -329,15 +335,24 @@ entries into staged GRUB configs for Ephemeral (default), Persistent,
 Snapshot, Rescue, and Wipe, plus IPv6/MAC override entries.
 <code>ai-boot-setup</code> reads <code>ai.mode=</code>,
 <code>ai.ipv6=</code>, and <code>ai.mac=</code> from
-<code>/proc/cmdline</code>, writes
-<code>/run/ai-pendrive/boot.env</code>, applies IPv6 deny/override
+<code>/proc/cmdline</code>, detects Secure Boot from EFI variables,
+records signed dm-verity intent from the kernel command line, writes
+<code>/run/ai-pendrive/boot.env</code> and
+<code>/etc/ai-pendrive/boot-mode.env</code>, applies IPv6 deny/override
 sysctls, and configures NetworkManager MAC policy.
-<code>ai-persistence</code> implements explicit format/unlock/lock and
-read-only bind mode for Snapshot. Rescue and Wipe entries currently set
-only the mode/systemd target: Wipe never erases automatically and still
-requires explicit <code>--yes-destroy</code> confirmation. Signed
-override/UKI enforcement and end-to-end mode validation in QEMU remain
-pending.</p>
+<code>ai-tray --status</code> and <code>ai-stick status</code> show
+Secure Boot, root integrity, and a reduced-assurance warning unless
+Secure Boot and signed dm-verity are both active (this is a status
+report, not hardware attestation). <code>ai-persistence</code>
+implements explicit format/unlock/lock, loads the boot state so Snapshot
+mounts read-only, resolves
+<code>/dev/disk/by-label/AI_PERSISTENCE</code> targets, and binds
+<code>@home</code>/<code>@state</code>. Rescue mode masks
+network/display units for that boot only; Wipe mode records an explicit
+pending marker and never erases automatically
+(<code>ai-persistence wipe --yes-destroy</code> remains required).
+Signed override/UKI enforcement and end-to-end mode validation in QEMU
+remain pending.</p>
 <ul>
 <li><strong>Ephemeral</strong> — no persistent writes; RAM-only
 session.</li>
@@ -346,9 +361,11 @@ persistence, normal workstation.</li>
 <li><strong>Snapshot</strong> — mount persistent data read-only for the
 session.</li>
 <li><strong>Rescue</strong> — multi-user target with recovery tools;
-encrypted persistence available after manual unlock.</li>
+network/display services masked for this boot; encrypted persistence
+available after manual unlock.</li>
 <li><strong>Wipe</strong> — explicit, heavily confirmed erase of
-persistence (never default).</li>
+persistence (never default; the menu entry only records the request and
+requires <code>ai-persistence wipe   --yes-destroy</code>).</li>
 </ul>
 <h3 id="security-defaults-and-boot-overrides">Security defaults and boot
 overrides</h3>

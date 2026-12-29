@@ -1164,6 +1164,19 @@ as <code>installed</code>; persistence autostart runs only in live
 persistent/snapshot modes. Installed/live systems inherit bounded
 journald/logrotate/tmpfiles and <code>ai-storage</code> (free-space
 check + prune).</li>
+<li><strong>LL-033 — Boot state and destructive target checks are
+explicit.</strong> Runtime helpers invoked from desktop autostart or
+sudo must load <code>/run/ai-pendrive/   boot.env</code> themselves
+(snapshot mode depends on it) and resolve
+<code>/dev/disk/by-label</code> symlinks before strict partition-path
+validation. <code>ai-boot-setup</code> must report Secure Boot/efivar
+state, signed dm-verity intent, and reduced assurance honestly, mask
+network/display units in Rescue mode, and never auto-erase in Wipe mode.
+<code>write-usb.sh</code> checks ISO hash before touching a device,
+requires an entire unmounted disk/loop larger than the ISO, and requires
+typed device confirmation or an explicit
+<code>--yes-destroy-device</code> flag. Status reporting is not
+firmware/hardware attestation.</li>
 </ul>
 <h2 id="official-references">9. Official References</h2>
 <ul>

@@ -347,7 +347,13 @@ partition/VM/USB writes performed.</li>
 release/fetch/gdrive/signing/backup tooling, secret/path audits.</li>
 <li>Phase 1 helpers (verity, boot signing, persistence formatter) +
 assembly wiring; boot-menu injection + <code>ai-boot-setup</code>
-(installed-mode detection added).</li>
+(installed-mode detection, Secure Boot efivar/root-integrity detection,
+reduced-assurance reporting, Rescue network/display masking,
+non-destructive Wipe marker); <code>ai-tray</code>/<code>ai-stick</code>
+status report assurance; <code>ai-persistence</code> loads boot state
+(Snapshot read-only) and resolves by-label devices;
+<code>write-usb.sh</code> validates hash/disk type/mounts/capacity and
+requires typed confirmation.</li>
 <li>Runtime helpers: <code>ai-vault</code>, <code>ai-dns</code>,
 <code>ai-run</code>, <code>ai-net</code> minimal, <code>ai-mount</code>,
 <code>ai-wallpaper</code>, <code>ai-chooser</code>,
@@ -398,14 +404,15 @@ to workflow_dispatch/tags for cloud build/smoke.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
-<li>Validate remaining ISO paths not covered by auto smoke:
-installed-USB Debian installer boot entry/launcher, kernel config hook,
-hardware layer, selection repos/packages, bounded logs; fix any
-failures.</li>
-<li>Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end,
-non-SB report, write-usb/verify-release, persistence GUI,
-netns/nftables, full GUI/tray/apps, Android/container end-to-end builds,
-physical hardware validation).</li>
+<li>Rebuild/assemble/smoke a new ISO to exercise latest runtime
+boot-state/reporting, persistence, and write-usb safety changes (v0.2.1
+predates them); validate installed-USB Debian installer entry/launcher,
+kernel config hook, hardware layer, selection repos/packages, bounded
+logs.</li>
+<li>Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end
+and signed override enforcement, persistence partition/ISO integration +
+GUI, netns/nftables egress, full GUI/tray/apps, Android/container
+end-to-end builds, physical hardware validation).</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
@@ -417,7 +424,14 @@ installer path and Secure Boot chain remain unexercised end-to-end.
 builds.</li>
 <li>Signed Secure Boot path wired but not built/booted end-to-end; no
 UKI; custom boot overrides not signed/enforced; installed-USB Secure
-Boot/MOK enrollment not automated.</li>
+Boot/MOK enrollment not automated. Reduced-assurance reporting is
+implemented in runtime helpers and covered offline but not yet in a
+rebuilt ISO/smoke run; it reports firmware efivar state and
+signed-verity cmdline intent, not hardware attestation.</li>
+<li><code>write-usb.sh</code> safety checks are covered offline with
+argument/negative tests; an actual whole-disk write path is
+intentionally never exercised on the build host (requires explicit user
+hardware consent).</li>
 <li>Installed-USB mode via Debian live-installer is not yet exercised in
 cloud build/QEMU; requires separate target USB/disk (cannot install onto
 running live USB); apt source behavior and installer boot menu need
@@ -450,7 +464,8 @@ direct + UEFI).</li>
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-29T22:00:23+05:30 — build agent (v0.2.1 published+signed;
-QEMU/KVM smoke 52561186261 passed direct+UEFI)</p>
+<p>2026-12-29T23:09:25+05:30 — build agent (Phase 1 boot
+reporting/rescue/wipe/persistence fixes and write-usb safety
+implemented; offline tests pass)</p>
 </body>
 </html>

@@ -161,3 +161,10 @@
 - Published signed release `v0.2.1-desktop-xfce` (Ed25519 metadata signature verified locally); no signing secret was committed or printed.
 - KVM QEMU smoke run `52561186261` passed direct + UEFI checks on `eab1b00`; no local device/USB/kernel/boot-chain changes.
 - Incident: GitHub push protection blocked commit `d773bac` because an unquoted heredoc expanded a PAT into `logs/commands-log.md`; token was redacted locally, commit amended to `eab1b00`, push succeeded, secret scan clean. PAT was never pushed to remote; consider rotating it as defensive hygiene.
+
+
+## 2026-12-29T23:09:25+05:30 — Boot assurance reporting and destructive write safety
+- Boot helpers now report Secure Boot state from `SecureBoot-*` EFI variables and signed dm-verity cmdline intent; full vs reduced assurance is visible in `ai-tray --status`/`ai-stick status` with a warning on reduced assurance. This is informational status, not firmware/hardware attestation.
+- Rescue mode masks network and display services at runtime; Wipe mode only records a marker and requires explicit `ai-persistence wipe --yes-destroy`, preventing automatic erasure.
+- `write-usb.sh` validates release hash before touching a block device, rejects partitions, mounted disks, undersized targets, and non-/dev paths, and requires typed confirmation unless the explicit destructive flag is provided. No real device writes or partition operations were performed.
+- Persistence helper now loads boot state before unlock (fixing Snapshot read-only enforcement) and resolves `/dev/disk/by-label/AI_PERSISTENCE` symlinks. Secret/path audits remain clean.

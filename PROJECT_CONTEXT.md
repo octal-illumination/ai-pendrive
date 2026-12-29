@@ -58,7 +58,7 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 ## 6. Active Features
 
 - Core docs/HTML, application catalog/chooser, release/fetch/gdrive/signing/backup tooling, secret/path audits.
-- Phase 1 helpers (verity, boot signing, persistence formatter) + assembly wiring; boot-menu injection + `ai-boot-setup` (installed-mode detection added).
+- Phase 1 helpers (verity, boot signing, persistence formatter) + assembly wiring; boot-menu injection + `ai-boot-setup` (installed-mode detection, Secure Boot efivar/root-integrity detection, reduced-assurance reporting, Rescue network/display masking, non-destructive Wipe marker); `ai-tray`/`ai-stick` status report assurance; `ai-persistence` loads boot state (Snapshot read-only) and resolves by-label devices; `write-usb.sh` validates hash/disk type/mounts/capacity and requires typed confirmation.
 - Runtime helpers: `ai-vault`, `ai-dns`, `ai-run`, `ai-net` minimal, `ai-mount`, `ai-wallpaper`, `ai-chooser`, `ai-control` (repos/storage/install-to-USB GUI+TUI entries), `ai-tray`, `ai-shell`, `ai-persistence`, `ai-stick` (+install-usb), `ai-firstboot`, `ai-agent`, `ai-app`, `ai-browser`, `ai-share`, `ai-compat`, `ai-vm` (Android SDK path), `ai-remote`, `ai-repo`, `ai-checkpatch`, `ai-mock`, `ai-catalyst`, `ai-storage`.
 - Optional repos: Debian backports enabled by default; Qubes OS 4.3 domU (official key verified), Google cmdline-tools (SHA-1), Fedora mock (digest-pinned), Gentoo Catalyst (digest-pinned), kernel checkpatch (disabled by default, prerequisites fail-fast); repo enable/selection only configures source/state unless Google SDK selected in pre-build JSON (downloads cmdline-tools); high/medium risk confirmation.
 - Software selection: `software-catalog.json` -> `software-groups.html` -> `software-selection.json` -> `resolve-selection.py` -> live-build packages/repos; `0150-ai-selection` hook enables selected repos after package install/checkpatch extraction; default selection includes full Xfce/agentic workstation set, all QEMU checks packages, python/node/etc.
@@ -69,13 +69,14 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 
 ## 7. Pending / In-Progress
 
-1. Validate remaining ISO paths not covered by auto smoke: installed-USB Debian installer boot entry/launcher, kernel config hook, hardware layer, selection repos/packages, bounded logs; fix any failures.
-2. Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end, non-SB report, write-usb/verify-release, persistence GUI, netns/nftables, full GUI/tray/apps, Android/container end-to-end builds, physical hardware validation).
+1. Rebuild/assemble/smoke a new ISO to exercise latest runtime boot-state/reporting, persistence, and write-usb safety changes (v0.2.1 predates them); validate installed-USB Debian installer entry/launcher, kernel config hook, hardware layer, selection repos/packages, bounded logs.
+2. Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end and signed override enforcement, persistence partition/ISO integration + GUI, netns/nftables egress, full GUI/tray/apps, Android/container end-to-end builds, physical hardware validation).
 
 ## 8. Known Issues
 
 - Published `v0.2.1-desktop-xfce` ISO passed automated cloud KVM direct + UEFI smoke on `eab1b00` (signed metadata published), but is not physical-hardware validated; installed-USB installer path and Secure Boot chain remain unexercised end-to-end. `v0.1.0-core`/`v0.2.0` are historical pre-fix builds.
-- Signed Secure Boot path wired but not built/booted end-to-end; no UKI; custom boot overrides not signed/enforced; installed-USB Secure Boot/MOK enrollment not automated.
+- Signed Secure Boot path wired but not built/booted end-to-end; no UKI; custom boot overrides not signed/enforced; installed-USB Secure Boot/MOK enrollment not automated. Reduced-assurance reporting is implemented in runtime helpers and covered offline but not yet in a rebuilt ISO/smoke run; it reports firmware efivar state and signed-verity cmdline intent, not hardware attestation.
+- `write-usb.sh` safety checks are covered offline with argument/negative tests; an actual whole-disk write path is intentionally never exercised on the build host (requires explicit user hardware consent).
 - Installed-USB mode via Debian live-installer is not yet exercised in cloud build/QEMU; requires separate target USB/disk (cannot install onto running live USB); apt source behavior and installer boot menu need verification after build.
 - Mock/Catalyst containers rootless `--privileged` loop/mount behavior not validated in real VM; Qubes domU requires Xen/Qubes host; Google cmdline-tools selection downloads proprietary software and still needs runtime license acceptance; Waydroid/binderfs not covered by stock Debian kernel.
 - Runtime helpers remain partial: `ai-net` lacks nftables/kill-switch and full providers; `ai-vault` lacks auto-lock; `ai-control` not full page set/tray/context menus; `ai-chooser add` creates desktop entry not package install; `ai-vm create` uses qemu:///session user ISO (no GPU passthrough).
@@ -89,4 +90,4 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 
 ## 10. Last Updated
 
-2026-12-29T22:00:23+05:30 — build agent (v0.2.1 published+signed; QEMU/KVM smoke 52561186261 passed direct+UEFI)
+2026-12-29T23:09:25+05:30 — build agent (Phase 1 boot reporting/rescue/wipe/persistence fixes and write-usb safety implemented; offline tests pass)

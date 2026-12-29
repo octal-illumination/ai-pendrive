@@ -12,7 +12,8 @@ shift || true
 case "$ACTION" in
   status)
     ai_load_state
-    echo "boot_mode=$AI_MODE ipv6=$AI_IPV6 mac=$AI_MAC"
+    assurance="$(ai_assurance_state)"
+    echo "boot_mode=$AI_MODE ipv6=$AI_IPV6 mac=$AI_MAC secure_boot=$AI_SECURE_BOOT root_integrity=$AI_ROOT_INTEGRITY assurance=$assurance"
     "$BIN_DIR/ai-persistence" status
     lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT 2>/dev/null || true
     ;;

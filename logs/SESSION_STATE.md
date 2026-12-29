@@ -1,40 +1,49 @@
-# Session State — v0.2.1 Release and QEMU/KVM Smoke Pass
+# Session State — Phase 1 Boot Assurance, Persistence Fixes, Write-USB Safety
 
 ## 1. Timestamp
-2026-12-29T22:00:23+05:30
+2026-12-29T23:06:23+05:30
 
 ## 2. Current Objective
-Report completion status to user; remaining pending items are Roadmap work beyond the validated v0.2.1 foundation ISO.
+Commit and push the latest Phase 1 runtime boot-assurance/rescue/wipe/persistence fixes and write-usb safety changes; verify CI; then rebuild/assemble/smoke a new ISO to exercise them.
 
 ## 3. Discovered Facts
-- CI run `52561092762` passed on `eab1b00`.
-- `v0.2.1-core` + `v0.2.1-desktop-xfce` component builds succeeded (runs `52551689987`, `52551690375`); assemble run `52557149105` succeeded.
-- Draft QEMU smoke run `52559277963` failed because release was still draft; fixed by `scripts/ci/sign-published-release.sh v0.2.1-desktop-xfce --publish`; metadata verified with `verify-release.sh --meta-only`.
-- QEMU/KVM smoke run `52561186261` on `eab1b00` completed success: direct dict all true, UEFI 7 nonblank screenshots, OCR detected Debian Live XFCE desktop markers. Artifact 1.19 GB id 18162322593.
-- Release `v0.2.1-desktop-xfce` is public, signed.
-- First smoke log: `logs/run/qemu-smoke-52561186261.log`.
+- Baseline `641f2f4` (`v0.2.1` docs/smoke pass) was clean before edits.
+- `ai-persistence` never loaded `/run/ai-pendrive/boot.env`; Snapshot mode could mount rw. Fixed by calling `ai_load_state`; default `/dev/disk/by-label/AI_PERSISTENCE` also failed strict partition regex. Fixed via `readlink -f` before validation.
+- `ai-boot-setup` previously wrote only mode/ipv6/mac; added Secure Boot detection (`SecureBoot-*` efivar byte at offset 4), signed dm-verity cmdline flag detection (`dm-verity-enforce-roothash-signature`), full/reduced assurance, rescue runtime masks, wipe marker.
+- Offline suites all passed after edits: `test-qemu-checks.py`, `test-phase1-helpers.sh`, `test-assemble-iso.sh`, `test-runtime-helpers.sh`, `test-repo-tools.sh`, `test-selection-and-kernel.sh`, plus bash/py compile and secret/path audits.
+- No local device writes, mounts, builds, or KVM actions performed.
 
 ## 4. File Changes
-- `PROJECT_CONTEXT.md`: updated build state, pending, known issues, targets, last updated.
-- `ROADMAP.md`: added checked Phase 1 milestone for cloud build/assemble/sign/publish + KVM smoke.
-- `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, `logs/Action-History.md`, `logs/commands-log.md`, `logs/SESSION_STATE.md` updated.
-- HTML siblings to regenerate for `PROJECT_CONTEXT.md` and `ROADMAP.md` if ROADMAP has sibling (check pointer); commit/push pending.
+- `config/includes.chroot/usr/lib/ai-pendrive/common.sh`: added `ai_assurance_state`.
+- `config/includes.chroot/usr/local/bin/ai-boot-setup`: Secure Boot/root-integrity detection, boot.env fields, reduced-assurance warning, rescue masks, wipe marker.
+- `config/includes.chroot/usr/local/bin/ai-persistence`: `ai_load_state` before actions; by-label symlink resolution before block/partition validation.
+- `config/includes.chroot/usr/local/bin/ai-tray`, `ai-stick`: status includes secure_boot/root_integrity/assurance; tray warns when reduced.
+- `scripts/write-usb.sh`: hash checked before device access; resolve `/dev`; disk/loop-only; refuse mounted disks/children; capacity check; typed `WRITE <device>` confirmation unless `--yes-destroy-device`.
+- `testbed/test-runtime-helpers.sh`, `testbed/test-phase1-helpers.sh`: added offline regressions.
+- `ARCHITECTURE.md`, `HANDBOOK.md`, `SPECIFICATION.md` (LL-033), `ROADMAP.md` (write-usb checked), `PROJECT_CONTEXT.md`, project logs updated.
+- HTML siblings regenerated after doc edits (pending final command).
 
 ## 5. Decisions & Rationale
-- Publish signed release before QEMU smoke because qemu-smoke downloads a public release by tag; draft releases are not fetchable.
-- Keep old v0.1/v0.2 releases as historical; v0.2.1 is the acceptance-passed foundation image.
+- Wipe mode stays non-destructive by design: records `wipe-pending` marker and requires explicit `ai-persistence wipe --yes-destroy`; avoids accidental erase.
+- Assurance reporting uses firmware efivar state + signed verity cmdline intent; explicitly documented as status, not hardware attestation.
+- Rescue mode masks NetworkManager/systemd-resolved/sshd/tailscaled/lightdm via `/run/systemd/system` symlinks for the boot only.
+- `write-usb.sh` requires whole disk/loop and unmounted target; refuses ISO hash mismatch before probing/writing device.
+- Kept signed UKI/GRUB override enforcement and physical USB validation out of this change (remaining Phase 1/6 work).
 
 ## 6. Active Blockers
-- None for pipeline. Remaining product work is roadmap scope, not pipeline failure.
+- None offline. Remaining work is roadmap scope; `v0.2.1` ISO predates these latest runtime changes.
 
 ## 7. Pending Work
-1. Regenerate doc HTML siblings, commit/push log/doc updates, verify CI green.
-2. Remaining Roadmap items: installed-USB installer validation, Secure Boot/UKI/MOK end-to-end, partition/dm-verity/persistence GUI, egress/netns/nftables, full GUI/apps, Android/container builds, physical hardware validation.
+1. Regenerate HTML siblings (`ARCHITECTURE`, `HANDBOOK`, `SPECIFICATION`, `ROADMAP`, `PROJECT_CONTEXT`), run generator `--check` + 18e equality diff, commit and push.
+2. Watch GitHub Actions CI on the commit.
+3. Rebuild core + desktop-xfce components, assemble, sign/publish, and rerun hosted KVM QEMU smoke to exercise latest changes.
+4. Remaining Phase 1+: signed UKI/GRUB override enforcement, partition/LUKS ISO integration, persistence GUI, Phase 2-5 features, physical hardware validation.
 
 ## 8. Full Context Dump
-- Acceptance smoke result JSON:
-  `{'direct': {'debian_trixie': True, 'live_cmdline': True, 'live_rootfs': True, 'all_core_tools': True, 'boot_state_ephemeral': True, 'ipv6_denied_default': True, 'dns_quad9_default': True, 'airgap_isolated': True, 'persistence_luks_btrfs': True, 'profile_packages': True, 'lightdm_enabled': True}, 'uefi': {'alive_before_quit': True, 'screenshots': 7 nonblank}}`
-- GitHub PAT was briefly expanded into commands-log by unquoted heredoc; push protection blocked; redacted 2 matches, amended commit to `eab1b00`, pushed clean. Do NOT print token; recommend user rotate PAT as hygiene.
+- Runtime state file: `/run/ai-pendrive/boot.env` now carries `AI_MODE`, `AI_IPV6`, `AI_MAC`, `AI_SECURE_BOOT`, `AI_ROOT_INTEGRITY`.
+- Assurance is `full` only when `AI_SECURE_BOOT=enabled` and `AI_ROOT_INTEGRITY=signed-verity`; otherwise `reduced`.
+- `write-usb.sh` usage: `bash scripts/write-usb.sh --device /dev/sdX --iso FILE [--sha256 HASH] [--yes-destroy-device]`.
+- Secret/PAT hygiene: never print token; use `$(tr -d '\r\n' < ~/.keys/github)` only in quoted contexts / env variables.
 
 ## 9. Next Agent Handoff Message
-Regenerate HTML siblings for PROJECT_CONTEXT/ROADMAP, run docs check, commit/push docs+logs, verify CI. Then ask user which Roadmap phase to implement next; do not mount external storage or perform destructive device operations without explicit consent.
+Run HTML regeneration/check for modified core docs, commit/push the change set, verify CI, then ask whether to trigger a new cloud version rebuild + KVM smoke (requires version label bump and local release signing/publish). Do not perform any local device writes, mounts, or physical hardware actions.

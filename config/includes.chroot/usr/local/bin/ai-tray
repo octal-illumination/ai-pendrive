@@ -9,7 +9,9 @@ if [[ "${1:-}" == "--status" ]]; then
   # shellcheck source=/dev/null
   . "$COMMON"
   ai_load_state
-  echo "AI Pendrive: mode=$AI_MODE IPv6=$AI_IPV6 MAC=$AI_MAC"
+  assurance="$(ai_assurance_state)"
+  echo "AI Pendrive: mode=$AI_MODE IPv6=$AI_IPV6 MAC=$AI_MAC secure_boot=$AI_SECURE_BOOT root_integrity=$AI_ROOT_INTEGRITY assurance=$assurance"
+  [[ "$assurance" == "full" ]] || echo "WARNING: reduced assurance - Secure Boot and signed dm-verity are not both active" >&2
   exit 0
 fi
 exec "$BIN_DIR/ai-control"

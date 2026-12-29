@@ -32,6 +32,15 @@ ai_load_state() {
 
 ai_have() { command -v "$1" >/dev/null 2>&1; }
 
+ai_assurance_state() {
+  if [[ "${AI_SECURE_BOOT:-unknown}" == "enabled" &&
+        "${AI_ROOT_INTEGRITY:-unknown}" == "signed-verity" ]]; then
+    printf 'full'
+  else
+    printf 'reduced'
+  fi
+}
+
 ai_prompt() {
   local prompt="$1" value
   if [[ -t 0 ]]; then

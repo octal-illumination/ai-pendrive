@@ -11,6 +11,8 @@ CMDLINE_PATH="${AI_CMDLINE_PATH:-/proc/cmdline}"
 SYS_PREFIX="${AI_SYS_PREFIX:-/proc/sys}"
 SYSCTL_DIR="${AI_SYSCTL_DIR:-/etc/sysctl.d}"
 NM_RUN_DIR="${AI_NM_RUN_DIR:-/run/NetworkManager/conf.d}"
+EFIVAR_DIR="${AI_EFIVAR_DIR:-/sys/firmware/efi/efivars}"
+SYSTEMD_RUN_DIR="${AI_SYSTEMD_RUN_DIR:-/run/systemd/system}"
 
 MODE=""
 IPV6="0"
@@ -37,11 +39,38 @@ case "$MODE" in
 esac
 case "$MAC" in random|stable|permanent) ;; *) MAC="random" ;; esac
 
+detect_secure_boot() {
+  if [[ -n "${AI_SECURE_BOOT_STATE:-}" ]]; then
+    printf '%s' "$AI_SECURE_BOOT_STATE"
+    return
+  fi
+  local efivar value
+  for efivar in "$EFIVAR_DIR"/SecureBoot-*; do
+    [[ -f "$efivar" ]] || continue
+    value="$(od -An -tu1 -j4 -N1 "$efivar" 2>/dev/null | tr -d '[:space:]' || true)"
+    case "$value" in
+      1) printf 'enabled'; return ;;
+      0) printf 'disabled'; return ;;
+    esac
+  done
+  printf 'disabled'
+}
+
+SECURE_BOOT="$(detect_secure_boot)"
+if [[ "$cmdline" == *dm-verity-enforce-roothash-signature* ]]; then
+  ROOT_INTEGRITY="signed-verity"
+else
+  ROOT_INTEGRITY="unverified"
+fi
 mkdir -p "$AI_STATE_DIR"
 cat > "$AI_STATE_FILE" <<EOF
 AI_MODE="$MODE"
 AI_IPV6="$IPV6"
 AI_MAC="$MAC"
+# shellcheck disable=SC2034  # consumed by ai_assurance_state in common.sh
+AI_SECURE_BOOT="$SECURE_BOOT"
+# shellcheck disable=SC2034  # consumed by ai_assurance_state in common.sh
+AI_ROOT_INTEGRITY="$ROOT_INTEGRITY"
 EOF
 chmod 644 "$AI_STATE_FILE"
 
@@ -68,8 +97,31 @@ ethernet.cloned-mac-address=${MAC}
 wifi.cloned-mac-address=${MAC}
 EOF
 
+# Rescue mode masks network and display services for this boot only.
+rm -f "$AI_STATE_DIR/wipe-pending"
+if [[ "$MODE" == "rescue" ]]; then
+  mkdir -p "$SYSTEMD_RUN_DIR"
+  for unit in NetworkManager.service systemd-resolved.service sshd.service \
+      tailscaled.service lightdm.service; do
+    ln -sfn /dev/null "$SYSTEMD_RUN_DIR/$unit"
+  done
+  ai_log "rescue mode: network and display services masked for this boot"
+elif [[ "$MODE" == "wipe" ]]; then
+  : > "$AI_STATE_DIR/wipe-pending"
+  ai_log "wipe mode: persistence is NOT erased automatically; run sudo ai-persistence wipe --yes-destroy"
+fi
+
 # DNS policy is never automatic ISP/DHCP DNS; systemd-resolved config is shipped.
+# shellcheck disable=SC2034  # consumed by ai_assurance_state in common.sh
+AI_SECURE_BOOT="$SECURE_BOOT"
+# shellcheck disable=SC2034  # consumed by ai_assurance_state in common.sh
+AI_ROOT_INTEGRITY="$ROOT_INTEGRITY"
+ASSURANCE="$(ai_assurance_state)"
 mkdir -p "$AI_ETC_DIR"
-printf 'mode=%s\nipv6=%s\nmac=%s\n' "$MODE" "$IPV6" "$MAC" \
+printf 'mode=%s\nipv6=%s\nmac=%s\nsecure_boot=%s\nroot_integrity=%s\nassurance=%s\n' \
+  "$MODE" "$IPV6" "$MAC" "$SECURE_BOOT" "$ROOT_INTEGRITY" "$ASSURANCE" \
   > "$AI_ETC_DIR/boot-mode.env"
-ai_log "boot settings: mode=$MODE ipv6=$IPV6 mac=$MAC"
+if [[ "$ASSURANCE" != "full" ]]; then
+  ai_log "WARNING: reduced assurance (secure_boot=$SECURE_BOOT root_integrity=$ROOT_INTEGRITY)"
+fi
+ai_log "boot settings: mode=$MODE ipv6=$IPV6 mac=$MAC secure_boot=$SECURE_BOOT root_integrity=$ROOT_INTEGRITY assurance=$ASSURANCE"

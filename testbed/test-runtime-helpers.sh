@@ -58,30 +58,75 @@ bash "$BIN/ai-wallpaper" set test.svg >/dev/null 2>&1
 pass "ai-wallpaper list/set"
 
 mkdir -p "$TMP/proc/net/ipv6/conf/all" "$TMP/proc/net/ipv6/conf/default" \
-  "$TMP/sysctl" "$TMP/nm" "$TMP/etc"
+  "$TMP/sysctl" "$TMP/nm" "$TMP/etc" "$TMP/efivars"
 printf '1\n' > "$TMP/proc/net/ipv6/conf/all/disable_ipv6"
 printf '1\n' > "$TMP/proc/net/ipv6/conf/default/disable_ipv6"
 printf 'boot=live components ai.mode=ephemeral\n' > "$TMP/cmdline"
 AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
-  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
+  AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
   bash "$BIN/ai-boot-setup" >/dev/null 2>&1
 grep -q '^AI_MODE="ephemeral"' "$AI_STATE_DIR/boot.env" || fail "boot setup default mode"
 grep -q '^AI_MAC="random"' "$AI_STATE_DIR/boot.env" || fail "boot setup default MAC"
+grep -q '^AI_SECURE_BOOT="disabled"' "$AI_STATE_DIR/boot.env" || fail "boot setup default Secure Boot state"
+grep -q '^AI_ROOT_INTEGRITY="unverified"' "$AI_STATE_DIR/boot.env" || fail "boot setup default root integrity"
+grep -q '^assurance=reduced$' "$TMP/etc/boot-mode.env" || fail "boot setup reduced assurance report"
 grep -q 'disable_ipv6=1' "$TMP/sysctl/90-ai-ipv6.conf" || fail "boot setup IPv6 deny default"
 [[ "$(cat "$TMP/proc/net/ipv6/conf/all/disable_ipv6")" == "1" ]] || fail "boot setup proc IPv6 deny"
+bash "$BIN/ai-tray" --status 2>"$TMP/tray.err" | grep -q 'assurance=reduced' \
+  || fail "tray reduced assurance status"
+grep -q 'WARNING: reduced assurance' "$TMP/tray.err" || fail "tray reduced assurance warning"
+printf '\007\000\000\000\001' > "$TMP/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
+printf 'boot=live components ai.mode=ephemeral dm-verity-enforce-roothash-signature\n' > "$TMP/cmdline"
+AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
+  AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
+  bash "$BIN/ai-boot-setup" >/dev/null 2>&1
+grep -q '^AI_SECURE_BOOT="enabled"' "$AI_STATE_DIR/boot.env" || fail "boot setup Secure Boot detection"
+grep -q '^AI_ROOT_INTEGRITY="signed-verity"' "$AI_STATE_DIR/boot.env" || fail "boot setup signed verity detection"
+grep -q '^assurance=full$' "$TMP/etc/boot-mode.env" || fail "boot setup full assurance report"
+bash "$BIN/ai-tray" --status 2>/dev/null | grep -q 'assurance=full' || fail "tray full assurance status"
 printf 'boot=live components ai.mode=persistent ai.ipv6=1 ai.mac=stable\n' > "$TMP/cmdline"
 AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
-  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
+  AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
   bash "$BIN/ai-boot-setup" >/dev/null 2>&1
 grep -q '^AI_MODE="persistent"' "$AI_STATE_DIR/boot.env" || fail "boot setup persistent mode"
 grep -q '^AI_IPV6="1"' "$AI_STATE_DIR/boot.env" || fail "boot setup IPv6 override"
 grep -q 'ethernet.cloned-mac-address=stable' "$TMP/nm/90-ai-mac.conf" || fail "boot setup MAC override"
 [[ "$(cat "$TMP/proc/net/ipv6/conf/all/disable_ipv6")" == "0" ]] || fail "boot setup proc IPv6 override"
+printf 'boot=live components ai.mode=snapshot\n' > "$TMP/cmdline"
+AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
+  AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
+  bash "$BIN/ai-boot-setup" >/dev/null 2>&1
+grep -q '^AI_MODE="snapshot"' "$AI_STATE_DIR/boot.env" || fail "boot setup snapshot mode"
 pass "ai-boot-setup boot modes and signed overrides"
+
+printf 'boot=live components ai.mode=rescue\n' > "$TMP/cmdline"
+AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
+  AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
+  bash "$BIN/ai-boot-setup" >/dev/null 2>&1
+[[ -L "$TMP/systemd-run/NetworkManager.service" && "$(readlink "$TMP/systemd-run/NetworkManager.service")" == /dev/null ]] \
+  || fail "rescue mode did not mask NetworkManager"
+[[ -L "$TMP/systemd-run/lightdm.service" ]] || fail "rescue mode did not mask display manager"
+pass "rescue mode masks network/display services for this boot"
+
+printf 'boot=live components ai.mode=wipe\n' > "$TMP/cmdline"
+AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
+  AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
+  bash "$BIN/ai-boot-setup" >/dev/null 2>&1
+[[ -f "$AI_STATE_DIR/wipe-pending" ]] || fail "wipe mode did not record pending marker"
+[[ ! -e "$AI_STATE_DIR/boot.env" ]] && fail "boot.env missing in wipe mode" || true
+grep -q '^AI_MODE="wipe"' "$AI_STATE_DIR/boot.env" || fail "wipe mode not recorded"
+pass "wipe mode records explicit-confirmation marker without erasing"
 
 printf 'root=/dev/sdb1 quiet\n' > "$TMP/cmdline-installed"
 AI_CMDLINE_PATH="$TMP/cmdline-installed" AI_SYS_PREFIX="$TMP/proc" \
-  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
+  AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
   bash "$BIN/ai-boot-setup" >/dev/null 2>&1
 grep -q '^AI_MODE="installed"' "$AI_STATE_DIR/boot.env" || fail "boot setup installed mode"
 pass "ai-boot-setup detects installed USB boot mode"

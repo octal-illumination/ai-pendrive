@@ -170,16 +170,21 @@ python3 testbed/run-qemu-smoke.py --iso out/ai-pendrive-0.1.0-core-amd64.iso \
   --mode all --accel auto
 ```
 
-### Planned write workflow
+### Write workflow
 
 ```bash
-# (planned — verify device path first; this destroys the target device)
-lsblk -o NAME,SIZE,MODEL,TRAN
-bash scripts/write-usb.sh /dev/sdX out/ai-pendrive-0.1.0-amd64.iso
+# verify device path first; this destroys the target device
+lsblk -o NAME,SIZE,MODEL,SERIAL,TRAN,TYPE
+bash scripts/write-usb.sh --device /dev/sdX \
+  --iso out/ai-pendrive-0.1.0-core-amd64.iso --sha256 <release-sha256>
 ```
 
-No write tool may run automatically or guess a device path. Hardware writes
-require explicit user confirmation in the current session.
+The script refuses mounted disks/partitions, partitions (whole disk or loop
+only), smaller targets, hash mismatches, and non-/dev paths; it shows the device
+identity and requires typing `WRITE /dev/sdX` unless the explicit
+`--yes-destroy-device` flag is supplied. No write tool may run automatically or
+guess a device path. Hardware writes require explicit user confirmation in the
+current session.
 
 ### Package contents
 
@@ -236,20 +241,28 @@ If Secure Boot is enabled and the project certificate is not yet trusted:
 `scripts/build/inject-boot-menu.py` injects AI Pendrive entries into staged
 GRUB configs for Ephemeral (default), Persistent, Snapshot, Rescue, and Wipe,
 plus IPv6/MAC override entries. `ai-boot-setup` reads `ai.mode=`, `ai.ipv6=`,
-and `ai.mac=` from `/proc/cmdline`, writes `/run/ai-pendrive/boot.env`,
-applies IPv6 deny/override sysctls, and configures NetworkManager MAC policy.
-`ai-persistence` implements explicit format/unlock/lock and read-only bind mode
-for Snapshot. Rescue and Wipe entries currently set only the mode/systemd
-target: Wipe never erases automatically and still requires explicit
-`--yes-destroy` confirmation. Signed override/UKI enforcement and end-to-end
-mode validation in QEMU remain pending.
+and `ai.mac=` from `/proc/cmdline`, detects Secure Boot from EFI variables,
+records signed dm-verity intent from the kernel command line, writes
+`/run/ai-pendrive/boot.env` and `/etc/ai-pendrive/boot-mode.env`, applies IPv6
+deny/override sysctls, and configures NetworkManager MAC policy. `ai-tray
+--status` and `ai-stick status` show Secure Boot, root integrity, and a
+reduced-assurance warning unless Secure Boot and signed dm-verity are both
+active (this is a status report, not hardware attestation). `ai-persistence`
+implements explicit format/unlock/lock, loads the boot state so Snapshot mounts
+read-only, resolves `/dev/disk/by-label/AI_PERSISTENCE` targets, and binds
+`@home`/`@state`. Rescue mode masks network/display units for that boot only;
+Wipe mode records an explicit pending marker and never erases automatically
+(`ai-persistence wipe --yes-destroy` remains required). Signed override/UKI
+enforcement and end-to-end mode validation in QEMU remain pending.
 
 - **Ephemeral** — no persistent writes; RAM-only session.
 - **Persistent** — unlock LUKS2 encrypted Btrfs persistence, normal workstation.
 - **Snapshot** — mount persistent data read-only for the session.
-- **Rescue** — multi-user target with recovery tools; encrypted persistence
-  available after manual unlock.
-- **Wipe** — explicit, heavily confirmed erase of persistence (never default).
+- **Rescue** — multi-user target with recovery tools; network/display services
+  masked for this boot; encrypted persistence available after manual unlock.
+- **Wipe** — explicit, heavily confirmed erase of persistence (never default;
+  the menu entry only records the request and requires `ai-persistence wipe
+  --yes-destroy`).
 
 ### Security defaults and boot overrides
 

@@ -23,6 +23,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 CONFIRM="${CONFIRM:-0}"
+ai_load_state
 
 pass_read() {
   if [[ -n "${AI_PERSIST_PASSPHRASE:-}" ]]; then
@@ -34,9 +35,12 @@ pass_read() {
 
 need_root() { [[ "$(id -u)" -eq 0 ]] || ai_die "run with sudo/pkexec for persistence actions"; }
 valid_part() {
+  if [[ -L "$DEVICE" || ! -b "$DEVICE" ]]; then
+    DEVICE="$(readlink -f -- "$DEVICE" 2>/dev/null || printf '%s' "$DEVICE")"
+  fi
+  [[ -b "$DEVICE" ]] || ai_die "not a block device: $DEVICE"
   [[ "$DEVICE" =~ ^/dev/(sd[a-z][0-9]+|vd[a-z][0-9]+|xvd[a-z][0-9]+|nvme[0-9]+n[0-9]+p[0-9]+|mmcblk[0-9]+p[0-9]+|loop[0-9]+p[0-9]+)$ ]] \
     || ai_die "refusing ambiguous or non-partition device: $DEVICE"
-  [[ -b "$DEVICE" ]] || ai_die "not a block device: $DEVICE"
 }
 
 case "$ACTION" in

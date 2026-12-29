@@ -200,14 +200,21 @@ For each mode, boot options are selectable from the signed boot menu:
 **Current helper implementation:** `inject-boot-menu.py` generates menu entries
 for Ephemeral (default), Persistent, Snapshot, Rescue, and Wipe plus signed-
 profile placeholders for IPv6 and stable/permanent MAC; `ai-boot-setup` reads
-`ai.mode`, `ai.ipv6`, and `ai.mac` from `/proc/cmdline`, records state in
-`/run/ai-pendrive/boot.env`, applies IPv6 sysctls, and writes NetworkManager
-MAC policy. Static defaults ship in `/etc/sysctl.d/90-ai-ipv6.conf` and
+`ai.mode`, `ai.ipv6`, and `ai.mac` from `/proc/cmdline`, detects Secure Boot
+from EFI variables, records signed dm-verity intent from the kernel command
+line, and writes state in `/run/ai-pendrive/boot.env` plus
+`/etc/ai-pendrive/boot-mode.env`. It applies IPv6 sysctls, writes NetworkManager
+MAC policy, masks NetworkManager/systemd-resolved/sshd/tailscaled/lightdm at
+runtime in Rescue mode, and records a non-destructive Wipe request marker.
+`ai-tray --status` and `ai-stick status` report mode, Secure Boot, root
+integrity, and a reduced-assurance warning when both are not active. Static
+defaults ship in `/etc/sysctl.d/90-ai-ipv6.conf` and
 `/etc/NetworkManager/conf.d/90-ai-defaults.conf`; persistence unpacking is
-handled by `ai-persistence` (explicit format/unlock/lock, read-only bind in
-Snapshot mode). Rescue and Wipe entries currently only select mode/target;
-Wipe never erases automatically and requires explicit `--yes-destroy`. Signed
-UKI/GRUB override enforcement and QEMU validation remain incomplete.
+handled by `ai-persistence` (explicit format/unlock/lock, boot-state loading so
+Snapshot mounts read-only, by-label symlink resolution, and binds for
+`@home`/`@state`). Wipe never erases automatically and requires explicit
+`--yes-destroy`. Signed UKI/GRUB override enforcement and QEMU validation
+remain incomplete.
 
 ---
 

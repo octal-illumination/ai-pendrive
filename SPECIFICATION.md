@@ -614,6 +614,17 @@ Every modification must pass the workspace pre-commit checklist:
   non-`boot=live` cmdline as `installed`; persistence autostart runs only in
   live persistent/snapshot modes. Installed/live systems inherit bounded
   journald/logrotate/tmpfiles and `ai-storage` (free-space check + prune).
+- **LL-033 — Boot state and destructive target checks are explicit.** Runtime
+  helpers invoked from desktop autostart or sudo must load `/run/ai-pendrive/
+  boot.env` themselves (snapshot mode depends on it) and resolve
+  `/dev/disk/by-label` symlinks before strict partition-path validation.
+  `ai-boot-setup` must report Secure Boot/efivar state, signed dm-verity intent,
+  and reduced assurance honestly, mask network/display units in Rescue mode,
+  and never auto-erase in Wipe mode. `write-usb.sh` checks ISO hash before
+  touching a device, requires an entire unmounted disk/loop larger than the
+  ISO, and requires typed device confirmation or an explicit
+  `--yes-destroy-device` flag. Status reporting is not firmware/hardware
+  attestation.
 
 ## 9. Official References
 

@@ -541,3 +541,26 @@
   **Reason:** Regenerate HTML siblings and verify docs/secret audits/hygiene before committing acceptance status.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add PROJECT_CONTEXT.md PROJECT_CONTEXT.html ROADMAP.md ROADMAP.html logs && git commit -m "docs: record v0.2.1 release and KVM QEMU smoke pass" && git push origin main`
   **Reason:** Commit and push v0.2.1 publication/smoke acceptance pass and log sync.
+
+
+## 2026-12-29T23:09:25+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -5 && sed -n '1,220p' ROADMAP.md`
+  **Reason:** Confirm clean baseline and identify the next unchecked Phase 1 roadmap items.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && for f in scripts/build-image.sh scripts/verify-release.sh scripts/write-usb.sh scripts/build/assemble-iso.sh scripts/build/build-rootfs.sh scripts/build/build-component.sh scripts/build/make-persistence.sh scripts/build/inject-boot-menu.py config/hooks/live/0100-ai-defaults.hook.chroot; do ... done`
+  **Reason:** Inspect existing build, release, persistence, boot-menu, and hook implementations before extending them.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... patch common.sh, ai-boot-setup, ai-tray, ai-stick, ai-persistence ... PY; bash -n ...`
+  **Reason:** Implement boot assurance reporting, rescue/wipe mode behavior, boot-state loading, and persistence device resolution.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... patch scripts/write-usb.sh ... PY; bash -n scripts/write-usb.sh && shellcheck scripts/write-usb.sh`
+  **Reason:** Add destructive-write safety checks and explicit confirmation to write-usb.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... patch testbed/test-runtime-helpers.sh and testbed/test-phase1-helpers.sh ... PY; bash -n ... && bash testbed/test-runtime-helpers.sh && bash testbed/test-phase1-helpers.sh`
+  **Reason:** Add and run offline regression coverage for boot modes/assurance and write-usb refusals.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && set -e; bash -n ...; python3 -m py_compile ...; bash scripts/keys/audit-secrets.sh; bash scripts/keys/audit-secrets.sh --history; python3 testbed/test-qemu-checks.py; bash testbed/test-phase1-helpers.sh; bash testbed/test-assemble-iso.sh; bash testbed/test-runtime-helpers.sh; bash testbed/test-repo-tools.sh; bash testbed/test-selection-and-kernel.sh`
+  **Reason:** Run full offline validation and secret/path audits after edits; all passed.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... patch ARCHITECTURE.md, HANDBOOK.md, SPECIFICATION.md, ROADMAP.md, PROJECT_CONTEXT.md, logs/* ... PY`
+  **Reason:** Keep docs, lessons learned, roadmap, project state, and logs synchronized with the implemented changes.
+
+## 2026-12-29T23:12:22+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh ARCHITECTURE.md HANDBOOK.md SPECIFICATION.md ROADMAP.md PROJECT_CONTEXT.md; bash ~/Projects/scripts/generate-docs-html.sh --check .; diff <(...); bash scripts/keys/audit-secrets.sh; bash scripts/keys/audit-secrets.sh --history; git diff --check`
+  **Reason:** Regenerate modified doc HTML siblings and verify pointer/HTML/set equality, secret audits, and diff hygiene before commit.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && shellcheck -x config/includes.chroot/usr/lib/ai-pendrive/common.sh config/includes.chroot/usr/local/bin/ai-boot-setup config/includes.chroot/usr/local/bin/ai-persistence config/includes.chroot/usr/local/bin/ai-stick config/includes.chroot/usr/local/bin/ai-tray scripts/write-usb.sh`
+  **Reason:** Check modified shell/helper scripts; add shellcheck disable comments for externally consumed assurance vars and re-run runtime test.
