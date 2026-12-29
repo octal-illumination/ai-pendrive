@@ -39,6 +39,11 @@ def main():
         result["uefi"] = uefi(args, run_dir)
     print(result)
     if args.mode in ("direct", "all") and not all(result["direct"].values()):
+        output_file = run_dir / "direct-output.txt"
+        if output_file.is_file():
+            print("--- direct-output.txt ---")
+            print(output_file.read_text(encoding="utf-8", errors="replace"))
+            print("--- end direct-output.txt ---")
         sys.exit(1)
     if args.mode in ("uefi", "all") and not any(s["nonblank"] for s in result["uefi"]["screenshots"]):
         sys.exit(1)
