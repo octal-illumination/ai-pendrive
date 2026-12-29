@@ -476,3 +476,11 @@
   **Reason:** Diagnose assemble failure after successful component download/join/boot-menu injection.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... remove --batch-mode from make-verity.sh ... PY && bash testbed/test-phase1-helpers.sh`
   **Reason:** Fix unsupported veritysetup option; verify offline helper test still passes.
+
+## 2026-12-29T17:34:22+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && gh run view 52510617284 --log-failed > logs/run/qemu-smoke-52510617284-failed.log`
+  **Reason:** Capture the failed QEMU smoke workflow log for diagnosis.
+- **Command:** `gh run download 52510617284 --dir logs/run/artifact-52510617284`
+  **Reason:** Retrieve direct-serial.log to identify where guest smoke stopped.
+- **Command:** `python3 - <<'PY' ... qemu_serial_smoke.py line-by-line prompt wait ... PY && python3 -m py_compile ...`
+  **Reason:** Prevent sudo tty input flush from dropping queued smoke commands; syntax-check.

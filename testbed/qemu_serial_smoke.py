@@ -93,7 +93,14 @@ def direct(args, run_dir):
         proc.stdin.write(b"stty -echo\n")
         proc.stdin.flush()
         buf, pos = wait_for(proc, log, buf, r"[$#] $", 30, pos)
-        proc.stdin.write(build_command(getattr(args, "profile", "core")).encode())
+        # Send one line at a time: sudo may flush the tty input queue, which
+        # would discard any trailing commands buffered in a single burst.
+        lines = build_command(getattr(args, "profile", "core")).splitlines()
+        for line in lines[:-1]:
+            proc.stdin.write(line.encode() + b"\n")
+            proc.stdin.flush()
+            buf, pos = wait_for(proc, log, buf, r"[$#] $", 180, pos)
+        proc.stdin.write(lines[-1].encode() + b"\n")
         proc.stdin.flush()
         buf, _ = wait_for(proc, log, buf, r"(?:^|\r)__AI_SMOKE_END__\r?$", 420, pos)
         out = re.search(

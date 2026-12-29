@@ -254,3 +254,8 @@
 
 ## 2026-12-29T12:05:00+05:30 — Fix veritysetup unsupported `--batch-mode` option in ISO assembly
 - Assemble run `52462486376` downloaded joined components, injected boot menu, then failed at `make-verity.sh`: Ubuntu `veritysetup` (cryptsetup) rejects `--batch-mode` (unknown option). Removed `--batch-mode` from `veritysetup format`; other options (`--hash`, `--salt`, `--uuid`, `--root-hash-file`) remain. Re-running assembly.
+
+## 2026-12-29T17:34:22+05:30 — Fix direct QEMU smoke input flush after first sudo command
+- QEMU smoke run 52510617284 booted the 0.2.0 desktop-xfce ISO to login and passed all pre-airgap checks, then timed out waiting for `__AI_SMOKE_END__`. Serial log showed the guest stopped right after `sudo ai-run --egress airgap` returned to the prompt; remaining smoke commands were never echoed/executed.
+- Root cause: the harness sent the entire multi-line smoke script in one burst; sudo flushed the tty input queue, discarding the trailing lines. Changed `testbed/qemu_serial_smoke.py` to send one command line at a time and wait for the shell prompt after each line before sending the next.
+- Re-running qemu-smoke workflow against v0.2.0-desktop-xfce after push.

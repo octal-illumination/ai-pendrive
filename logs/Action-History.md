@@ -385,3 +385,10 @@ continue
 
 #### Verbatim Output Response
 Assemble downloaded/verified core+profile components and injected boot menu, then failed because Ubuntu veritysetup rejects `--batch-mode`. Removed that option from make-verity.sh; offline phase1 test passes; pushing fix and re-triggering assembly + KVM smoke.
+
+## 2026-12-29T17:34:22+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+QEMU smoke run 52510617284 booted the 0.2.0 desktop-xfce ISO to login and passed boot/security checks, then timed out at the first sudo airgap command. Serial log showed sudo flushed the tty input queue holding the rest of the burst script. Updated testbed/qemu_serial_smoke.py to send one line at a time and wait for a prompt between lines; syntax-checked and preparing to push/rerun KVM smoke.
