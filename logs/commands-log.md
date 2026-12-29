@@ -507,3 +507,11 @@
   **Reason:** Inspect pipeline triggers, workflow payloads, and current status before next cloud rebuild.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... update PROJECT_CONTEXT.md/logs ... PY`
   **Reason:** Record push/CI status and remaining pending work immediately (Rules 3/10/12/23).
+
+## 2026-12-29T21:22:44+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... update PROJECT_CONTEXT.md/logs/SESSION_STATE.md/CHANGELOG/Audit/Action-History/commands-log ... PY && bash ~/Projects/scripts/generate-docs-html.sh PROJECT_CONTEXT.md && bash ~/Projects/scripts/generate-docs-html.sh --check . && git add ... && git commit -m "logs: record 9f6efe5 CI success and 0.2.1 rebuild plan" && git push origin main`
+  **Reason:** Sync docs/HTML/logs for push/CI status, then commit/push d828c30; push CI run 52551487808 completed success.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && for payload in build-core 0.2.1, build-profiles 0.2.1 desktop-xfce; do curl ... /dispatches ...; done; ... actions/runs ...`
+  **Reason:** Trigger cloud component builds for 0.2.1 core and desktop-xfce via repository_dispatch; runs 52551689987 and 52551690375 both completed success.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && curl ... /dispatches -d '{"event_type":"assemble-release","client_payload":{"version":"0.2.1","profile":"desktop-xfce"}}' ... actions/runs ...`
+  **Reason:** Dispatch ISO assembly for v0.2.1-desktop-xfce after both component builds succeeded.
