@@ -515,3 +515,9 @@
   **Reason:** Trigger cloud component builds for 0.2.1 core and desktop-xfce via repository_dispatch; runs 52551689987 and 52551690375 both completed success.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && curl ... /dispatches -d '{"event_type":"assemble-release","client_payload":{"version":"0.2.1","profile":"desktop-xfce"}}' ... actions/runs ...`
   **Reason:** Dispatch ISO assembly for v0.2.1-desktop-xfce after both component builds succeeded.
+
+## 2026-12-29T21:34:00+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && python3 - <<'PY' ... poll assemble run 52557149105 ... PY`
+  **Reason:** Monitor cloud assembly of v0.2.1-desktop-xfce; run completed success (ISO + release assets published).
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && curl ... /dispatches -d '{"event_type":"qemu-smoke","client_payload":{"version":"0.2.1","profile":"desktop-xfce","mode":"all","uefi_wait":"420"}}' ... actions/runs ...`
+  **Reason:** Trigger full direct+UEFI KVM smoke test on the newly assembled v0.2.1-desktop-xfce ISO.
