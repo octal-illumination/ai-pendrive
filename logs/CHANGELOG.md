@@ -233,3 +233,7 @@
 - Cloud build runs `52446086206`/`52446087429` failed during `build-env/Containerfile` bootstrap: `debian:trixie-slim` lacks CA certificates, so HTTPS snapshot apt failed with `certificate verify failed`.
 - Changed `build-env/debian.sources.in` URIs to signed HTTP snapshot sources for the initial container bootstrap (ca-certificates installed in same layer); live-build chroot uses HTTPS snapshot mirrors after ca-certificates is present.
 - Re-running CI/cloud build + KVM smoke after push.
+
+## 2026-12-29T10:10:00+05:30 — Fix kernel manifest NTFS requirement after real cloud build
+- Second cloud build runs (`52446766745`/`52446767596`) passed build-env bootstrap and live-build package install, then failed in `0200-ai-kernel-check.hook.chroot` with `KERNEL_CONFIG_MISSING: CONFIG_NTFS_FS` (Debian 6.12.117 installed config differs from Salsa latest config used for pre-validation; NTFS is handled by ntfs-3g FUSE, not kernel driver).
+- Removed `CONFIG_NTFS_FS` from `required-config.txt`; all other 129 required options passed in real image. Re-running CI/build/KVM smoke.

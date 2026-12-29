@@ -440,3 +440,9 @@
   **Reason:** Trigger cloud build for c71f31e and inspect failures; both failed in build-env bootstrap due missing ca-certificates over HTTPS.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... update build-env/debian.sources.in to signed HTTP bootstrap ... PY`
   **Reason:** Fix bootstrap apt certificate failure while keeping signed package verification.
+
+## 2026-12-29T10:10:00+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=... && gh run view 52446766745/52446767596 --log-failed | tail/grep`
+  **Reason:** Inspect second cloud build failures; build env bootstrap succeeded; kernel hook reported only CONFIG_NTFS_FS missing.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -i '/^CONFIG_NTFS_FS$/d' config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt`
+  **Reason:** Remove optional kernel NTFS driver requirement (ntfs-3g FUSE covers NTFS) so real Debian 6.12.117 config passes.

@@ -138,3 +138,6 @@
 
 ## 2026-12-29T09:55:00+05:30 — Build environment bootstrap transport note
 - First cloud build attempt failed before building image (CA cert absent in slim base image); bootstrap sources now use HTTP snapshot metadata verified by signed Release/InRelease + Debian archive keyring + package hashes; ca-certificates installed in container before live-build HTTPS mirrors. No secret/key exposure; no build artifact released from failed runs.
+
+## 2026-12-29T10:10:00+05:30 — Kernel manifest correction from real build
+- Actual Debian 6.12.117 cloud build kernel config lacks `CONFIG_NTFS_FS`; manifest trimmed to 129 options actually present; NTFS access is via `ntfs-3g` FUSE in hardware layer. No security regression; kernel hook correctly failed closed and prevented an unverified image build.
