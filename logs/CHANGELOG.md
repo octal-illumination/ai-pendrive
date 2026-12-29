@@ -208,3 +208,8 @@
 - Added `testbed/test-repo-tools.sh` (metadata/defaults, apt signed source/disable, Qubes key presence, checkpatch wrapper, mock/Catalyst Podman command construction, Google SDK stub download/verify/extract/disable, Hyprland/backports assertions); updated `.github/workflows/ci.yml` to syntax-check `config/includes.chroot/usr/lib` and run the new test.
 - Updated `HANDBOOK.md`, `SPECIFICATION.md` (decision/rejected alternatives, LL-029, official refs), `ARCHITECTURE.md` (Section 10.5 + inventory/exclusions/tree), `TOOLS-AND-APPLICATIONS.md`, `ROADMAP.md`, `PROJECT_CONTEXT.md`; regenerated HTML siblings via sanctioned script.
 - Verified `bash -n` all shell, `shellcheck -S warning`, `py_compile`, offline tests (phase1, assemble-iso, runtime, repo-tools), YAML parse, docs `--check`, doc-zone equality diff, and secret/path audits (`--tracked`, `--history`). No local image build, ISO assembly, partition/mount, USB write, or container image build run.
+
+## 2026-12-29T06:37:10+05:30 — Optional repository integration pushed; GitHub Actions CI passed
+- Committed and pushed `64c4b3a` (`build: integrate optional repositories and build tools`) to `origin/main`; this also pushed local commits `3df35e9` and `fcb84c4`.
+- GitHub Actions CI run `52422196984` (workflow `CI`, validate job) completed success: shell/bash syntax incl. `usr/lib`, Python compile, secret/path audits, and offline phase1/assemble/runtime/repo-tools tests all passed in the hosted runner.
+- No local image build, ISO assembly, partition/mount, USB write, container build, or release tag was created.
