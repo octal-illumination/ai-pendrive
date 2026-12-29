@@ -420,3 +420,17 @@
   **Reason:** Confirm live-boot initramfs module inclusion and installer package availability; confirm live-build `--debian-installer live` semantics via `/tmp/live-build/manpages/en/lb_config.1`.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -5` (final state check after research)
   **Reason:** Confirm no implementation changes were made during research Q&A (only log updates).
+
+## 2026-12-29T09:31:26+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && mkdir -p ... && cat > config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt ... check-kernel-config.sh ... 90-ai-live.conf ... 0200-ai-kernel-check.hook.chroot ... profiles/shared/hardware-support.list.chroot`
+  **Reason:** Add kernel option manifest/checker/build hook, initramfs module config, and shared hardware/firmware/storage/VPN/Podman package layer.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... generate config/chooser/software-catalog.json + config/software-selection.json ... PY && cat > scripts/generate-software-chooser.py scripts/build/resolve-selection.py config/hooks/live/0150-ai-selection.hook.chroot ...`
+  **Reason:** Add validated software groups/categories/options catalog, HTML chooser with Save JSON, selection resolver, and build hook enabling selected repos.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && cat > journald/logrotate/tmpfiles configs ... ai-storage ... ai-boot-setup ... ai-stick install-usb ... ai-install-usb.desktop ...`
+  **Reason:** Implement dual-mode installed USB installer launchers, installed-mode detection, bounded logs/space rules, and ai-storage helper.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... update workflows build-core/build-profiles/assemble-release repository_dispatch ... PY && python3 - <<'PY' ... YAML parse ... PY`
+  **Reason:** Add repository_dispatch triggers/payload handling for cloud build/assembly/KVM smoke and validate workflow YAML.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash -n ... && shellcheck -S warning ... && python3 -m py_compile ... && bash testbed/test-phase1-helpers.sh && bash testbed/test-assemble-iso.sh && bash testbed/test-runtime-helpers.sh && bash testbed/test-repo-tools.sh && bash testbed/test-selection-and-kernel.sh`
+  **Reason:** Full offline syntax/lint/test verification after kernel/selection/installed-USB/log changes; all passed.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history && bash ~/Projects/scripts/generate-docs-html.sh ... && bash ~/Projects/scripts/generate-docs-html.sh --check .`
+  **Reason:** Verify secret/path audits and regenerate/check sanctioned docs HTML siblings.

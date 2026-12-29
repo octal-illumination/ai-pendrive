@@ -1,0 +1,37 @@
+# Note: This code is purely AI-generated.
+# Shared hardware/firmware, storage, encryption, VPN, installer, and container
+# prerequisites appended to every profile (including core) by build-rootfs.sh.
+firmware-linux-free
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-realtek
+firmware-intel-graphics
+firmware-amd-graphics
+firmware-atheros
+firmware-mediatek
+firmware-brcm80211
+firmware-intel-sound
+firmware-sof-signed
+firmware-nvidia-graphics
+intel-microcode
+amd64-microcode
+cryptsetup-initramfs
+ntfs-3g
+exfatprogs
+fuse3
+lvm2
+mdadm
+wireguard-tools
+openvpn
+perl
+debian-installer-launcher
+podman
+buildah
+skopeo
+distrobox
+bubblewrap
+slirp4netns
+rootlesskit
+fuse-overlayfs
+uidmap
+catatonit

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install AI Pendrive to USB
+Comment=Install this live system onto a target USB/disk as an updateable full system
+Exec=/usr/local/bin/ai-stick install-usb
+Icon=drive-removable-media
+Terminal=true
+Categories=System;

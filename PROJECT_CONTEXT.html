@@ -78,8 +78,10 @@ purely AI-generated.</p>
 secure-by-default boot, encrypted Btrfs persistence, fail-closed
 per-egress networking, GUI-first control with TUI fallback, universal
 storage, Pi/OpenCode runtimes, browsers, dev toolchains, portable
-VMs/Android/SDK, Windows compatibility, and Linux/BSD/Debian/RPM build
-tooling. Platform: Debian GNU/Linux x86_64; public GitHub repo.</p>
+VMs/Android/SDK, Windows compatibility, Linux/BSD/Debian/RPM build
+tooling, pre-build HTML software selection, and a dual-mode USB that can
+run live or be installed as an updateable full system with bounded logs.
+Platform: Debian GNU/Linux x86_64; public GitHub repo.</p>
 <h2 id="key-file-map">2. Key File Map</h2>
 <table>
 <colgroup>
@@ -98,30 +100,31 @@ tooling. Platform: Debian GNU/Linux x86_64; public GitHub repo.</p>
 <tr class="odd">
 <td><code>ARCHITECTURE.md</code></td>
 <td>Design: components, boot/signing, release, storage, egress/DNS,
-runtime, apps, VMs, optional repos, helper status</td>
-<td style="text-align: right;">1181</td>
+runtime, apps, VMs, repos, selection, kernel verification, installed
+USB</td>
+<td style="text-align: right;">1290</td>
 </tr>
 <tr class="even">
 <td><code>SPECIFICATION.md</code></td>
 <td>Requirements, decisions, upstream rules, standards, gates, lessons
-(LL-001..LL-029)</td>
-<td style="text-align: right;">598</td>
+(LL-001..LL-032)</td>
+<td style="text-align: right;">660</td>
 </tr>
 <tr class="odd">
 <td><code>HANDBOOK.md</code></td>
 <td>Current/planned user/developer interface,
-build/release/storage/virtualization/repo guidance</td>
-<td style="text-align: right;">592</td>
+build/release/storage/virtualization/repo/selection/kernel guidance</td>
+<td style="text-align: right;">650</td>
 </tr>
 <tr class="even">
 <td><code>TOOLS-AND-APPLICATIONS.md</code></td>
 <td>Categorized planned/current GUI/TUI app and tool catalog</td>
-<td style="text-align: right;">222</td>
+<td style="text-align: right;">228</td>
 </tr>
 <tr class="odd">
 <td><code>ROADMAP.md</code></td>
 <td>Implementation phases, completion criteria, acceptance gates</td>
-<td style="text-align: right;">191</td>
+<td style="text-align: right;">198</td>
 </tr>
 <tr class="even">
 <td><code>build-env/</code>, <code>config/apt/apt.conf</code></td>
@@ -131,32 +134,50 @@ override</td>
 </tr>
 <tr class="odd">
 <td><code>scripts/build/run-in-build-env.sh</code>,
-<code>build-rootfs.sh</code></td>
-<td>Pinned container wrapper; live-build rootfs/core builder + shared
-profile append + Hyprland backports flag</td>
-<td style="text-align: right;">47 / 78</td>
+<code>build-rootfs.sh</code>, <code>build-component.sh</code></td>
+<td>Pinned container wrapper; live-build rootfs/core builder + hardware
+layer + software selection + Hyprland backports + live-installer</td>
+<td style="text-align: right;">47 / 94 / 30</td>
 </tr>
 <tr class="even">
 <td><code>scripts/build/assemble-iso.sh</code>,
-<code>inject-boot-menu.py</code></td>
+<code>inject-boot-menu.py</code>, <code>resolve-selection.py</code></td>
 <td>Hybrid ISO assembly; verity/MOK/signing; GRUB boot-mode/override
-menu injection</td>
-<td style="text-align: right;">115 / 90</td>
+injection; selection resolver</td>
+<td style="text-align: right;">115 / 90 / 94</td>
+</tr>
+<tr class="odd">
+<td><code>config/chooser/software-catalog.json</code>,
+<code>software-groups.html</code>,
+<code>scripts/generate-software-chooser.py</code></td>
+<td>Pre-build groups/categories checkbox UI and JSON catalog
+generator</td>
+<td style="text-align: right;">783 / 126 / 146</td>
+</tr>
+<tr class="even">
+<td><code>config/software-selection.json</code></td>
+<td>Default selected option ids processed by build-rootfs; user edits
+via Save from HTML</td>
+<td style="text-align: right;">44</td>
 </tr>
 <tr class="odd">
 <td><code>config/includes.chroot/usr/local/bin/ai-*</code>,
-<code>usr/lib/ai-pendrive/common.sh</code>, <code>etc/</code></td>
+<code>usr/lib/ai-pendrive/{common,repo-common,check-kernel-config}.sh</code>,
+<code>etc/</code></td>
 <td>Runtime helpers (vault, dns, net, run, browser, mount, wallpaper,
-chooser, persistence, vm, control, tray) + static
-sysctl/NM/DNS/lightdm/sudoers/units/autostart</td>
-<td style="text-align: right;">32 files</td>
+chooser, persistence, vm, control, tray, repo, storage, installer) +
+static
+sysctl/NM/DNS/lightdm/sudoers/units/autostart/logrotate/journald/tmpfiles/initramfs
+configs</td>
+<td style="text-align: right;">40+ files</td>
 </tr>
 <tr class="even">
-<td><code>config/hooks/live/0100-ai-defaults.hook.chroot</code></td>
-<td>Build hook: fish default/config, user groups, sudoers mode, service
-enable/disable, strip build-only backports, extract checkpatch
-helpers</td>
-<td style="text-align: right;">48</td>
+<td><code>config/hooks/live/0100-ai-defaults.hook.chroot</code>,
+<code>0150-ai-selection.hook.chroot</code>,
+<code>0200-ai-kernel-check.hook.chroot</code></td>
+<td>Build hooks: fish/defaults/services, strip build backports, extract
+checkpatch, enable selected repos, validate kernel config manifest</td>
+<td style="text-align: right;">48 / 12 / 12</td>
 </tr>
 <tr class="odd">
 <td><code>config/includes.chroot/usr/share/ai-pendrive/repos/</code></td>
@@ -166,76 +187,71 @@ kernel-checkpatch</td>
 <td style="text-align: right;">9 files</td>
 </tr>
 <tr class="even">
-<td><code>config/includes.chroot/usr/lib/ai-pendrive/repo-common.sh</code>,
-<code>usr/local/bin/{ai-repo,ai-checkpatch,ai-mock,ai-catalyst}</code></td>
+<td><code>config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt</code>,
+<code>usr/share/keyrings/ai-qubes-os.gpg</code></td>
+<td>Required Debian kernel CONFIG manifest (130 options); official Qubes
+OS 4.3 domU signing key (fingerprint <code>1B49..C804</code>)</td>
+<td style="text-align: right;">130 lines + key</td>
+</tr>
+<tr class="odd">
+<td><code>config/includes.chroot/usr/local/bin/{ai-repo,ai-checkpatch,ai-mock,ai-catalyst,ai-storage}</code>,
+<code>usr/lib/ai-pendrive/repo-common.sh</code></td>
 <td>Optional repo manager (<code>list/show/status/enable/disable</code>,
-state/signed apt sources, risk confirmation), checkpatch wrapper, Fedora
-mock/Gentoo Catalyst Podman wrappers</td>
-<td style="text-align: right;">51 / 148 / 15 / 21 / 21</td>
-</tr>
-<tr class="odd">
-<td><code>config/includes.chroot/usr/share/keyrings/ai-qubes-os.gpg</code>,
-<code>etc/apt/sources.list.d/ai-repo-debian-backports.sources</code></td>
-<td>Official Qubes OS 4.3 domU signing key (dearmored, fingerprint
-<code>1B49..C804</code>); default official Debian backports source</td>
-<td style="text-align: right;">key + 7 lines</td>
+risk confirmation, state/signed sources), checkpatch/mock/Catalyst
+wrappers, storage/log check+prune</td>
+<td style="text-align: right;">143 / 15 / 21 / 21 / 56 / 63</td>
 </tr>
 <tr class="even">
-<td><code>profiles/shared/{virtualization,live-build-tooling,android-dev}.list.chroot</code></td>
-<td>Shared layers appended to non-core profiles
-(QEMU/KVM/libvirt/OVMF/swtpm/SPICE + container tools, build tooling +
-perl, Android SDK)</td>
-<td style="text-align: right;">69 / 51 / 21</td>
+<td><code>profiles/shared/{hardware-support,virtualization,live-build-tooling,android-dev}.list.chroot</code></td>
+<td>Shared layers appended to all/non-core profiles: full
+firmware/microcode/storage/VPN/perl/installer/Podman; QEMU/KVM/libvirt;
+build tooling; Android SDK</td>
+<td style="text-align: right;">36 / 69 / 51 / 21</td>
 </tr>
 <tr class="odd">
-<td><code>profiles/desktop-hyprland/packages.list.chroot</code></td>
+<td><code>profiles/desktop-hyprland/packages.list.chroot</code>,
+<code>profiles/desktop-xfce/packages.list.chroot</code></td>
 <td>Hyprland profile (official Debian backports via
-<code>--backports true</code>); includes portal/paper/xwayland</td>
-<td style="text-align: right;">12</td>
+<code>--backports true</code>); full workstation legacy profile list
+(170 packages)</td>
+<td style="text-align: right;">12 / 175</td>
 </tr>
 <tr class="even">
-<td><code>profiles/desktop-xfce/packages.list.chroot</code></td>
-<td>Full workstation desktop package list (170 packages,
-snapshot-validated)</td>
-<td style="text-align: right;">175</td>
-</tr>
-<tr class="odd">
 <td><code>config/signing/</code>, <code>config/mok/</code>,
 <code>secrets/</code></td>
 <td>Public MOK cert/der, Ed25519 release pubkey, manifest/enrollment
 text; gitignored local private keys/passphrases</td>
 <td style="text-align: right;">public / local only</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>config/chooser/applications.{html,csv,xlsx}</code></td>
-<td>Interactive catalog and machine/spreadsheet chooser assets</td>
+<td>Interactive app catalog and machine/spreadsheet chooser assets</td>
 <td style="text-align: right;">generated</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>.github/workflows/</code></td>
-<td>CI (shell/python/secret/offline tests), core/profile builds, release
-assembly, hosted QEMU smoke</td>
+<td>CI validate; tag/dispatch/repository_dispatch builds for
+core/profiles/assemble/QEMU smoke</td>
 <td style="text-align: right;">5 workflows</td>
 </tr>
-<tr class="even">
-<td><code>testbed/test-*.sh</code>, <code>testbed/*.py</code></td>
-<td>Offline tests (phase1, assemble, runtime, repo-tools) and QEMU
-direct/UEFI smoke harnesses</td>
-<td style="text-align: right;">128 / 129 / 101 / 143 / ~360</td>
-</tr>
 <tr class="odd">
+<td><code>testbed/test-{phase1-helpers,assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh</code></td>
+<td>Offline tests wired into CI</td>
+<td style="text-align: right;">128 / 129 / 129 / 144 / 83</td>
+</tr>
+<tr class="even">
 <td><code>scripts/fetch-image.sh</code>,
 <code>scripts/fetch-stream-repo.sh</code></td>
 <td>Fetch/verify/reassemble or stream-verify GitHub release assets</td>
 <td style="text-align: right;">220</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>assets/wallpapers/default.svg</code>,
 <code>README.md</code></td>
 <td>Shared wallpaper folder consumed by all desktop/WM profiles</td>
 <td style="text-align: right;">live</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>runtime/</code>, <code>providers/</code>, <code>auto/</code>,
 <code>docs/research/</code></td>
 <td>Target-layout scaffolds (current helpers live under
@@ -248,23 +264,23 @@ direct/UEFI smoke harnesses</td>
 <p>Debian 13 live USB. Boot includes injected GRUB modes
 (Ephemeral/Persistent/Snapshot/Rescue/Wipe) and IPv6/MAC overrides;
 <code>ai-boot-setup</code> writes
-<code>/run/ai-pendrive/boot.env</code>, enforces IPv6 deny-by-default
-sysctls, and sets NetworkManager MAC policy; static defaults ship in
-<code>config/includes.chroot/etc/</code>. Persistence uses LUKS2
-authenticated integrity + Btrfs (<code>ai-persistence</code> and
-<code>make-persistence.sh</code>); dm-verity sidecars/MOK signing stay
-optional for local signed builds. Runtime helpers implement vault, DNS,
-direct/airgap/Tor/VPN egress wrappers, run/browser, mount, wallpaper,
-chooser, control, shells, VM and compat wrappers, plus
-<code>ai-repo</code> optional repository manager and
-<code>ai-checkpatch</code>/<code>ai-mock</code>/<code>ai-catalyst</code>
-wrappers. Non-core profiles layer QEMU/KVM/libvirt/OVMF/swtpm/SPICE plus
-Podman/Distrobox/Buildah;
-<code>dev</code>/<code>android</code>/<code>desktop-*</code> add build
-tooling and Android SDK; <code>desktop-hyprland</code> builds with
-official Debian <code>trixie-backports</code>. See
-<code>ARCHITECTURE.md</code> Section 10.5 and
-<code>TOOLS-AND-APPLICATIONS.md</code>.</p>
+<code>/run/ai-pendrive/boot.env</code>, detects installed mode when
+<code>boot=live</code> is absent, enforces IPv6 deny-by-default sysctls,
+and sets NetworkManager MAC policy. Persistence uses LUKS2 authenticated
+integrity + Btrfs
+(<code>ai-persistence</code>/<code>make-persistence.sh</code>);
+dm-verity sidecars/MOK signing optional for local signed builds. Runtime
+helpers implement vault, DNS, egress wrappers, mount, wallpaper,
+chooser, control, storage, VM/compat, optional repo manager, and
+wrappers. All profiles append <code>hardware-support</code>
+(firmware/microcode/storage/VPN/perl/installer/Podman); non-core
+profiles use <code>software-selection.json</code> via
+<code>resolve-selection.py</code> or legacy profile/shared lists.
+<code>build-rootfs.sh</code> uses <code>--debian-installer live</code>
+for installed-USB mode. Kernel config manifest is verified at build by
+hook; bounded journald/logrotate/tmpfiles/<code>ai-storage</code> rules
+apply to live and installed systems. See <code>ARCHITECTURE.md</code>
+Sections 10.5-10.7 and <code>TOOLS-AND-APPLICATIONS.md</code>.</p>
 <h2 id="database-data-layer">4. Database / Data Layer</h2>
 <p>No application database. Persistence is LUKS2 + Btrfs
 (<code>@</code>, <code>@home</code>, <code>@state</code>,
@@ -272,145 +288,141 @@ official Debian <code>trixie-backports</code>. See
 integration pending); encrypted vault for credentials (OpenSSL AES-256,
 session material only under <code>$XDG_RUNTIME_DIR</code>); dm-verity
 sidecars for rootfs when signed locally; VM disks on user-mounted
-storage only.</p>
+storage only; installed USB mode uses normal writable root + apt.</p>
 <h2 id="build-state">5. Build State</h2>
 <ul>
 <li><strong>Minimal core 0.1.0</strong> published:
-<code>v0.1.0-core</code> direct ISO
-<code>ai-pendrive-0.1.0-core-amd64.iso</code> (963,864,576 B, SHA256
+<code>v0.1.0-core</code> direct ISO (963,864,576 B, SHA256
 <code>282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842</code>),
 signed metadata verified; assembly run <code>52154907010</code>.
-Published ISO predates current runtime helpers and virtualization
-layers.</li>
+Published ISO predates current
+runtime/repo/selection/kernel/installed-USB layers.</li>
 <li>Build env: <code>build-env/</code> pinned Debian snapshot
 <code>20261227T000000Z</code>, pinned base digest; shared container
-wrapper. Core/desktop/shared package names were validated against the
-pinned snapshot <code>Packages</code> indices; <code>hyprland</code>
-<code>0.55.2+ds-1~bpo13+1</code>,
-<code>xdg-desktop-portal-hyprland</code>, and <code>hyprpaper</code> are
-present in the snapshot’s <code>trixie-backports</code> suite and
-<code>desktop-hyprland</code> now passes <code>--backports true</code>.
-Optional official repositories are integrated via <code>ai-repo</code>
-profiles: Debian backports + kernel-checkpatch enabled by default; Qubes
-OS 4.3 domU, Google Android cmdline-tools, Fedora 44 mock, and Gentoo
-stage3 Catalyst disabled by default with explicit risk
-confirmation.</li>
-<li>Remote <code>origin/main</code> at <code>52f3b69</code>; local
-commits <code>3df35e9</code> (runtime helpers/boot menu/shared
-virtualization+Android layers), <code>fcb84c4</code> (build-env log
-sync), and current <code>ai-repo</code>/repo-integration/docs/tests
-commit are local and pending push + CI.</li>
-<li>Releases publish direct &lt;=1900 MiB else chunks; local-only
-signing with <code>secrets/</code> backup to
-<code>gdrive-crypt:ai-pendrive/credentials/</code>.</li>
+wrapper. Core/desktop/shared package names and software catalog packages
+were validated against pinned snapshot main + backports (except
+<code>rpmdevtools</code>, removed); <code>hyprland</code>
+<code>0.55.2+ds-1~bpo13+1</code>/<code>xdg-desktop-portal-hyprland</code>/<code>hyprpaper</code>
+in backports. Required kernel options (130) validated against Debian
+6.12.117 config; build hook rechecks in image.</li>
+<li>Software selection default
+(<code>config/software-selection.json</code>, 38 options) resolves to
+196 packages + repos <code>kernel-checkpatch</code>,
+<code>fedora-mock</code>; <code>software-groups.html</code> has 47
+options across 5 groups/14 categories; <code>hyprland</code> option
+requests <code>debian-backports</code> (passes
+<code>--backports true</code>).</li>
+<li>Dual-mode USB: <code>--debian-installer live</code> +
+<code>debian-installer-launcher</code>/<code>ai-stick install-usb</code>/desktop
+entry; journald 256M/7d, logrotate 25M/3, tmpfiles,
+<code>ai-storage</code>. <code>ai-boot-setup</code> mode installed
+detection covered by offline tests.</li>
+<li>Remote <code>origin/main</code> at <code>4cad0e1</code>; prior CI
+run <code>52435122334</code> success; local changes
+(kernel/hardware/prereq fixes, software selection, installed USB/logs,
+repository_dispatch workflows) are uncommitted/pending tests, commit,
+push, CI, cloud build + KVM smoke.</li>
 <li>Local build host: Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no
 <code>/dev/kvm</code>, rootful podman, no <code>swtpm</code>; no
 partition/VM/USB writes performed.</li>
 </ul>
 <h2 id="active-features">6. Active Features</h2>
 <ul>
-<li>Core docs/HTML, catalog/chooser, scaffold, backup/key tooling,
-release pipeline, streaming verified fetch, gdrive mirror, secret/path
-audits.</li>
+<li>Core docs/HTML, application catalog/chooser,
+release/fetch/gdrive/signing/backup tooling, secret/path audits.</li>
 <li>Phase 1 helpers (verity, boot signing, persistence formatter) +
-assembly wiring + offline tests; boot-menu injection +
-<code>ai-boot-setup</code>.</li>
+assembly wiring; boot-menu injection + <code>ai-boot-setup</code>
+(installed-mode detection added).</li>
 <li>Runtime helpers: <code>ai-vault</code>, <code>ai-dns</code>,
-<code>ai-run</code>, <code>ai-net</code> (direct/airgap/tor/vpn
-minimal), <code>ai-mount</code>, <code>ai-wallpaper</code>,
-<code>ai-chooser</code>, <code>ai-control</code> Zenity/TUI subset
-(incl. software repositories), <code>ai-tray</code>,
-<code>ai-shell</code>, <code>ai-persistence</code>,
-<code>ai-stick</code>, <code>ai-boot-setup</code>,
+<code>ai-run</code>, <code>ai-net</code> minimal, <code>ai-mount</code>,
+<code>ai-wallpaper</code>, <code>ai-chooser</code>,
+<code>ai-control</code> (repos/storage/install-to-USB GUI+TUI entries),
+<code>ai-tray</code>, <code>ai-shell</code>,
+<code>ai-persistence</code>, <code>ai-stick</code> (+install-usb),
 <code>ai-firstboot</code>, <code>ai-agent</code>, <code>ai-app</code>,
 <code>ai-browser</code>, <code>ai-share</code>, <code>ai-compat</code>,
-<code>ai-vm</code> (check/list/start/stop/manager/create/android
-searching <code>/opt/ai/tools/android-sdk</code>),
-<code>ai-remote</code>, <code>ai-repo</code>
-(list/show/status/enable/disable with risk confirmation),
-<code>ai-checkpatch</code>, <code>ai-mock</code>,
-<code>ai-catalyst</code>.</li>
-<li>Optional repositories: official Debian <code>trixie-backports</code>
-enabled by default (Hyprland + matching libhypr*,
-<code>desktop-hyprland --backports true</code>); builtin checkpatch
-extracted at build from Debian <code>linux-source</code>;
-disabled-by-default Qubes OS 4.3 domU apt repo (official key
-<code>ai-qubes-os.gpg</code>, fingerprint
-<code>1B496066C096FE93D4CF0A6E720415900AB8C804</code>), Google Android
-cmdline-tools (SHA-1 pinned), Fedora mock container, and Gentoo Catalyst
-container; repo README prints provenance/risks; enabling never installs
-packages; high/medium risk requires confirmation; disabling keeps
-packages/files.</li>
-<li>Snapshot-validated package layers: full desktop-xfce (incl. Xfce,
-apps, virtualization, build/Android tooling); shared virtualization for
-all non-core profiles
-(incl. podman/buildah/skopeo/distrobox/bubblewrap/slirp4netns/rootlesskit/fuse-overlayfs/uidmap/catatonit);
-shared build/Android for dev/android/desktop-* (perl added for
-checkpatch); hook configures fish default, user groups, sudoers, service
-enable/disable, strips build-only backports entries, extracts
-checkpatch. <code>desktop-hyprland</code> uses official Debian
-backports.</li>
-<li>QEMU smoke: direct serial checks expanded (boot state, IPv6/DNS,
-airgap, LUKS2/Btrfs format/unlock/lock, profile package checks,
-virtualization/Android) and UEFI OCR; hosted runner KVM is required for
-acceptance. Offline tests: <code>test-phase1-helpers.sh</code>,
+<code>ai-vm</code> (Android SDK path), <code>ai-remote</code>,
+<code>ai-repo</code>, <code>ai-checkpatch</code>, <code>ai-mock</code>,
+<code>ai-catalyst</code>, <code>ai-storage</code>.</li>
+<li>Optional repos: Debian backports enabled by default; Qubes OS 4.3
+domU (official key verified), Google cmdline-tools (SHA-1), Fedora mock
+(digest-pinned), Gentoo Catalyst (digest-pinned), kernel checkpatch
+(disabled by default, prerequisites fail-fast); repo enable/selection
+only configures source/state unless Google SDK selected in pre-build
+JSON (downloads cmdline-tools); high/medium risk confirmation.</li>
+<li>Software selection: <code>software-catalog.json</code> -&gt;
+<code>software-groups.html</code> -&gt;
+<code>software-selection.json</code> -&gt;
+<code>resolve-selection.py</code> -&gt; live-build packages/repos;
+<code>0150-ai-selection</code> hook enables selected repos after package
+install/checkpatch extraction; default selection includes full
+Xfce/agentic workstation set, all QEMU checks packages,
+python/node/etc.</li>
+<li>Kernel/hardware: <code>required-config.txt</code> 130 options
+checked by <code>check-kernel-config.sh</code> +
+<code>0200-ai-kernel-check</code> hook; <code>MODULES=most</code>
+initramfs conf; shared <code>hardware-support</code> layer appended to
+every profile including core (firmware, microcode, cryptsetup-initramfs,
+ntfs-3g/exfatprogs/FUSE/LVM/mdadm, WireGuard/OpenVPN, perl,
+debian-installer-launcher, Podman/Buildah/Skopeo/Distrobox/rootless
+stack).</li>
+<li>Installed USB/log limits: live-build
+<code>--debian-installer live</code>,
+launcher/desktop/<code>ai-stick install-usb</code>;
+journald/logrotate/tmpfiles caps;
+<code>ai-storage status|check|prune</code>; <code>ai-boot-setup</code>
+installed mode; normal apt updates in installed mode.</li>
+<li>Workflows now support <code>repository_dispatch</code> events
+<code>build-core</code>, <code>build-profiles</code>,
+<code>assemble-release</code> (qemu-smoke already supported) in addition
+to workflow_dispatch/tags for cloud build/smoke.</li>
+<li>Offline tests: <code>test-phase1-helpers.sh</code>,
 <code>test-assemble-iso.sh</code>, <code>test-runtime-helpers.sh</code>,
-<code>test-repo-tools.sh</code> (wired into CI).</li>
+<code>test-repo-tools.sh</code>,
+<code>test-selection-and-kernel.sh</code> (all wired into CI).</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
-<li>Build/verify new ISO with runtime helpers + shared layers; signed
-local assembly, UKI/GRUB signing, MOK enrollment, non-SB
-reduced-assurance report.</li>
-<li>Complete boot modes (snapshot/wipe/rescue behavior, signed
-overrides), <code>write-usb.sh</code>/<code>verify-release.sh</code>
-end-to-end.</li>
-<li>Phase 2 remaining: vault auto-lock, vault-aware fish hooks,
-conditional <code>NODE_OPTIONS</code>, file-manager click/right-click
-mount integration, <code>ai-stick</code> verify/backup, Tailscale
-install/manual start.</li>
-<li>Phase 3 egress: nftables/kill-switch namespaces,
-Proton/Riseup/WARP/Tor-over-VPN/VPN-over-Tor, provider DNS, leak-test
-QEMU validation.</li>
-<li>Phase 4 desktop/GUI/tray/context menus, full chooser application,
-remaining apps/browsers/comms/remote desktop, per-egress browser
-isolation validation.</li>
-<li>Phase 5 remaining: full <code>ai-vm</code> guest
-lifecycle/storage/GPU passthrough, post-enable Google SDK license
-acceptance + explicit NDK/AVD/emulator/system image installs, Qubes
-template/builder VM validation, Fedora mock/Gentoo Catalyst sample
-builds, and sample ecosystem builds.</li>
-<li>Phase 6 QEMU/leak/build gates and hardware validation.</li>
+<li>Run local full syntax/shellcheck/offline tests/audits, update
+docs/HTML/logs, commit and push; wait CI success.</li>
+<li>Trigger cloud build (version <code>0.2.0</code> or chosen) via
+repository_dispatch: build core + desktop-xfce profile (and optionally
+other profiles); assemble ISO; then QEMU/KVM smoke via
+<code>repository_dispatch</code> type <code>qemu-smoke</code> (requires
+release tag <code>v&lt;version&gt;-desktop-xfce</code>).</li>
+<li>Validate built ISO: installed-USB installer boot entry/launcher,
+kernel config hook, hardware layer, selection packages/repos, bounded
+logs, QEMU direct/UEFI KVM smoke; fix any build/smoke failures.</li>
+<li>Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end,
+non-SB report, write-usb/verify-release, persistence GUI,
+netns/nftables, full GUI/tray/apps, Android/container end-to-end builds,
+physical hardware validation).</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
-<li>Published <code>v0.1.0-core</code> is minimal, unsigned, predates
-runtime helpers and virtualization layers, and is not
-hardware-validated.</li>
-<li>Signed Secure Boot path wired in scripts but not built/booted
-end-to-end; no UKI creation yet; injected boot menu/overrides are not
-signed/enforced; hosted releases omit signatures/enforcement.</li>
-<li>Pinned trixie snapshot main lacks Hyprland, Qubes packages, Google
-Android Emulator/NDK/platforms, <code>mock</code>,
-<code>catalyst</code>, and <code>checkpatch</code> package. New
-<code>ai-repo</code> profiles integrate official sources (backports +
-checkpatch enabled; Qubes domU/Google SDK/Fedora mock/Gentoo Catalyst
-disabled with confirmations) but the latest ISO with these layers has
-not yet been built/booted/CI-tested; runtime network availability,
-Google license acceptance, large downloads, and isolated VM use for
-untrusted RPM/Gentoo builds remain operational caveats.</li>
-<li>Runtime helpers are minimal/partial: <code>ai-net</code> lacks
+<li>Published <code>v0.1.0-core</code> is minimal, unsigned, old, not
+hardware-validated; latest commit has not been cloud-built or KVM-smoked
+yet.</li>
+<li>Signed Secure Boot path wired but not built/booted end-to-end; no
+UKI; custom boot overrides not signed/enforced; installed-USB Secure
+Boot/MOK enrollment not automated.</li>
+<li>Installed-USB mode via Debian live-installer is not yet exercised in
+cloud build/QEMU; requires separate target USB/disk (cannot install onto
+running live USB); apt source behavior and installer boot menu need
+verification after build.</li>
+<li>Mock/Catalyst containers rootless <code>--privileged</code>
+loop/mount behavior not validated in real VM; Qubes domU requires
+Xen/Qubes host; Google cmdline-tools selection downloads proprietary
+software and still needs runtime license acceptance; Waydroid/binderfs
+not covered by stock Debian kernel.</li>
+<li>Runtime helpers remain partial: <code>ai-net</code> lacks
 nftables/kill-switch and full providers; <code>ai-vault</code> lacks
-auto-lock; <code>ai-control</code> lacks full pages/SNI tray/context
-menus; <code>ai-chooser</code> add creates desktop entry, not package
-install;
-<code>ai-share</code>/<code>ai-compat</code>/<code>ai-remote</code> are
-launcher/status wrappers; <code>ai-vm</code> <code>create</code> uses
-qemu:///session and user-supplied ISO (no GPU passthrough).</li>
+auto-lock; <code>ai-control</code> not full page set/tray/context menus;
+<code>ai-chooser add</code> creates desktop entry not package install;
+<code>ai-vm create</code> uses qemu:///session user ISO (no GPU
+passthrough).</li>
 <li>Fish suggestions (conditional Node heap, vault key hook) not
-implemented.</li>
-<li>UEFI smoke OCR is a boot-text heuristic, not graphical/hardware
-test; hosted KVM requirement now enforced.</li>
+implemented; UEFI smoke OCR remains a boot-text heuristic.</li>
 </ul>
 <h2 id="connected-targets">9. Connected Targets</h2>
 <ul>
@@ -418,15 +430,15 @@ test; hosted KVM requirement now enforced.</li>
 Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no <code>/dev/kvm</code>,
 rootful podman, no <code>swtpm</code>.</li>
 <li>Emulator/test: host qemu-system-x86_64 present (TCG only); hosted
-QEMU smoke on <code>ubuntu-24.04</code> runners requiring KVM (verified
-run <code>52191057618</code>).</li>
+QEMU smoke on <code>ubuntu-24.04</code> runners requiring KVM (old run
+<code>52191057618</code> verified on <code>e6ccb15</code>).</li>
 <li>Physical USB/device: none attached or written. Remote Mac: none
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-29T06:15:00+05:30 — build agent (optional repository
-profiles: Debian backports/Hyprland, Qubes domU key+repo, Google Android
-SDK, Fedora mock, Gentoo catalyst, checkpatch wrapper, ai-control
-GUI/TUI, tests/docs)</p>
+<p>2026-12-29T09:31:26+05:30 — build agent (kernel/firmware/prereq
+fixes, HTML software groups selection, dual-mode live+installed USB,
+bounded logs/ai-storage, workflow repository_dispatch, tests; cloud
+build/smoke pending)</p>
 </body>
 </html>

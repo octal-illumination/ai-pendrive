@@ -6,26 +6,13 @@ set -euo pipefail
 . "${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 # shellcheck source=/dev/null
 . "${AI_REPO_COMMON:-/usr/lib/ai-pendrive/repo-common.sh}"
-
 ORIG_ARGS=("$@")
 ACTION="${1:-list}"
 [[ $# -gt 0 ]] && shift
 ROOT_PREFIX="$AI_REPO_ROOT"
-
 if [[ "$ACTION" =~ ^(enable|disable)$ && "$(id -u)" -ne 0 && -z "$ROOT_PREFIX" ]]; then
   exec sudo -E "$0" "${ORIG_ARGS[@]}"
 fi
-usage() {
-  cat <<'USAGE'
-Usage: ai-repo <command> [id] [--yes]
-Commands:
-  list                 List repositories, effective states, risk and descriptions
-  show <id>            Show source, trust root, risks and state of one repository
-  status [id]          Same as list, or show <id>
-  enable <id> [--yes]  Enable repository (high/medium risk requires confirmation)
-  disable <id>         Disable repository (installed packages/files are not removed)
-USAGE
-}
 enable_apt() {
   local id="$1" key="${SIGNED_BY:-}" src
   [[ -n "${URI:-}" && -n "${SUITE:-}" && -n "${COMPONENTS:-}" && -n "$key" ]] || ai_die "incomplete apt config: $id"
@@ -52,7 +39,7 @@ enable_sdk() {
   for tool in curl unzip sha1sum; do
     ai_have "$tool" || ai_die "missing required command: $tool"
   done
-  ai_have java || ai_log "warning: java not found; install default-jdk for sdkmanager"
+  ai_have java || ai_die "missing java; install default-jdk (or select Android Java group) before enabling google-android"
   root="${ROOT_PREFIX}${SDK_ROOT}"
   mkdir -p "$root" "$ROOT_PREFIX/usr/local/bin" "$ROOT_PREFIX/etc/profile.d"
   tmp="$(mktemp -d)"
@@ -78,7 +65,7 @@ EOF
   ai_log "Android cmdline-tools installed: $SDK_ROOT (run: sdkmanager --licenses)"
 }
 enable_container() {
-  ai_have podman || ai_log "warning: podman not found; install podman before first use"
+  ai_have podman || ai_die "missing podman; install podman or select the containers group before enabling $1"
   ai_repo_write_state "$1" enabled
   ai_log "repository enabled: $1 (local container image builds on first use)"
 }
@@ -101,7 +88,15 @@ cmd_enable() {
     apt) enable_apt "$id" ;;
     sdk) enable_sdk "$id" ;;
     container) enable_container "$id" ;;
-    builtin) ai_repo_write_state "$id" enabled; ai_log "repository enabled: $id" ;;
+    builtin)
+      if [[ "$id" == "kernel-checkpatch" ]]; then
+        local cp_dir="${AI_CHECKPATCH_DIR:-$ROOT_PREFIX/usr/local/share/ai-pendrive/checkpatch}"
+        [[ -r "$cp_dir/checkpatch.pl" ]] || ai_die "checkpatch.pl missing; install linux-source (linux-build group) or rebuild image first"
+        ai_have perl || ai_die "perl missing; install perl before enabling kernel-checkpatch"
+      fi
+      ai_repo_write_state "$id" enabled
+      ai_log "repository enabled: $id"
+      ;;
     *) ai_die "unsupported repository kind: $KIND" ;;
   esac
 }
@@ -143,6 +138,6 @@ case "$ACTION" in
   show) cmd_show "${1:-}" ;;
   enable) cmd_enable "$@" ;;
   disable) cmd_disable "$@" ;;
-  -h|--help|help) usage ;;
-  *) usage >&2; exit 2 ;;
+  -h|--help|help) ai_repo_usage ;;
+  *) ai_repo_usage >&2; exit 2 ;;
 esac

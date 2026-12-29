@@ -1,0 +1,56 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Disk/log usage checks and safe pruning for agentic-AI USB installs.
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+ACTION="${1:-status}"
+LOG_DIR="${AI_LOG_DIR:-/var/log/ai}"
+STORAGE_PATH="${AI_STORAGE_PATH:-/}"
+MIN_FREE_MB="${AI_MIN_FREE_MB:-2048}"
+LOG_AGE_DAYS="${AI_LOG_AGE_DAYS:-7}"
+JOURNAL_MAX="${AI_JOURNAL_MAX:-256M}"
+
+storage_status() {
+  echo "storage_path=$STORAGE_PATH min_free_mb=$MIN_FREE_MB"
+  df -h "$STORAGE_PATH" /var 2>/dev/null || df -h "$STORAGE_PATH" 2>/dev/null || true
+  if [[ -d "$LOG_DIR" ]]; then
+    du -sh "$LOG_DIR" 2>/dev/null || true
+  else
+    echo "log_dir=$LOG_DIR (not created yet)"
+  fi
+  if ai_have journalctl; then
+    journalctl --disk-usage 2>/dev/null || true
+  fi
+  echo "journal_limits=/etc/systemd/journald.conf.d/90-ai-limits.conf"
+  echo "logrotate=/etc/logrotate.d/ai-pendrive"
+  echo "tmpfiles=/etc/tmpfiles.d/ai-pendrive.conf"
+}
+
+storage_check() {
+  local avail
+  avail="$(df -Pm "$STORAGE_PATH" | awk 'NR==2 {print $4}')"
+  [[ "$avail" =~ ^[0-9]+$ ]] || ai_die "cannot determine free space on $STORAGE_PATH"
+  if (( avail < MIN_FREE_MB )); then
+    ai_die "low disk space: ${avail}MB free on $STORAGE_PATH (< ${MIN_FREE_MB}MB)"
+  fi
+  echo "storage ok: ${avail}MB free on $STORAGE_PATH (minimum ${MIN_FREE_MB}MB)"
+}
+
+storage_prune() {
+  if ai_have journalctl; then
+    journalctl "--vacuum-size=${JOURNAL_MAX}" "--vacuum-time=${LOG_AGE_DAYS}d" || true
+  fi
+  if [[ -d "$LOG_DIR" ]]; then
+    find "$LOG_DIR" -type f -mtime "+${LOG_AGE_DAYS}" -delete -print || true
+  fi
+  ai_log "pruned journal to ${JOURNAL_MAX}/${LOG_AGE_DAYS}d and logs under $LOG_DIR older than ${LOG_AGE_DAYS}d"
+}
+
+case "$ACTION" in
+  status) storage_status ;;
+  check) storage_check ;;
+  prune) storage_prune ;;
+  *) ai_die "usage: ai-storage {status|check|prune}" ;;
+esac

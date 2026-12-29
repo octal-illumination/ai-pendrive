@@ -1,0 +1,11 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Fail the image build if the installed Debian kernel lacks required features.
+set -euo pipefail
+cfg="$(ls -1 /boot/config-* 2>/dev/null | head -n 1 || true)"
+if [[ -z "$cfg" ]]; then
+  echo "no /boot/config-* found for kernel verification" >&2
+  exit 1
+fi
+bash /usr/lib/ai-pendrive/check-kernel-config.sh \
+  "$cfg" /usr/share/ai-pendrive/kernel/required-config.txt

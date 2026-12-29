@@ -83,7 +83,8 @@ without user action.
 - [ ] Implement GUI-first `ai-control` control center, `ai-tray` SNI/panel fallback, and right-click context menus
 - [ ] Ensure every runtime operation has a GUI/context-menu path plus complete TUI/CLI fallback
 - [ ] Implement window modes Free (default KDE-like floating/snapping), Floating, Tiled, and WM layouts with tray/menu/hotkey switching
-- [ ] Implement `ai-chooser` consuming `config/chooser/` HTML/CSV/XLSX (defaults + custom app name/link fields)
+- [x] Add pre-build software group/category HTML selector (`software-groups.html` + `software-catalog.json`) saving `software-selection.json`; build resolver includes only selected packages/repos
+- [ ] Implement runtime `ai-chooser` consuming `config/chooser/` HTML/CSV/XLSX (defaults + custom app name/link fields)
 - [ ] Generate `TOOLS-AND-APPLICATIONS.md` and chooser assets from one source; verify sync (LL-018)
 - [ ] Implement `ai-wallpaper` shared folder consumption plus auto/manual cycle via context menu, hotkey, tray, TUI
 - [ ] Package initial browsers: Google Chrome, Chromium, ungoogled-chromium, Brave, Tor Browser
@@ -119,9 +120,13 @@ domU repo (official bundled key, template/builder VM only), Google Android
 cmdline-tools (SHA-1 pinned, license + explicit sdkmanager installs), Fedora
 44 `mock` Podman container, and Gentoo stage3 Catalyst Podman container.
 Enabling a profile only configures trust/source or wrappers; packages/tools
-remain explicit user actions.
+remain explicit user actions. `config/software-selection.json` generated from
+the browser HTML groups/categories chooser now drives the profile package list
+when present; core + hardware/firmware layer are always included.
 
 - [x] Install/configure QEMU/KVM, libvirt, virt-manager, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer
+- [x] Add kernel config manifest verification hook + `MODULES=most` initramfs config; append shared hardware/firmware/storage/VPN/Podman layer to all profiles including core
+- [x] Add Debian live-installer (`--debian-installer live`) + launcher/desktop/`ai-stick install-usb` installed-USB mode and bounded journald/logrotate/tmpfiles/`ai-storage` rules
 - [ ] Verify kernel options/modules for KVM, VFIO, virtio, networking, and external storage
 - [ ] Implement `ai-vm`: Windows, Linux, Android, and Hackintosh/macOS guests from user-supplied media
 - [ ] Support VM disk placement on internal, external, or pendrive storage when mounted and space permits; never auto-mount/relocate

@@ -1,0 +1,796 @@
+{
+  "version": 1,
+  "title": "AI Pendrive Software Groups & Categories",
+  "groups": [
+    {
+      "id": "desktop",
+      "name": "Desktop & Applications",
+      "description": "Choose desktop environment, file managers, editors, browsers, office/media, communication and sharing tools. Nothing is installed unless checked.",
+      "categories": [
+        {
+          "id": "desktop-environment",
+          "name": "Desktop environment / window manager",
+          "description": "Select one or more desktops; Xfce is the safe default. Hyprland enables the official Debian backports repo at build time.",
+          "options": [
+            {
+              "id": "desktop-xfce",
+              "name": "Xfce (default, no-GPU friendly)",
+              "packages": [
+                "xfce4",
+                "xfce4-session",
+                "xfce4-notifyd",
+                "xfce4-screenshooter",
+                "xfce4-taskmanager",
+                "xfce4-terminal",
+                "thunar",
+                "thunar-archive-plugin",
+                "mousepad",
+                "lightdm",
+                "lightdm-gtk-greeter"
+              ],
+              "default": true,
+              "description": "Default lightweight desktop; works without GPU acceleration."
+            },
+            {
+              "id": "desktop-kde",
+              "name": "KDE Plasma Wayland",
+              "packages": [
+                "kde-plasma-desktop",
+                "sddm",
+                "dolphin",
+                "konsole"
+              ],
+              "default": false,
+              "description": "Full KDE Plasma Wayland desktop."
+            },
+            {
+              "id": "desktop-sway",
+              "name": "Sway (Wayland tiling)",
+              "packages": [
+                "sway",
+                "swaybg",
+                "swayidle",
+                "waybar",
+                "foot",
+                "fuzzel",
+                "grim",
+                "slurp"
+              ],
+              "default": false,
+              "description": "Tiling Wayland compositor."
+            },
+            {
+              "id": "desktop-hyprland",
+              "name": "Hyprland (official Debian backports)",
+              "packages": [
+                "hyprland",
+                "waybar",
+                "foot",
+                "fuzzel",
+                "grim",
+                "slurp",
+                "xdg-desktop-portal-hyprland",
+                "hyprpaper",
+                "xdg-desktop-portal-gtk",
+                "xwayland"
+              ],
+              "default": false,
+              "description": "Hyprland and matching libhypr* come from official Debian trixie-backports.",
+              "repos": [
+                "debian-backports"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "file-managers",
+          "name": "File managers (GUI/TUI)",
+          "description": "",
+          "options": [
+            {
+              "id": "fm-thunar",
+              "name": "Thunar (Xfce default)",
+              "packages": [
+                "thunar",
+                "thunar-archive-plugin"
+              ],
+              "default": true,
+              "description": "Xfce file manager with archive integration."
+            },
+            {
+              "id": "fm-dolphin",
+              "name": "Dolphin (KDE)",
+              "packages": [
+                "dolphin"
+              ],
+              "default": false,
+              "description": "KDE Plasma file manager."
+            },
+            {
+              "id": "fm-tui",
+              "name": "ranger, nnn, mc",
+              "packages": [
+                "ranger",
+                "nnn",
+                "mc"
+              ],
+              "default": true,
+              "description": "Terminal file managers and fallback."
+            }
+          ]
+        },
+        {
+          "id": "editors-tui",
+          "name": "TUI editors & terminal tools",
+          "description": "",
+          "options": [
+            {
+              "id": "editor-tui-default",
+              "name": "Vim, nano",
+              "packages": [
+                "vim",
+                "nano"
+              ],
+              "default": true,
+              "description": "Core has vim/nano; explicit option keeps intent visible."
+            },
+            {
+              "id": "editor-tui-extra",
+              "name": "Neovim, Emacs",
+              "packages": [
+                "neovim",
+                "emacs"
+              ],
+              "default": true,
+              "description": "Additional TUI editors."
+            },
+            {
+              "id": "terminal-utils",
+              "name": "bat, glow, htop, tmux, shellcheck",
+              "packages": [
+                "bat",
+                "glow",
+                "htop",
+                "tmux",
+                "shellcheck"
+              ],
+              "default": true,
+              "description": "Terminal UX and diagnostics."
+            },
+            {
+              "id": "terminal-xfce",
+              "name": "Xfce Terminal",
+              "packages": [
+                "xfce4-terminal"
+              ],
+              "default": true,
+              "description": "Xfce terminal emulator."
+            }
+          ]
+        },
+        {
+          "id": "browsers",
+          "name": "Web browsers & Tor",
+          "description": "",
+          "options": [
+            {
+              "id": "browser-firefox",
+              "name": "Firefox ESR",
+              "packages": [
+                "firefox-esr"
+              ],
+              "default": true,
+              "description": "Default Firefox browser."
+            },
+            {
+              "id": "browser-chromium",
+              "name": "Chromium",
+              "packages": [
+                "chromium"
+              ],
+              "default": true,
+              "description": "Chromium browser side by side."
+            },
+            {
+              "id": "browser-tor",
+              "name": "Tor + torsocks + proxychains4",
+              "packages": [
+                "tor",
+                "torsocks",
+                "proxychains4"
+              ],
+              "default": true,
+              "description": "Universal Tor egress support."
+            }
+          ]
+        },
+        {
+          "id": "office-media",
+          "name": "Documents, media & graphics",
+          "description": "",
+          "options": [
+            {
+              "id": "office-libreoffice",
+              "name": "LibreOffice (Writer/Calc/Impress)",
+              "packages": [
+                "libreoffice-writer",
+                "libreoffice-calc",
+                "libreoffice-impress"
+              ],
+              "default": true,
+              "description": "Full office suite."
+            },
+            {
+              "id": "office-readers",
+              "name": "Okular, Zathura, Evince, Calibre, Pandoc",
+              "packages": [
+                "okular",
+                "zathura",
+                "evince",
+                "calibre",
+                "pandoc"
+              ],
+              "default": true,
+              "description": "Document readers and conversion."
+            },
+            {
+              "id": "media-video",
+              "name": "VLC, mpv, ffmpeg",
+              "packages": [
+                "vlc",
+                "mpv",
+                "ffmpeg"
+              ],
+              "default": true,
+              "description": "Video playback and conversion."
+            },
+            {
+              "id": "media-gimp",
+              "name": "GIMP + ImageMagick",
+              "packages": [
+                "gimp",
+                "imagemagick"
+              ],
+              "default": true,
+              "description": "Image editing and conversion."
+            }
+          ]
+        },
+        {
+          "id": "communication-remote",
+          "name": "Communication, remote desktop & sharing",
+          "description": "",
+          "options": [
+            {
+              "id": "comm-thunderbird",
+              "name": "Thunderbird + WeeChat",
+              "packages": [
+                "thunderbird",
+                "weechat"
+              ],
+              "default": true,
+              "description": "Email and WeeChat IRC TUI (no irssi)."
+            },
+            {
+              "id": "remote-desktop",
+              "name": "Remmina + RDP/VNC + TigerVNC viewer",
+              "packages": [
+                "remmina",
+                "remmina-plugin-rdp",
+                "remmina-plugin-vnc",
+                "tigervnc-viewer",
+                "filezilla"
+              ],
+              "default": true,
+              "description": "Remote desktop and file transfer clients; no server daemons auto-start."
+            },
+            {
+              "id": "sharing-tools",
+              "name": "rsync, rclone, age, sshfs",
+              "packages": [
+                "rsync",
+                "rclone",
+                "age",
+                "sshfs"
+              ],
+              "default": true,
+              "description": "Backup, sync, encryption and SSH filesystem."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "development",
+      "name": "Development & Linux Builders",
+      "description": "Select development languages, kernel tooling, Debian/RPM/Gentoo builders, and isolated builder repository profiles.",
+      "categories": [
+        {
+          "id": "languages",
+          "name": "Compilers & languages",
+          "description": "",
+          "options": [
+            {
+              "id": "lang-c-cpp",
+              "name": "C / C++ (GCC, Clang, CMake, GDB)",
+              "packages": [
+                "build-essential",
+                "clang",
+                "llvm",
+                "lld",
+                "cmake",
+                "pkg-config",
+                "gdb"
+              ],
+              "default": true,
+              "description": "C/C++ toolchain and debugger."
+            },
+            {
+              "id": "lang-rust",
+              "name": "Rust",
+              "packages": [
+                "rustc",
+                "cargo"
+              ],
+              "default": true,
+              "description": "Rust compiler and Cargo."
+            },
+            {
+              "id": "lang-go",
+              "name": "Go",
+              "packages": [
+                "golang-go"
+              ],
+              "default": true,
+              "description": "Go toolchain."
+            },
+            {
+              "id": "lang-node",
+              "name": "Node.js / npm",
+              "packages": [
+                "nodejs",
+                "npm"
+              ],
+              "default": true,
+              "description": "JavaScript/TypeScript runtime."
+            },
+            {
+              "id": "lang-python",
+              "name": "Python 3 + pip/venv",
+              "packages": [
+                "python3",
+                "python3-pip",
+                "python3-venv"
+              ],
+              "default": true,
+              "description": "Python runtime and virtual environments."
+            },
+            {
+              "id": "lang-java",
+              "name": "Java/Kotlin/Gradle",
+              "packages": [
+                "default-jdk",
+                "gradle",
+                "kotlin"
+              ],
+              "default": true,
+              "description": "Java JDK, Kotlin and Gradle."
+            },
+            {
+              "id": "lang-php",
+              "name": "PHP + Composer",
+              "packages": [
+                "php-cli",
+                "composer"
+              ],
+              "default": false,
+              "description": "PHP CLI and Composer."
+            },
+            {
+              "id": "lang-db",
+              "name": "SQLite + PostgreSQL/MariaDB clients",
+              "packages": [
+                "sqlite3",
+                "postgresql-client",
+                "mariadb-client"
+              ],
+              "default": true,
+              "description": "Local/remote database clients."
+            }
+          ]
+        },
+        {
+          "id": "kernel-build",
+          "name": "Kernel & checkpatch",
+          "description": "",
+          "options": [
+            {
+              "id": "kernel-build",
+              "name": "Kernel headers/source + build dependencies",
+              "packages": [
+                "linux-headers-amd64",
+                "linux-source",
+                "perl",
+                "bison",
+                "flex",
+                "libncurses-dev",
+                "libssl-dev",
+                "libelf-dev",
+                "dwarves",
+                "kmod",
+                "dkms",
+                "sparse",
+                "coccinelle",
+                "shellcheck"
+              ],
+              "default": true,
+              "description": "Kernel module and patch build tooling (large: includes linux-source)."
+            },
+            {
+              "id": "kernel-checkpatch",
+              "name": "checkpatch.pl wrapper (extracted from linux-source)",
+              "packages": [
+                "perl",
+                "linux-source"
+              ],
+              "default": true,
+              "description": "Build hook extracts checkpatch.pl/spelling.txt/const_structs.checkpatch and enables the kernel-checkpatch profile.",
+              "repos": [
+                "kernel-checkpatch"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "debian-build",
+          "name": "Debian live/RPM/Gentoo builders",
+          "description": "",
+          "options": [
+            {
+              "id": "debian-build",
+              "name": "Debian packaging + live-build",
+              "packages": [
+                "debootstrap",
+                "mmdebstrap",
+                "pbuilder",
+                "cowbuilder",
+                "sbuild",
+                "schroot",
+                "devscripts",
+                "debhelper",
+                "dpkg-dev",
+                "quilt",
+                "debian-policy",
+                "lintian",
+                "live-build",
+                "syslinux-common",
+                "isolinux",
+                "grub-pc-bin",
+                "grub-efi-amd64-bin"
+              ],
+              "default": true,
+              "description": "Build Debian packages, live images and boot media (runs in containers/VMs)."
+            },
+            {
+              "id": "rpm-base",
+              "name": "RPM local tools + bmake",
+              "packages": [
+                "rpm",
+                "rpm2cpio",
+                "bmake"
+              ],
+              "default": true,
+              "description": "Local RPM extraction and BSD make."
+            },
+            {
+              "id": "build-tools-extra",
+              "name": "Extra build/debug tools",
+              "packages": [
+                "strace",
+                "gawk",
+                "patch",
+                "diffutils",
+                "rsync"
+              ],
+              "default": false,
+              "description": "Additional debugging and patch utilities."
+            }
+          ]
+        },
+        {
+          "id": "builder-repos",
+          "name": "Isolated builder repositories (toggleable profiles)",
+          "description": "",
+          "options": [
+            {
+              "id": "repo-fedora-mock",
+              "name": "Fedora mock container (official Fedora 44 image)",
+              "packages": [
+                "podman",
+                "buildah",
+                "skopeo",
+                "distrobox",
+                "bubblewrap",
+                "slirp4netns",
+                "rootlesskit",
+                "fuse-overlayfs",
+                "uidmap",
+                "catatonit"
+              ],
+              "default": true,
+              "description": "Enables the fedora-mock ai-repo profile; first ai-mock run builds the local image. Not safe for untrusted SRPMs.",
+              "repos": [
+                "fedora-mock"
+              ]
+            },
+            {
+              "id": "repo-gentoo-catalyst",
+              "name": "Gentoo Catalyst container (official stage3 image)",
+              "packages": [
+                "podman",
+                "buildah",
+                "skopeo",
+                "distrobox",
+                "bubblewrap",
+                "slirp4netns",
+                "rootlesskit",
+                "fuse-overlayfs",
+                "uidmap",
+                "catatonit"
+              ],
+              "default": false,
+              "description": "Enables gentoo-catalyst profile; first run syncs Portage and emerges Catalyst. High risk/large; use VM for untrusted trees.",
+              "repos": [
+                "gentoo-catalyst"
+              ]
+            },
+            {
+              "id": "repo-qubes-domu",
+              "name": "Qubes OS 4.3 domU apt repo (official key)",
+              "packages": [],
+              "default": false,
+              "description": "Enables the official Qubes OS 4.3 Debian trixie domU repository with bundled verified key. Template/builder-VM only; no dom0 packages; never for a normal live image.",
+              "repos": [
+                "qubes-os"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "android",
+      "name": "Android Development",
+      "description": "Android SDK groups: Debian SDK default; Google cmdline-tools optional and license-bound.",
+      "categories": [
+        {
+          "id": "android-sdk",
+          "name": "Android SDK & app build tools",
+          "description": "Android Debian SDK layer is default; select Google cmdline-tools only if you accept the proprietary license and ~172 MB download.",
+          "options": [
+            {
+              "id": "android-debian-sdk",
+              "name": "Debian Android SDK, build-tools, platform-tools, adb/fastboot, Gradle, Kotlin",
+              "packages": [
+                "android-sdk",
+                "android-sdk-common",
+                "android-sdk-build-tools",
+                "android-sdk-platform-tools",
+                "android-sdk-platform-tools-common",
+                "android-udev-rules",
+                "adb",
+                "fastboot",
+                "android-file-transfer",
+                "aapt",
+                "apksigner",
+                "zipalign",
+                "aidl",
+                "split-select",
+                "apktool",
+                "default-jdk",
+                "gradle",
+                "kotlin",
+                "usbutils"
+              ],
+              "default": true,
+              "description": "Debian-packaged Android SDK/build tools; NDK/emulator modern images are installed later via Google SDK manager."
+            },
+            {
+              "id": "android-google-cmdline-tools",
+              "name": "Google Android cmdline-tools (downloads into ISO; license required at use)",
+              "packages": [
+                "unzip",
+                "default-jdk"
+              ],
+              "default": false,
+              "description": "Enables google-android ai-repo profile and downloads official cmdline-tools (SHA-1 verified) into the image; user must still accept Android SDK license and install emulator/NDK/platforms/AVD via sdkmanager.",
+              "repos": [
+                "google-android"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virtualization",
+      "name": "Virtualization & Windows Compatibility",
+      "description": "Virtualization stacks: QEMU/KVM, libvirt/virt-manager, containers, and Wine compatibility.",
+      "categories": [
+        {
+          "id": "virt-platform",
+          "name": "QEMU/KVM, libvirt & SPICE",
+          "description": "",
+          "options": [
+            {
+              "id": "virt-qemu",
+              "name": "QEMU/KVM x86 + ARM/RISC-V + user emulation",
+              "packages": [
+                "qemu-system-x86",
+                "qemu-system-common",
+                "qemu-system-gui",
+                "qemu-system-modules-spice",
+                "qemu-system-modules-opengl",
+                "qemu-system-arm",
+                "qemu-system-riscv",
+                "qemu-system-misc",
+                "qemu-utils",
+                "qemu-user",
+                "qemu-user-static",
+                "binfmt-support",
+                "seabios",
+                "ipxe-qemu",
+                "virtiofsd"
+              ],
+              "default": true,
+              "description": "QEMU system/guest tools for portable VMs and emulation."
+            },
+            {
+              "id": "virt-libvirt",
+              "name": "libvirt + virt-manager/virtinst/virt-viewer + OVMF/swtpm/SPICE",
+              "packages": [
+                "libnss-libvirt",
+                "libvirt-daemon-system",
+                "libvirt-clients",
+                "libvirt-daemon-driver-qemu",
+                "libvirt-daemon-config-network",
+                "libvirt-daemon-config-nwfilter",
+                "virt-manager",
+                "virtinst",
+                "virt-viewer",
+                "virt-what",
+                "spice-client-gtk",
+                "spice-vdagent",
+                "ovmf",
+                "ovmf-ia32",
+                "swtpm",
+                "swtpm-tools",
+                "dnsmasq-base",
+                "bridge-utils",
+                "libguestfs-tools",
+                "guestfish",
+                "libguestfs-rescue",
+                "osinfo-db",
+                "libosinfo-bin"
+              ],
+              "default": true,
+              "description": "libvirt management, UEFI/TPM, SPICE, guestfs; daemons disabled until user action."
+            },
+            {
+              "id": "virt-utils",
+              "name": "VM/disk ISO & network utilities",
+              "packages": [
+                "genisoimage",
+                "xorriso",
+                "mtools",
+                "squashfs-tools",
+                "zstd",
+                "xz-utils",
+                "parted",
+                "gdisk",
+                "lvm2",
+                "mdadm",
+                "nftables",
+                "iptables",
+                "conntrack",
+                "cpu-checker",
+                "vde2",
+                "uml-utilities",
+                "passt"
+              ],
+              "default": true,
+              "description": "ISO creation, disk, networking and KVM readiness utilities."
+            }
+          ]
+        },
+        {
+          "id": "virt-containers",
+          "name": "Containers & Windows compatibility",
+          "description": "",
+          "options": [
+            {
+              "id": "containers-podman",
+              "name": "Podman, Buildah, Skopeo, Distrobox, rootless kit",
+              "packages": [
+                "podman",
+                "buildah",
+                "skopeo",
+                "distrobox",
+                "bubblewrap",
+                "slirp4netns",
+                "rootlesskit",
+                "fuse-overlayfs",
+                "uidmap",
+                "catatonit"
+              ],
+              "default": true,
+              "description": "Rootless container stack used by mock/Catalyst and general dev."
+            },
+            {
+              "id": "windows-wine",
+              "name": "Wine, Wine64, Winetricks",
+              "packages": [
+                "wine",
+                "wine64",
+                "winetricks"
+              ],
+              "default": true,
+              "description": "Windows application compatibility layers; use VM/GPU passthrough for stronger isolation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "Agentic AI Runtime & Utility",
+      "description": "Agentic AI runtime packages and local utilities. Storage/log limits are always installed.",
+      "categories": [
+        {
+          "id": "ai-runtime",
+          "name": "AI harness runtime & utilities",
+          "description": "",
+          "options": [
+            {
+              "id": "ai-runtime-core",
+              "name": "Python/Node/Pi/OpenCode runtime helpers",
+              "packages": [
+                "python3",
+                "python3-pip",
+                "python3-venv",
+                "nodejs",
+                "npm",
+                "git",
+                "curl",
+                "jq",
+                "sqlite3"
+              ],
+              "default": true,
+              "description": "Runtime for Pi/OpenCode harnesses and local scripts."
+            },
+            {
+              "id": "ai-search-tools",
+              "name": "ripgrep, fd-find, bat, fzf",
+              "packages": [
+                "ripgrep",
+                "fd-find",
+                "bat",
+                "fzf"
+              ],
+              "default": true,
+              "description": "Fast local search/navigation for agent workflows."
+            },
+            {
+              "id": "ai-storage-tools",
+              "name": "ai-storage log/space limits (always shipped)",
+              "packages": [],
+              "default": true,
+              "description": "Documentation-only option: ai-storage helper, journald caps, logrotate and tmpfiles rules are always installed."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "disclaimer": "All documentation and code in this project are purely AI-generated."
+}

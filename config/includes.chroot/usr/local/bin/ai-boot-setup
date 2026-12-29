@@ -12,10 +12,11 @@ SYS_PREFIX="${AI_SYS_PREFIX:-/proc/sys}"
 SYSCTL_DIR="${AI_SYSCTL_DIR:-/etc/sysctl.d}"
 NM_RUN_DIR="${AI_NM_RUN_DIR:-/run/NetworkManager/conf.d}"
 
-MODE="ephemeral"
+MODE=""
 IPV6="0"
 MAC="random"
-for arg in $(tr ' ' '\n' < "$CMDLINE_PATH"); do
+cmdline="$(cat "$CMDLINE_PATH" 2>/dev/null || true)"
+for arg in $cmdline; do
   case "$arg" in
     ai.mode=*) MODE="${arg#ai.mode=}" ;;
     ai.ipv6=1) IPV6="1" ;;
@@ -23,12 +24,17 @@ for arg in $(tr ' ' '\n' < "$CMDLINE_PATH"); do
     ai.mac=*) MAC="${arg#ai.mac=}" ;;
   esac
 done
-case "$MODE" in ephemeral|persistent|snapshot|rescue|wipe) ;; *) CMDLINE_PATH="${AI_CMDLINE_PATH:-/proc/cmdline}"
-SYS_PREFIX="${AI_SYS_PREFIX:-/proc/sys}"
-SYSCTL_DIR="${AI_SYSCTL_DIR:-/etc/sysctl.d}"
-NM_RUN_DIR="${AI_NM_RUN_DIR:-/run/NetworkManager/conf.d}"
-
-MODE="ephemeral" ;; esac
+if [[ -z "$MODE" ]]; then
+  if [[ "$cmdline" == *boot=live* ]]; then
+    MODE="ephemeral"
+  else
+    MODE="installed"
+  fi
+fi
+case "$MODE" in
+  ephemeral|persistent|snapshot|rescue|wipe|installed) ;;
+  *) MODE="ephemeral" ;;
+esac
 case "$MAC" in random|stable|permanent) ;; *) MAC="random" ;; esac
 
 mkdir -p "$AI_STATE_DIR"

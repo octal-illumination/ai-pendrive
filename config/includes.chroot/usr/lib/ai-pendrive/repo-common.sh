@@ -49,3 +49,15 @@ ai_repo_write_state() {
 }
 
 ai_repo_apt_file() { printf '%s/ai-repo-%s.sources\n' "$AI_REPO_APT_DIR" "$1"; }
+
+ai_repo_usage() {
+  cat <<'USAGE'
+Usage: ai-repo <command> [id] [--yes]
+Commands:
+  list                 List repositories, effective states, risk and descriptions
+  show <id>            Show source, trust root, risks and state of one repository
+  status [id]          Same as list, or show <id>
+  enable <id> [--yes]  Enable repository (high/medium risk requires confirmation)
+  disable <id>         Disable repository (installed packages/files are not removed)
+USAGE
+}

@@ -7,7 +7,7 @@ import re
 TOOLS = (
     "fish vim git jq curl cryptsetup btrfs parted lsblk lspci lsusb sudo "
     "ai-control ai-dns ai-net ai-run ai-vault ai-mount ai-persistence ai-stick "
-    "ai-vm"
+    "ai-vm ai-repo ai-storage"
 ).split()
 
 VIRT_PACKAGES = (

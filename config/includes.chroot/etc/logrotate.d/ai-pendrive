@@ -1,0 +1,11 @@
+# Note: This code is purely AI-generated.
+/var/log/ai/*.log /var/log/ai-*.log {
+  weekly
+  rotate 3
+  maxsize 25M
+  compress
+  delaycompress
+  missingok
+  notifempty
+  copytruncate
+}

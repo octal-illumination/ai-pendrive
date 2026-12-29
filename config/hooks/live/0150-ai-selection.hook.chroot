@@ -1,0 +1,12 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Enable repository profiles requested by the pre-build software selection.
+set -euo pipefail
+selected=/etc/ai-pendrive/repos-selected.list
+[[ -r "$selected" ]] || exit 0
+while IFS= read -r repo || [[ -n "$repo" ]]; do
+  repo="${repo%%#*}"
+  repo="${repo//[[:space:]]/}"
+  [[ -n "$repo" ]] || continue
+  AI_REPO_NO_UPDATE=1 /usr/local/bin/ai-repo enable "$repo" --yes
+done < "$selected"

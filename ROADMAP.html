@@ -224,9 +224,14 @@ GUI/context-menu path plus complete TUI/CLI fallback</label></li>
 <li><label><input type="checkbox" />Implement window modes Free (default
 KDE-like floating/snapping), Floating, Tiled, and WM layouts with
 tray/menu/hotkey switching</label></li>
-<li><label><input type="checkbox" />Implement <code>ai-chooser</code>
-consuming <code>config/chooser/</code> HTML/CSV/XLSX (defaults + custom
-app name/link fields)</label></li>
+<li><label><input type="checkbox" checked="" />Add pre-build software
+group/category HTML selector (<code>software-groups.html</code> +
+<code>software-catalog.json</code>) saving
+<code>software-selection.json</code>; build resolver includes only
+selected packages/repos</label></li>
+<li><label><input type="checkbox" />Implement runtime
+<code>ai-chooser</code> consuming <code>config/chooser/</code>
+HTML/CSV/XLSX (defaults + custom app name/link fields)</label></li>
 <li><label><input type="checkbox" />Generate
 <code>TOOLS-AND-APPLICATIONS.md</code> and chooser assets from one
 source; verify sync (LL-018)</label></li>
@@ -290,11 +295,23 @@ only), Google Android cmdline-tools (SHA-1 pinned, license + explicit
 sdkmanager installs), Fedora 44 <code>mock</code> Podman container, and
 Gentoo stage3 Catalyst Podman container. Enabling a profile only
 configures trust/source or wrappers; packages/tools remain explicit user
-actions.</p>
+actions. <code>config/software-selection.json</code> generated from the
+browser HTML groups/categories chooser now drives the profile package
+list when present; core + hardware/firmware layer are always
+included.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" />Install/configure
 QEMU/KVM, libvirt, virt-manager, OVMF/UEFI, swtpm, virtio,
 SPICE/virt-viewer</label></li>
+<li><label><input type="checkbox" checked="" />Add kernel config
+manifest verification hook + <code>MODULES=most</code> initramfs config;
+append shared hardware/firmware/storage/VPN/Podman layer to all profiles
+including core</label></li>
+<li><label><input type="checkbox" checked="" />Add Debian live-installer
+(<code>--debian-installer live</code>) +
+launcher/desktop/<code>ai-stick install-usb</code> installed-USB mode
+and bounded journald/logrotate/tmpfiles/<code>ai-storage</code>
+rules</label></li>
 <li><label><input type="checkbox" />Verify kernel options/modules for
 KVM, VFIO, virtio, networking, and external storage</label></li>
 <li><label><input type="checkbox" />Implement <code>ai-vm</code>:

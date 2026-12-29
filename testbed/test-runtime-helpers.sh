@@ -79,6 +79,34 @@ grep -q 'ethernet.cloned-mac-address=stable' "$TMP/nm/90-ai-mac.conf" || fail "b
 [[ "$(cat "$TMP/proc/net/ipv6/conf/all/disable_ipv6")" == "0" ]] || fail "boot setup proc IPv6 override"
 pass "ai-boot-setup boot modes and signed overrides"
 
+printf 'root=/dev/sdb1 quiet\n' > "$TMP/cmdline-installed"
+AI_CMDLINE_PATH="$TMP/cmdline-installed" AI_SYS_PREFIX="$TMP/proc" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" \
+  bash "$BIN/ai-boot-setup" >/dev/null 2>&1
+grep -q '^AI_MODE="installed"' "$AI_STATE_DIR/boot.env" || fail "boot setup installed mode"
+pass "ai-boot-setup detects installed USB boot mode"
+
+cat > "$TMP/bin/journalctl" <<'EOF'
+#!/bin/bash
+printf 'journalctl %s\n' "$*" >> "$TEST_JOURNAL_LOG"
+echo "Archived and active journals take up 12M in the file system."
+EOF
+chmod +x "$TMP/bin/journalctl"
+export TEST_JOURNAL_LOG="$TMP/journal.log"
+export AI_LOG_DIR="$TMP/ai-logs" AI_STORAGE_PATH="$TMP" AI_MIN_FREE_MB=1
+mkdir -p "$AI_LOG_DIR"
+printf 'old\n' > "$AI_LOG_DIR/old.log"
+touch -d '10 days ago' "$AI_LOG_DIR/old.log"
+printf 'new\n' > "$AI_LOG_DIR/new.log"
+ai-storage status | grep -q 'journal_limits=' || fail "ai-storage status"
+ai-storage check | grep -q '^storage ok:' || fail "ai-storage check"
+ai-storage prune >/dev/null 2>&1
+[[ ! -e "$AI_LOG_DIR/old.log" && -e "$AI_LOG_DIR/new.log" ]] || fail "ai-storage prune age rule"
+grep -q -- '--vacuum-size=256M --vacuum-time=7d' "$TEST_JOURNAL_LOG" || fail "ai-storage journal vacuum args"
+AI_MIN_FREE_MB=$((1024 * 1024 * 1024)) ai-storage check >/dev/null 2>&1 \
+  && fail "ai-storage low-space accepted" || true
+pass "ai-storage status/check/prune limits"
+
 cat > "$TMP/bin/virt-install" <<'EOF'
 #!/bin/bash
 printf '%s\n' "$*" >> "$TEST_VM_LOG"

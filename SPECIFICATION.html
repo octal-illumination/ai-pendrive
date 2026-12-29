@@ -337,11 +337,11 @@ official Debian <code>trixie-backports</code> enabled by default
 (Hyprland + <code>libhypr*</code>, <code>desktop-hyprland</code> builds
 with <code>--backports true</code>); builtin kernel
 <code>checkpatch.pl</code> extracted from Debian
-<code>linux-source</code> (enabled); Qubes OS 4.3 Debian trixie domU
-repo (official key fingerprint verified), Google Android cmdline-tools
-(pinned URL + SHA-1 from Google XML), Fedora 44 <code>mock</code>
-container, and Gentoo stage3 Catalyst container disabled by default with
-explicit confirmation</td>
+<code>linux-source</code> (disabled unless selected/linux-source
+present); Qubes OS 4.3 Debian trixie domU repo (official key fingerprint
+verified), Google Android cmdline-tools (pinned URL + SHA-1 from Google
+XML), Fedora 44 <code>mock</code> container, and Gentoo stage3 Catalyst
+container disabled by default with explicit confirmation</td>
 <td>Official sources avoid untrusted third-party repos/keys;
 <code>NotAutomatic</code> backports keep normal upgrades stable;
 high-risk trust/container/proprietary/license impacts require informed
@@ -349,17 +349,58 @@ consent; repo enable only configures access, never installs packages;
 build-only snapshot backports are stripped at runtime</td>
 </tr>
 <tr class="odd">
+<td>Software selection</td>
+<td>Browser-openable <code>config/chooser/software-groups.html</code>
+generated from <code>software-catalog.json</code> (groups &gt;
+categories &gt; checkbox options with packages/repos/defaults); Save
+generates <code>config/software-selection.json</code>;
+<code>resolve-selection.py</code> converts it to the live-build package
+list/repo selection; core + hardware layer always included; legacy
+profiles used when selection file absent</td>
+<td>Pre-ISO customization without editing package lists by hand;
+reproducible validation of option/package ids; user selects only desired
+optional software; HTML works offline with file picker/download
+fallback</td>
+</tr>
+<tr class="even">
+<td>Kernel/hardware validation</td>
+<td><code>required-config.txt</code> manifest + build hook validates
+<code>/boot/config-*</code>; <code>MODULES=most</code> + live-boot hook;
+shared <code>hardware-support</code> layer adds full
+firmware/microcode/cryptsetup-initramfs/ntfs/exfat/VPN/perl/installer/Podman
+stack to every profile including core</td>
+<td>Stock Debian kernel already provides required modules; explicit
+build-time manifest check catches regressions; profile-independent
+hardware/container prerequisites remove core/browser/hyprland gaps; no
+custom kernel compile needed</td>
+</tr>
+<tr class="odd">
+<td>USB system modes</td>
+<td>Live USB (squashfs + optional LUKS2/Btrfs persistence) plus Debian
+live-installer (<code>--debian-installer live</code>,
+<code>debian-installer-launcher</code>,
+<code>ai-stick install-usb</code>, desktop entry) to install the same
+configuration as an updateable writable full Debian system on a separate
+target USB/disk; bounded
+journald/logrotate/tmpfiles/<code>ai-storage</code> rules in all
+modes</td>
+<td>One ISO supports live privacy/portability and normal
+installed-system apt updates; installer handles bootloader/fstab;
+bounded logs prevent agent/container workloads filling USB; target
+selection is manual/destructive-consent</td>
+</tr>
+<tr class="even">
 <td>Vault</td>
 <td>Encrypted vault via <code>ai-vault</code> credential helper; no
 secrets in ISO, logs, or process args</td>
 <td>Key isolation while keeping uniform harness config</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Tray parity</td>
 <td>SNI appindicator + fallback tray behavior for all desktops</td>
 <td>Consistent status/controls across desktops</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Repository/release</td>
 <td>Public GitHub repository; standard hosted CI for unsigned component
 builds/assembly; local-only signing; direct artifact when &lt;=1.9 GiB,
@@ -370,7 +411,7 @@ publishing avoids unnecessary splitting while chunking still handles
 GitHub asset limits; encrypted remote needs no extra encryption
 layer</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Image fetch</td>
 <td>Streaming verified download from GitHub or gdrive-crypt into final
 destination; metadata signature checked before assets/chunks</td>
@@ -443,7 +484,25 @@ packages, or automatic large downloads/container builds</strong> —
 rejected; high/medium-risk profiles require confirmation, repo enabling
 only adds source/state, no Qubes dom0 packages are offered, and
 SDK/container tooling is fetched/built only on explicit user invocation
-after enabling.</li>
+after enabling or explicit selection.</li>
+<li><strong>Fixed profile package lists only or editing package lists by
+hand</strong> — rejected; software catalog/HTML/pre-build JSON selection
+lets the user choose checkbox options per category and generates the
+package list reproducibly.</li>
+<li><strong>Live-only read-only root as the sole USB mode</strong> —
+rejected for users wanting normal updates; Debian live-installer is
+embedded so the ISO can install the same configured system onto a target
+USB/disk while retaining live mode.</li>
+<li><strong>Unbounded journals/logs on USB installs</strong> — rejected;
+journald caps, logrotate, tmpfiles cleanup, and
+<code>ai-storage prune/check</code> bound agent logs and warn below
+free-space floor.</li>
+<li><strong>Custom kernel build toggling options at build time</strong>
+— rejected for now; Debian’s signed 6.12 kernel already provides
+required options and live-boot initramfs modules; a manifest+hook
+verifies them while keeping Secure Boot chain compatible with Debian’s
+signed kernel. A custom fragment can be added later if a missing option
+is discovered.</li>
 </ul>
 <h3 id="constraints-and-honest-limits">2.3 Constraints and Honest
 Limits</h3>
@@ -486,6 +545,19 @@ required), large, and use SHA-1 checksums from Google’s HTTPS XML;
 Fedora mock and Gentoo Catalyst run root-like builds inside containers
 sharing the host kernel and are not suitable for untrusted inputs
 without VM isolation.</li>
+<li>Installed-to-USB mode uses Debian live-installer; installing
+requires a separate target USB/disk (cannot target the running live
+medium), target selection is manual/destructive, and Secure Boot/MOK
+enrollment for the installed system is not yet automated. Live mode
+remains read-only squashfs with persistence; normal apt updates apply in
+installed mode.</li>
+<li>Full firmware/microcode and container tools enlarge the base image;
+kernel option verification relies on Debian’s signed kernel config path
+(<code>/boot/config-*</code>) and does not compile a custom kernel.
+<code>google-android</code> selection downloads proprietary
+cmdline-tools at build time and still requires license acceptance at
+runtime; mock/Catalyst container builds are still unvalidated end-to-end
+until cloud/KVM smoke runs.</li>
 <li>No physical hardware test is run automatically; it requires explicit
 user instruction and an attached USB device.</li>
 </ul>
@@ -680,8 +752,10 @@ files.</li>
 ├── logs/                            # project ledgers and runtime log subdirs
 ├── auto/                            # live-build auto scripts
 ├── config/                          # package lists, includes, hooks, scripts
-│   └── chooser/                     # HTML + CSV/XLSX application chooser
-│   └── includes.chroot/             # /etc defaults, systemd units, ai-* helpers
+│   └── chooser/                     # applications.{html,csv,xlsx} + software-catalog.json/software-groups.html
+│   ├── software-selection.json      # pre-build selected option ids (processed by resolve-selection.py)
+│   └── includes.chroot/             # /etc defaults, systemd units, ai-* helpers, kernel manifest,
+│                                    # hardware/log/storage configs, ai-storage/ai-stick/ai-repo
 │       ├── usr/share/ai-pendrive/repos/ # optional repo .conf/README/Containerfiles
 │       └── usr/share/keyrings/ai-qubes-os.gpg # official Qubes 4.3 key (disabled profile)
 ├── runtime/                         # target layout scaffold; current helpers in config/includes.chroot/usr/local/bin
@@ -781,8 +855,42 @@ profiles/README/Containerfiles live under
 managed by <code>ai-repo</code>
 (<code>config/includes.chroot/usr/local/bin/ai-repo</code>,
 <code>usr/lib/ai-pendrive/repo-common.sh</code>). Offline tests validate
-Phase 1 helpers, ISO assembly boot-menu injection, runtime helpers, and
-repository tools (<code>testbed/test-repo-tools.sh</code>).</li>
+Phase 1 helpers, ISO assembly boot-menu injection, runtime helpers,
+repository tools (<code>testbed/test-repo-tools.sh</code>), and software
+selection/kernel checks
+(<code>testbed/test-selection-and-kernel.sh</code>).</li>
+<li><strong>Software selection and hardware layer:</strong> every
+profile appends
+<code>profiles/shared/hardware-support.list.chroot</code> (firmware,
+microcode, cryptsetup-initramfs, NTFS/exFAT/FUSE/LVM/mdadm,
+WireGuard/OpenVPN, perl, debian-installer-launcher, Podman stack). If
+<code>config/software-selection.json</code> exists (or
+<code>AI_SOFTWARE_SELECTION</code> points to one), non-core profiles
+resolve it via <code>scripts/build/resolve-selection.py</code> from
+<code>config/chooser/software-catalog.json</code>; otherwise legacy
+profile/shared lists apply.
+<code>config/chooser/software-groups.html</code> is generated by
+<code>scripts/generate-software-chooser.py</code> and saves the JSON
+offline.</li>
+<li><strong>Kernel/initramfs verification and installed USB:</strong>
+hook <code>0200-ai-kernel-check.hook.chroot</code> validates
+<code>/boot/config-*</code> against
+<code>config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt</code>;
+<code>90-ai-live.conf</code> sets <code>MODULES=most</code>;
+<code>build-rootfs.sh</code> uses <code>--debian-installer live</code>
+and
+<code>debian-installer-launcher</code>/<code>ai-stick   install-usb</code>/desktop
+launcher provide install-to-USB. Journald/logrotate/ tmpfiles limits and
+<code>ai-storage</code> ship in all profiles/installed systems.</li>
+<li><strong>Hosted workflow dispatch:</strong>
+<code>build-core.yml</code>, <code>build-profiles.yml</code>,
+<code>assemble-release.yml</code>, and <code>qemu-smoke.yml</code>
+accept both <code>workflow_dispatch</code>/tag and
+<code>repository_dispatch</code> (<code>build-core</code>,
+<code>build-profiles</code>, <code>assemble-release</code>,
+<code>qemu-smoke</code>) with <code>version</code>/<code>profile</code>
+payloads, allowing the available token to trigger cloud builds and KVM
+smoke when <code>actions=write</code> is unavailable.</li>
 <li>Rootfs image is read-only + dm-verity; persistence is the
 LUKS2/Btrfs partition; ISO build is reproducible where tooling permits,
 with hashes recorded.</li>
@@ -1025,6 +1133,37 @@ uses official Debian <code>trixie-backports</code>
 is why stable upgrades stay stable); checkpatch comes from Debian
 <code>linux-source</code> extracted at build time, not a
 package/repo.</li>
+<li><strong>LL-030 — Software selection must be explicit, offline, and
+validated.</strong> The browser chooser
+(<code>software-groups.html</code> from
+<code>software-catalog.json</code>) writes
+<code>config/software-selection.json</code>;
+<code>resolve-selection.py</code> recomputes packages/repositories and
+fails on unknown options/invalid package names. Core + hardware layer
+always ship; optional packages/repos come only from selected options.
+Legacy profiles remain the fallback when no selection file exists. Keep
+the HTML source embedded from the JSON catalog, not hand-edited.</li>
+<li><strong>LL-031 — Kernel/hardware coverage is verified, not
+assumed.</strong> Debian’s signed 6.12 kernel provides dm/LUKS/verity,
+filesystem, namespace/cgroup/ seccomp,
+KVM/VFIO/IOMMU/virtio/vhost/vsock, Xen, DRM/audio/wireless/BT modules;
+build hook <code>0200-ai-kernel-check</code> fails on missing manifest
+options, <code>MODULES=most</code> + live-boot hook handle initramfs
+modules, and <code>hardware-support</code> layer supplies
+firmware/microcode/storage/VPN/perl/ installer/Podman prerequisites on
+every profile. Repos fail fast when Podman/Java/checkpatch prerequisites
+are absent.</li>
+<li><strong>LL-032 — One USB image, two explicit modes.</strong> Live
+mode stays read-only squashfs + optional LUKS2/Btrfs persistence;
+installed full-system mode uses Debian live-installer
+(<code>--debian-installer live</code>, launcher/desktop entry) to write
+a normal updateable Debian system to a separate target USB/disk. Never
+install onto the currently booted live medium;
+<code>ai-boot-setup</code> treats a non-<code>boot=live</code> cmdline
+as <code>installed</code>; persistence autostart runs only in live
+persistent/snapshot modes. Installed/live systems inherit bounded
+journald/logrotate/tmpfiles and <code>ai-storage</code> (free-space
+check + prune).</li>
 </ul>
 <h2 id="official-references">9. Official References</h2>
 <ul>
@@ -1068,6 +1207,10 @@ and https://www.qubes-os.org/doc/repository/</li>
 <li>Gentoo Catalyst — https://wiki.gentoo.org/wiki/Catalyst</li>
 <li>Linux kernel checkpatch —
 https://docs.kernel.org/dev-tools/checkpatch.html</li>
+<li>Debian live-build manual (<code>--debian-installer live</code>) —
+https://live-team.pages.debian.net/live-manual/</li>
+<li>Debian Installer launcher / Calamares —
+https://wiki.debian.org/DebianInstaller and https://calamares.io/</li>
 <li>age encryption — https://age-encryption.org/</li>
 <li>rclone documentation — https://rclone.org/docs/</li>
 <li>Quad9 DNS — https://www.quad9.net/</li>

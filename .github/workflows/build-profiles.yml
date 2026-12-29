@@ -1,6 +1,8 @@
 name: Build profile components
 
 on:
+  repository_dispatch:
+    types: [build-profiles]
   push:
     tags:
       - 'build-profiles-*'
@@ -31,8 +33,9 @@ permissions:
 
 concurrency:
   group: >-
-    build-profiles-${{ inputs.version || github.ref_name }}-${{
-    inputs.profile || 'all' }}
+    build-profiles-${{ inputs.version || github.event.client_payload.version ||
+    github.ref_name }}-${{
+    inputs.profile || github.event.client_payload.profile || 'all' }}
   cancel-in-progress: false
 
 jobs:
@@ -54,9 +57,12 @@ jobs:
     steps:
       - name: Resolve inputs
         id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version || github.event.client_payload.version || '' }}
+          INPUT_PROFILE: ${{ inputs.profile || github.event.client_payload.profile || '' }}
         run: |
-          version="${{ inputs.version }}"
-          profile="${{ inputs.profile }}"
+          version="$INPUT_VERSION"
+          profile="$INPUT_PROFILE"
           if [[ -z "$version" ]]; then
             version="${GITHUB_REF_NAME#build-profiles-}"
           fi

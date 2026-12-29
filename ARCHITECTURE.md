@@ -886,6 +886,92 @@ ai-control GUI/TUI or CLI ai-repo
   args, mock/catalyst Podman command construction, and Google SDK stub
   download/verify/extract/disable, all under a temp `AI_REPO_ROOT`.
 
+### 10.6 Software selection, kernel verification, and hardware support flow
+
+```text
+config/chooser/software-catalog.json  (groups > categories > options: packages + repos)
+        |  scripts/generate-software-chooser.py
+        v
+config/chooser/software-groups.html   (browser checkboxes + Save JSON)
+        |  user saves
+        v
+config/software-selection.json        (selected_options[])
+        |  scripts/build/build-rootfs.sh (non-core profile)
+        v
+scripts/build/resolve-selection.py
+  -> <work>/config/package-lists/ai-profile.list.chroot
+  -> <work>/config/includes.chroot/etc/ai-pendrive/repos-selected.list
+        |  live-build config/package-lists/*.list.chroot
+        v
+rootfs.squashfs + 0150-ai-selection hook enables selected ai-repo profiles
+```
+
+- **Authoritative selection:** `config/chooser/software-catalog.json` is the
+  machine-readable source of groups/categories/options; each option carries
+  Debian package names, default flag, description, and optional repository
+  profile ids. The generated HTML embeds the same catalog, renders checkboxes
+  per option, and saves `{version, selected_options, selected_by_category,
+  packages, repositories}`. `resolve-selection.py` revalidates option ids and
+  recomputes packages/repos deterministically (deduplicated); unknown options or
+  invalid package names fail the build. If `config/software-selection.json` is
+  absent, `build-rootfs.sh` falls back to legacy profile/shared package lists.
+- **Always-included base:** `config/package-lists/core.list.chroot` plus
+  `profiles/shared/hardware-support.list.chroot` are appended to every profile
+  including core: full non-free/GPU/Wi-Fi/Bluetooth/SOF/NVIDIA firmware,
+  Intel/AMD microcode, `cryptsetup-initramfs`, NTFS/exFAT/FUSE/LVM/mdadm,
+  WireGuard/OpenVPN tools, `perl`, `debian-installer-launcher`, and
+  Podman/Buildah/Skopeo/Distrobox/bubblewrap/slirp4netns/rootlesskit/
+  fuse-overlayfs/uidmap/catatonit. This resolves profile-dependent missing
+  firmware/storage/VPN/container prerequisites.
+- **Kernel verification:** `usr/lib/ai-pendrive/check-kernel-config.sh` checks
+  `/boot/config-*` against `usr/share/ai-pendrive/kernel/required-config.txt`
+  (dm/LUKS/integrity/verity, filesystems, USB/storage, namespaces/cgroups/
+  seccomp, netfilter/WireGuard, KVM/VFIO/IOMMU/virtio/vhost/vsock, DRM/audio,
+  wireless/Bluetooth, Xen frontends, lockdown/IMA/EVM). Hook
+  `0200-ai-kernel-check.hook.chroot` fails the build if any option is absent or
+  disabled. `etc/initramfs-tools/conf.d/90-ai-live.conf` sets `MODULES=most`;
+  Debian's live-boot hook explicitly adds dm-verity/loop/squashfs/overlay/
+  USB-storage/sd_mod/vfat/exfat/ntfs/net modules.
+- **Selection hook:** `0150-ai-selection.hook.chroot` reads
+  `/etc/ai-pendrive/repos-selected.list` and runs `AI_REPO_NO_UPDATE=1
+  /usr/local/bin/ai-repo enable <id> --yes` in the chroot after packages and
+  checkpatch extraction. Selecting `google-android` downloads/verifies Google
+  cmdline-tools into the image; selecting `kernel-checkpatch` requires
+  `linux-source` + `perl` (included by that catalog option); Qubes/mock/catalyst
+  enable their source/profile only. Wrappers fail fast on missing prerequisites
+  (Podman/Java/checkpatch script).
+- **Backports:** `desktop-hyprland` or a selection whose repositories include
+  `debian-backports` passes `--backports true` to `lb config`; build hook strips
+  build-only snapshot `-backports` entries; runtime source uses `deb.debian.org`.
+
+### 10.7 Dual-mode USB: live image + installed full system, bounded logs
+
+- **Live mode:** hybrid ISO boot via `live-boot`, read-only squashfs,
+  optional LUKS2/Btrfs persistence on the `AI_PERSISTENCE` partition; existing
+  ephemeral/persistent/snapshot/rescue/wipe modes remain.
+- **Installed mode:** `build-rootfs.sh` uses `--debian-installer live`, embedding
+  Debian `live-installer` udebs/boot entry; `debian-installer-launcher` is
+  installed in every profile and exposed via `ai-stick install-usb` and the
+  `ai-install-usb.desktop` launcher (also `ai-control` "Install to USB").
+  Booting the ISO and choosing the installer (or launching it from the live
+  desktop) installs the live system to a separate target USB/disk as a normal
+  writable Debian root using normal `deb.debian.org` binary apt sources so
+  `apt update/upgrade` works. Target selection is manual and destructive; never
+  install onto the currently booted live USB. Secure Boot/MOK enrollment for
+  the installed system remains a documented limitation.
+- **Mode detection:** `ai-boot-setup` sets `AI_MODE="installed"` when
+  `/proc/cmdline` lacks `boot=live` (and accepts explicit `ai.mode=installed`);
+  persistence autostart only runs for persistent/snapshot live modes, so
+  installed systems do not try to unlock live persistence.
+- **Bounded agent storage/logging:** journald drop-in
+  `90-ai-limits.conf` (256M system / 64M runtime / 7-day retention, compressed),
+  logrotate `ai-pendrive` (25M max, 3 rotations for `/var/log/ai*.log`),
+  tmpfiles `ai-pendrive.conf` (creates `/var/log/ai`, `/var/lib/ai{,/tasks}`,
+  `/var/cache/ai` with 7-day cache cleanup), and `ai-storage
+  status|check|prune` (`AI_MIN_FREE_MB` default 2048; vacates journal to
+  256M/7d and deletes `/var/log/ai` files older than 7 days). These files are
+  inherited by installed systems via the live-installer copy.
+
 ---
 
 ## 11. Package and Component Inventory
@@ -980,8 +1066,9 @@ ai-control GUI/TUI or CLI ai-repo
 ### 11.6 Apps, containers, docs, media and diagnostics
 
 - `podman`, `buildah`, `skopeo`, `distrobox`, `bubblewrap`, `slirp4netns`,
-  `libvirt`, `virt-manager`, QEMU/KVM, OVMF, `swtpm`, `virt-viewer`/SPICE,
-  optional GNOME Boxes.
+  `rootlesskit`, `fuse-overlayfs`, `uidmap`, `catatonit` (in shared hardware
+  layer), `libvirt`, `virt-manager`, QEMU/KVM, OVMF, `swtpm`,
+  `virt-viewer`/SPICE, optional GNOME Boxes.
 - Documents/conversion: LibreOffice, Okular, Zathura, Evince, Calibre,
   `pandoc`, `poppler-utils`, `tesseract-ocr`, `imagemagick`, `ffmpeg`, `qpdf`,
   Ghostscript, `ebook-convert`, OCR/headless LibreOffice conversion.
@@ -1084,7 +1171,8 @@ ai-pendrive/
 │   │   ├── etc/apt/sources.list.d/ai-repo-debian-backports.sources
 │   │   └── usr/lib/ai-pendrive/repo-common.sh # repo state/config helpers
 │   ├── hooks/                # image prep: fish/defaults/services/checkpatch
-│   ├── chooser/              # application chooser HTML + CSV/XLSX catalog
+│   ├── chooser/              # application chooser + software-groups.html/catalog.json
+│   ├── software-selection.json # pre-build option ids processed by build-rootfs
 │   └── scripts/              # boot, LUKS, storage, persistence helpers
 ├── runtime/                  # target layout (current helpers live in config/includes.chroot/usr/local/bin)
 │   ├── ai-net/               # egressd, provider adapters, ai-net
@@ -1114,7 +1202,7 @@ ai-pendrive/
 │   └── desktop-xfce/  desktop-kde/  desktop-sway/  desktop-hyprland/
 ├── assets/                   # icons, themes, menu entries
 │   └── wallpapers/           # shared wallpapers for all desktops/WMs
-├── scripts/                  # build, signing, fetch/stream, keys, CI helpers
+├── scripts/                  # build, selection resolver/generator, signing, fetch, keys, CI
 ├── secrets/                  # gitignored local private keys/credentials
 ├── testbed/                  # QEMU/libvirt domains and verification scripts
 └── logs/                     # Rule 22f ledgers + runtime log subdirectories

@@ -37,3 +37,4 @@ jobs:
           bash testbed/test-assemble-iso.sh
           bash testbed/test-runtime-helpers.sh
           bash testbed/test-repo-tools.sh
+          bash testbed/test-selection-and-kernel.sh

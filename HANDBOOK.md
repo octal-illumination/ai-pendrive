@@ -306,6 +306,10 @@ Implemented helper subset (minimal/partial where noted):
   (official Debian backports, Qubes OS domU, Google Android cmdline-tools,
   Fedora mock, Gentoo Catalyst, kernel checkpatch); see "Optional software
   repositories and isolated builders" below.
+- `ai-storage status|check|prune` — bounded journal/log usage and disk-space
+  check/prune helper for agent workloads; `ai-stick install-usb` launches the
+  Debian live installer to install the live system onto a target USB/disk as
+  an updateable full system.
 - `ai-control` (current Zenity/TUI subset), `ai-tray` status/launcher,
   `ai-shell`, `ai-firstboot`, `ai-share` status/launchers, `ai-stick`
   status/persistence wrappers, `ai-vm` (see virtualization section), and
@@ -358,8 +362,9 @@ must never run automatically at boot.
 - Current `ai-control` implements a small Zenity/TUI menu for browser/Tor
   browser launch, DNS profile selection, vault init/unlock/lock/status,
   persistence status/unlock/lock, software repositories (list/show/enable/
-  disable with risk review and confirmation), device listing, chooser,
-  wallpaper cycle, and status. The complete page set, `ai-tray` SNI/panel
+  disable with risk review and confirmation), storage/log status/check/prune,
+  install-to-USB launcher, device listing, chooser, wallpaper cycle, and
+  status. The complete page set, `ai-tray` SNI/panel
   integration, and desktop/file-manager context menus remain planned.
 - Everything in the command table is reachable through `ai-control` pages,
   `ai-tray` menus, and right-click context menus (desktop, file manager, device
@@ -455,6 +460,64 @@ Offline coverage for repository profiles, signed source generation, state
 switching, confirmation rules, SDK checksum flow, container wrapper command
 construction, and checkpatch wrapper is in `testbed/test-repo-tools.sh`
 (wired into `.github/workflows/ci.yml`).
+
+### Pre-build software selection (HTML groups/categories)
+
+Before building the ISO, open `config/chooser/software-groups.html` in a
+browser. It lists software groups/categories with multiple checkbox options
+per category (desktop environment, file managers, editors, browsers,
+office/media, communication/sharing, languages, kernel/build tooling, builder
+repositories, Android SDK, virtualization/containers, AI runtime). Defaults are
+pre-checked (Xfce + full agentic-AI/workstation set). Select the options you
+want, then press **Save software-selection.json** (uses the browser file picker
+where supported, otherwise downloads the file) and save/copy it to
+`config/software-selection.json` in the repository. The build reads that file,
+validates every option against `config/chooser/software-catalog.json`, generates
+the live-build package list + selected repository profiles, and includes only
+the selected optional software. Core live-boot, kernel, hardware firmware,
+storage/encryption, installer launcher, log/space limits, and `ai-*` commands
+are always included. If `config/software-selection.json` is absent, legacy
+profile package lists are used. Offline coverage is in
+`testbed/test-selection-and-kernel.sh`.
+
+### Kernel/hardware verification and firmware layer
+
+The build appends `profiles/shared/hardware-support.list.chroot` to every
+profile (including core): full firmware sets, Intel/AMD microcode,
+`cryptsetup-initramfs`, NTFS/exFAT/FUSE/LVM/mdadm, WireGuard/OpenVPN tools,
+`perl`, `debian-installer-launcher`, and rootless Podman/Buildah/Skopeo/
+Distrobox stack. A build hook validates `/boot/config-*` against
+`/usr/share/ai-pendrive/kernel/required-config.txt` (dm-crypt/integrity/verity,
+squashfs/overlay/btrfs, namespaces/cgroups/seccomp, KVM/VFIO/IOMMU,
+virtio/vsock, Xen, DRM/audio/wireless/Bluetooth modules) and fails the build if
+the installed Debian kernel lacks required options. `initramfs-tools` uses
+`MODULES=most` plus the Debian live-boot hook's explicit dm-verity/squashfs/
+loop/overlay/USB/network modules. Repository wrappers fail fast with actionable
+messages when their prerequisites are missing (Podman for mock/Catalyst, Java
+for Google SDK, extracted checkpatch for kernel-checkpatch); `kernel-checkpatch`
+is disabled by default and the shipped software selection enables it with
+`linux-source` + `perl`.
+
+### Installed full-system USB mode, updates and storage limits
+
+The ISO is built with `lb config --debian-installer live`, adding Debian
+live-installer to the boot menu, and includes `debian-installer-launcher`.
+Boot the ISO and choose the installer (or run `sudo ai-stick install-usb` /
+the "Install AI Pendrive to USB" desktop menu entry while live) to install the
+live system onto a **different** target USB/disk as a normal updateable Debian
+system. Installed mode has a writable root filesystem (apt update/upgrade works
+against normal Debian binary mirrors; live-build pins only bootstrap/chroot
+build inputs to the snapshot). The same image also remains a bootable live USB
+with read-only squashfs + optional LUKS2/Btrfs persistence. `ai-boot-setup`
+detects an installed boot (no `boot=live`) as `AI_MODE="installed"` and skips
+live persistence autostart; live modes remain ephemeral/persistent/snapshot/
+rescue/wipe. Bounded log/space rules are shipped for agent workloads:
+journald limits (`256M` system / `64M` runtime / 7-day retention, compressed),
+logrotate caps for `/var/log/ai/*.log` (`25M`, 3 rotations), tmpfiles cleanup
+for `/var/cache/ai`, and `ai-storage status|check|prune` (default minimum
+2048 MB free; prunes journal to 256M/7d and old `/var/log/ai` files). Never
+install onto the USB you are currently booting from; the installer handles
+target selection manually.
 
 ### Documents, images, media, communication and editors
 
@@ -581,12 +644,15 @@ or standard `systemctl`) and optionally enable persistence only if intended.
   providers, GUI/tray parity, and hardware validation remain incomplete.
 - Pinned Debian trixie snapshot main has no `hyprland`, Qubes packages, Google
   Android Emulator/NDK/platforms, `mock`, `catalyst`, or `checkpatch` package.
-  The image integrates official sources through `ai-repo`: official Debian
-  backports (enabled by default) supplies Hyprland, and disabled-by-default
-  profiles configure the Qubes OS domU repo, Google Android cmdline-tools,
-  Fedora mock, and Gentoo Catalyst containers (plus builtin checkpatch from
-  `linux-source`). Enabling a repo never installs packages; Qubes is for
-  dedicated template/builder VMs only; Google SDK components require explicit
-  license acceptance and large downloads; mock/Catalyst share the host kernel
-  and need VM isolation for untrusted inputs. A full ISO with these newest
-  layers has not yet been built/booted.
+  The image integrates official sources through `ai-repo` and the pre-build
+  software selection: official Debian backports supplies Hyprland, kernel
+  checkpatch is extracted from `linux-source`, and profiles configure the Qubes
+  OS domU repo, Google Android cmdline-tools, Fedora mock, and Gentoo Catalyst
+  containers. Enabling a repo never installs packages unless explicitly selected
+  in `software-selection.json` (Google cmdline-tools selection downloads into the
+  ISO; license acceptance remains required at runtime); Qubes is for dedicated
+  template/builder VMs only; mock/Catalyst share the host kernel and need VM
+  isolation for untrusted inputs. Installed-to-USB mode is available through
+  Debian live-installer but Secure Boot/MOK enrollment for the installed system
+  and hardware validation remain incomplete; a full ISO with these newest
+  layers must still pass cloud build + QEMU/KVM smoke.

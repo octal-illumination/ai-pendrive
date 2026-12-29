@@ -16,11 +16,18 @@ case "$ACTION" in
     "$BIN_DIR/ai-persistence" status
     lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT 2>/dev/null || true
     ;;
+  install-usb)
+    ai_load_state
+    [[ "$AI_MODE" == "installed" ]] && ai_log "already running an installed USB system"
+    ai_have debian-installer-launcher || ai_die "Debian live installer launcher not installed"
+    ai_log "Starting Debian installer to install the live system onto a target USB/disk; target selection is manual"
+    exec sudo debian-installer-launcher "$@"
+    ;;
   format-persistence)
     exec "$BIN_DIR/ai-persistence" format "$@"
     ;;
   unlock|lock|wipe)
     exec "$BIN_DIR/ai-persistence" "$ACTION" "$@"
     ;;
-  *) ai_die "usage: ai-stick {status|format-persistence|unlock|lock|wipe} [ai-persistence options]" ;;
+  *) ai_die "usage: ai-stick {status|install-usb|format-persistence|unlock|lock|wipe} [ai-persistence options]" ;;
 esac

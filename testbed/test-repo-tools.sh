@@ -26,7 +26,7 @@ for id in debian-backports qubes-os google-android fedora-mock gentoo-catalyst k
 done
 grep -Eq '^debian-backports[[:space:]]+apt[[:space:]]+enabled[[:space:]]+low' <<< "$list" || fail "backports default state"
 grep -Eq '^qubes-os[[:space:]]+apt[[:space:]]+disabled[[:space:]]+high' <<< "$list" || fail "qubes default state"
-grep -Eq '^kernel-checkpatch[[:space:]]+builtin[[:space:]]+enabled[[:space:]]+low' <<< "$list" || fail "checkpatch default state"
+grep -Eq '^kernel-checkpatch[[:space:]]+builtin[[:space:]]+disabled[[:space:]]+low' <<< "$list" || fail "checkpatch default state"
 show="$(ai-repo show qubes-os)"
 grep -q '1B496066C096FE93D4CF0A6E720415900AB8C804' <<< "$show" || fail "qubes fingerprint missing"
 grep -q 'deb.qubes-os.org' <<< "$show" || fail "qubes source missing"

@@ -1,52 +1,47 @@
-# Session State — Research Q&A: Kernel/Modules, Chooser, Install-to-USB, Cloud Build Status
+# Session State — Kernel/Hardware Fixes, Software Selection, Dual-mode USB, Cloud Build/KVM Pending
 
 ## 1. Timestamp
-2026-12-29T08:07:26+05:30
+2026-12-29T09:31:26+05:30
 
 ## 2. Current Objective
-Answer user's four questions (kernel/module coverage, software group choices, install-to-USB feasibility, why no cloud build/KVM smoke) with research only; no implementation/build action requested. Logs updated; no code changes.
+Implement user's four requests, pass local/CI tests, commit/push, then trigger GitHub cloud build (core + profile) and KVM QEMU smoke via repository_dispatch; record results.
 
 ## 3. Discovered Facts
-- Remote `main` at `442d333` (last pushed); latest CI runs `52422196984`/`52422626828` success. Only CI validate workflow ran; no cloud build/assemble/QEMU smoke for latest commits.
-- Debian stock kernel `linux-image-amd64 6.12.117-1` config (merged Debian `config/config` + `amd64/config`) has needed modules/options as detailed in `logs/researched-ideas.md`: dm-crypt/integrity/verity + roothash signature, squashfs/overlay/btrfs/ext4/xfs/f2fs/exfat/vfat/ntfs/cifs/9p/virtiofs, user/net/pid namespaces, cgroups, seccomp, keys, nf_tables/veth/bridge/tun/wireguard/vxlan/macvlan, KVM/INTEL/AMD, VFIO/VFIO_PCI, IOMMU, virtio blk/net/console/balloon, DRM_VIRTIO_GPU/QXL/VMWGFX, VSOCKETS/VHOST_NET/VHOST_VSOCK, EFI_STUB, XEN/PVH/frontends, DRM_I915/AMDGPU/NOUVEAU/XE, SND_HDA_INTEL/USB_AUDIO, cfg80211/mac80211/Bluetooth modules. `CONFIG_NTFS3_FS` absent (ntfs-3g FUSE used), binderfs/Waydroid not enabled, TPM config names not found but swtpm/vTPM userspace proxy exists.
-- Debian live-boot initramfs hook (`live.hook`, version `1:20250815~deb13u1`) adds dm-verity, loop, squashfs, overlay, sd_mod, vfat/exfat/ntfs, net modules; no explicit cryptsetup/dm-crypt in initramfs (persistence unlock is post-boot via `ai-persistence`).
-- Repo gaps found: no custom kernel fragment/initramfs module config; full firmware only desktop-xfce (core has firmware-linux-free+iwlwifi; hyprland/kde/sway/dev/android/browser/ai lack full nonfree/GPU/Wi-Fi firmware); cryptsetup-initramfs/ntfs-3g/exfatprogs/wireguard-tools/openvpn only desktop-xfce; perl/linux-source only via live-build-tooling (android/dev/desktop-*) so kernel-checkpatch default-enabled on core/browser/ai has missing prerequisite; podman only in virtualization (non-core), so mock/catalyst fail on core; Java/default-jdk only android-dev profiles; google-android only warns if Java missing.
-- Existing chooser: `config/chooser/applications.csv/.html/.xlsx`, 121 rows, 16 categories (File managers 10, Editors/IDEs 15, TUI/readers 11, Documents 11, Images 7, Video 4, Music 5, Browsers 6, Communication 9, Remote desktop 4, File sharing 7, VMs 5, Windows compat 2, Networking 6, Development 10, Desktop/system 9); HTML checkboxes/default/custom name+URL, localStorage and `applications-selection.json` export; `ai-chooser` only `open|list|add` (add writes .desktop entry); no groups/bundles/package apply/build integration; build workflow only has version+profile inputs.
-- Install-to-USB research: current `build-rootfs.sh` uses `--debian-installer none`; live-build supports `--debian-installer live` (includes live-installer udeb to install live system to disk; per lb_config man). Trixie snapshot has `calamares 3.3.14-1`, `calamares-settings-debian 13.0.13-1`, `debian-installer-launcher 44`; `live-installer` not a regular package (udeb). Options/tradeoffs documented in researched-ideas; no action taken.
-- Cloud build status: build workflows (`build-core.yml`, `build-profiles.yml`, `assemble-release.yml`) trigger on tags (`build-core-*`, `build-profiles-*`, `assemble-release-*`) or `workflow_dispatch`; `qemu-smoke.yml` triggers `workflow_dispatch` or `repository_dispatch` types `qemu-smoke`. GitHub token in `~/.keys/github` earlier lacked `actions:write` (workflow_dispatch 403; repository_dispatch 204). Published release remains `v0.1.0-core` minimal 37-package core; old QEMU smoke run `52191057618` success on `e6ccb15`.
+- Latest remote before this work: `4cad0e1` (logs Q&A), CI run `52435122334` success. Worktree now contains uncommitted implementation from this turn.
+- Debian stock kernel 6.12.117 merged config passes 130-option manifest `config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt`; live-boot hook adds dm-verity/squashfs/loop/overlay/sd_mod/net modules; MODULES=most config shipped.
+- Software catalog: 5 groups, 14 categories, 47 options, 220 unique packages validated against pinned trixie main+backports (`rpmdevtools` removed as absent). Default selection 38 options -> 196 packages + repos kernel-checkpatch, fedora-mock; HTML has 47 checkboxes and Save/Download JSON.
+- Build-rootfs appends hardware-support list to every profile including core; non-core uses selection JSON if present else legacy profile/shared; `--debian-installer live` enables live-installer; live-build snapshot has `live-installer` udeb and `debian-installer-launcher` package 44; binary apt sources use deb.debian.org normal Debian mirrors.
+- Workflows modified: repository_dispatch types build-core, build-profiles, assemble-release (qemu-smoke existing); payload version/profile fallbacks; YAML parses.
+- Local checks passed: loop5 tests, shellcheck, bash -n, py_compile, YAML parse, docs `--check`/equality, secret/path audits.
+- No local image build/KVM run; user previously directed cloud resources only (local host no /dev/kvm).
 
 ## 4. File Changes
-- Only log files updated during this Q&A (no source/config/workflow changes):
-  - `logs/researched-ideas.md` (new kernel/chooser/install-to-USB/build-status research section)
-  - `logs/output-history.md`
-  - `logs/Audit-CHANGELOG.md`
-  - `logs/CHANGELOG.md`
-  - `logs/Action-History.md`
-  - `logs/commands-log.md`
-  - `logs/SESSION_STATE.md`
+- New: `config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt`, `usr/lib/ai-pendrive/check-kernel-config.sh`, `etc/initramfs-tools/conf.d/90-ai-live.conf`, `config/hooks/live/0200-ai-kernel-check.hook.chroot`, `profiles/shared/hardware-support.list.chroot`, `config/chooser/software-catalog.json`, `scripts/generate-software-chooser.py`, `config/chooser/software-groups.html`, `config/software-selection.json`, `scripts/build/resolve-selection.py`, `config/hooks/live/0150-ai-selection.hook.chroot`, `ai-storage`, `ai-install-usb.desktop`, `journald/logrotate/tmpfiles configs`, `testbed/test-selection-and-kernel.sh`.
+- Modified: `scripts/build/build-rootfs.sh`, `ai-repo`, `repo-common.sh`, `ai-boot-setup`, `ai-stick`, `ai-control`, repo README/kernel-checkpatch conf, `test-repo-tools.sh`, `test-runtime-helpers.sh`, `qemu_direct_checks.py`, workflows `build-core/build-profiles/assemble-release/ci`, docs (HANDBOOK/SPEC/ARCH/TOOLS/ROADMAP/PROJECT_CONTEXT + HTML), logs.
 
 ## 5. Decisions & Rationale
-- No implementation changes because user explicitly said install-to-USB is question-only and asked for answers/research; global Rule 1 requires consent before modifications/builds.
-- Recommend future additions (pending user choice): explicit kernel config fragment + `/etc/initramfs-tools/modules` + hardware/firmware layer and fix profile-dependent prerequisites; software group manifest + chooser/CI selection; optional live-installer/Calamares install-to-USB mode (needs explicit design/consent); cloud build/KVM smoke after choosing version/profile and either pushing tags or granting actions:write / adding repository_dispatch to build workflows.
-- Do not run local builds/KVM due host resources and user constraint; do not publish tags/releases without explicit consent (Linux Rule 7).
+- Kernel: rely on Debian signed kernel + manifest/hook verification + MODULES=most + shared hardware layer (full firmware/microcode/storage/VPN/perl/installer/Podman) applied to all profiles including core; no custom kernel compile.
+- Selection: JSON catalog -> generated self-contained HTML with checkboxes/save; resolver recomputes packages/repos and fails invalid options; core+hardware always included; default selection is full Xfce/agentic workstation; legacy profiles fallback when selection absent.
+- Repo prerequisites fail fast (Podman/Java/checkpatch+perl); kernel-checkpatch default disabled and selected via catalog with linux-source/perl; Google SDK selection downloads cmdline-tools into ISO (license remains runtime); Qubes/mock/catalyst enable profile state/source only.
+- Dual-mode: Debian live-installer `--debian-installer live` + launcher/desktop/`ai-stick install-usb`; installed mode detected when boot=live absent; separate target USB required; normal apt sources in binary stage. Bounded logs: journald caps 256M/64M/7d, logrotate 25M/3, tmpfiles cache cleanup, ai-storage check/prune.
+- Cloud trigger: added repository_dispatch events because token lacks actions:write for workflow_dispatch; use `gh api repos/octal-illumination/ai-pendrive/dispatches -f event_type=... -f client_payload[...]`.
 
 ## 6. Active Blockers
-- Waiting for user's decisions/approval on (1) software groups to implement/select, (2) install-to-USB mode implementation choice (live-installer vs Calamares vs custom script), (3) whether to add kernel/firmware fixes, (4) cloud build version/profile and trigger authorization (tag push vs token/permission change).
-- GitHub token lacks `workflow_dispatch` actions:write; only repository_dispatch works (qemu-smoke supports it; build/assemble workflows do not).
-- No latest cloud ISO build/KVM smoke exists; old `v0.1.0-core` release predates recent features.
+- None local; implementation uncommitted at time of writing. Cloud build/KVM smoke pending commit/push + CI success.
+- Build profile strategy to choose: likely version `0.2.0`, build core + desktop-xfce first; assemble `v0.2.0-desktop-xfce`; dispatch qemu-smoke with mode all. Other profiles available via same repo dispatch.
 
 ## 7. Pending Work
-1. User to confirm software group list/defaults and whether to implement chooser/group selection + package application.
-2. User to confirm install-to-USB implementation choice if desired (Debian live-installer `--debian-installer live`, Calamares, or custom `ai-stick install`); requires second target USB/installer design, bootloader/Secure Boot/LUKS/initramfs changes, destructive-consent handling.
-3. User to approve kernel/firmware/dependency fixes (kernel config fragment/initramfs modules, firmware layer, checkpatch/mock/catalyst/Java prerequisites by profile).
-4. User to approve cloud build version/profile + KVM smoke trigger method; then run `build-core`/`build-profiles`/`assemble-release`/`qemu-smoke` via approved path and record results.
-5. Continue Roadmap phases after decisions.
+1. Commit all changes (code/catalog/docs/HTML/logs), push `main`; monitor CI run; fix failures.
+2. Trigger repository_dispatch `build-core` version 0.2.0; `build-profiles` version 0.2.0 profile desktop-xfce; wait; trigger `assemble-release` version 0.2.0 profile desktop-xfce; wait; then `qemu-smoke` payload version 0.2.0/profile desktop-xfce/mode all/uefi_wait 420.
+3. Monitor runs, download/check logs for kernel check/hardware/installer/selection failures; fix/rebuild as needed; record results in logs/SESSION_STATE.
+4. If cloud build succeeds, optionally build additional profiles (hyprland/android/dev) as time permits; report ISO/KVM status.
 
 ## 8. Full Context Dump
-- Kernel config source used: `https://salsa.debian.org/kernel-team/linux/-/raw/debian/latest/debian/config/config` + `.../amd64/config`; snapshot package `linux-image-amd64 6.12.117-1`, `linux-config-6.12 6.12.117-1`; live-boot `1:20250815~deb13u1` initramfs hook fetched from sources.debian.org.
-- Installer package availability from pinned snapshot `Packages` (`20261227T000000Z`): `calamares 3.3.14-1`, `calamares-settings-debian 13.0.13-1`, `debian-installer-launcher 44`; live-build `--debian-installer live` documented in `/tmp/live-build/manpages/en/lb_config.1`.
-- No source changes made; logs only. Git worktree has log modifications pending commit/push after user response (or commit/push log sync).
-- Current release/CI facts: `v0.1.0-core` release exists; local/remote HEAD `442d333`; CI runs `52422196984` (`64c4b3a`) and `52422626828` (`442d333`) success; old QEMU smoke run `52191057618` success.
+- CI workflow tests: phase1, assemble, runtime, repo-tools, selection-and-kernel. `github.token` in build/assemble workflows has contents:write for releases; `qemu-smoke` requires KVM (earlier hosted success on ubuntu-24.04).
+- repository_dispatch payload field names: `version`, `profile`, `mode`, `uefi_wait` (workflows read client_payload.version/profile; qemu reads client_payload.mode etc).
+- Default selection repos kernel-checkpatch + fedora-mock; hook 0150 enables them in chroot (requires checkpatch extracted by 0100 and podman installed via hardware layer).
+- Live-build `--debian-installer live` snapshot installer packages verified: live-installer udeb exists; debian-installer-launcher 44 in main.
+- No code changes pending before commit; docs generated.
 
 ## 9. Next Agent Handoff Message
-Read this file and `logs/researched-ideas.md` for full findings. Answer user's questions clearly and ask which follow-up changes/builds they approve; do not modify code or trigger builds/tags without explicit instruction. If user approves implementation, first propose the exact kernel/firmware/chooser/install-to-USB plan; if user approves cloud build, choose the trigger path (tag push vs fixing workflow_dispatch permission or adding repository_dispatch to build workflows) and record results in logs.
+Read this file and `git status`; stage/commit/push implementation; wait CI; then trigger cloud build/assemble/qemu smoke via repository_dispatch using GH_TOKEN from `~/.keys/github`; monitor `gh run list/view` and record results/pending in logs. Do not build locally or attach/mount storage without explicit permission.

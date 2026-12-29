@@ -64,6 +64,15 @@ repos_menu() {
     status) ai-repo show "$id" | zenity --text-info --title="$id" --width=850 --height=520 2>/dev/null || true ;;
   esac
 }
+storage_menu() {
+  local action
+  action="$(zenity --list --title="Storage & logs" --column="Action" status check prune 2>/dev/null)" || return 0
+  case "$action" in
+    status) ai-storage status | zenity --text-info --title="Storage status" --width=800 --height=450 2>/dev/null || true ;;
+    check) ai-storage check | zenity --text-info --title="Storage check" --width=700 --height=250 2>/dev/null || true ;;
+    prune) ai-storage prune | zenity --text-info --title="Storage prune" --width=700 --height=300 2>/dev/null || true ;;
+  esac
+}
 repos_tui() {
   local id action
   ai-repo list
@@ -82,7 +91,7 @@ gui_menu() {
   local action
   action="$(zenity --list --title="AI Pendrive Control Center" --column="Action" \
     "Browser (Firefox)" "Browser over Tor" "DNS settings" "AI Vault" "Persistence" \
-    "Software repositories" "Mount devices" "App chooser" "Cycle wallpaper" "System status" 2>/dev/null)" || exit 0
+    "Software repositories" "Storage & logs" "Install to USB" "Mount devices" "App chooser" "Cycle wallpaper" "System status" 2>/dev/null)" || exit 0
   case "$action" in
     "Browser (Firefox)") browser ;;
     "Browser over Tor") tor_browser ;;
@@ -90,6 +99,8 @@ gui_menu() {
     "AI Vault") vault_menu ;;
     "Persistence") persistence_menu ;;
     "Software repositories") repos_menu ;;
+    "Storage & logs") storage_menu ;;
+    "Install to USB") ai-stick install-usb ;;
     "Mount devices") ai-mount list | zenity --text-info --title="Detected devices" 2>/dev/null || true ;;
     "App chooser") ai-chooser open ;;
     "Cycle wallpaper") ai-wallpaper cycle ;;
@@ -103,13 +114,14 @@ else
   echo "AI Pendrive Control Center (TUI)"
   echo "1) Browser  2) Browser over Tor  3) DNS  4) Vault  5) Persistence"
   echo "6) Mount devices  7) Chooser  8) Cycle wallpaper  9) Status"
-  echo "10) Software repositories  q) Quit"
+  echo "10) Software repositories  11) Storage & logs  12) Install to USB  q) Quit"
   read -rp "Choose: " opt
   case "$opt" in
     1) browser ;; 2) tor_browser ;; 3) ai-dns status ;; 4) ai-vault status ;;
     5) ai-persistence status ;; 6) ai-mount list ;; 7) ai-chooser list ;;
     8) ai-wallpaper cycle ;; 9) { ai-net status; ai-dns status; } ;;
-    10) repos_tui ;; q) exit 0 ;;
+    10) repos_tui ;; 11) ai-storage status ;; 12) ai-stick install-usb ;;
+    q) exit 0 ;;
     *) echo "invalid choice" >&2; exit 2 ;;
   esac
 fi

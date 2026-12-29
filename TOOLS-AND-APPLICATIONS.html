@@ -106,33 +106,42 @@ image. Vim is the default TUI editor. Irssi is intentionally
 </thead>
 <tbody>
 <tr class="odd">
+<td>Pre-build selection</td>
+<td><code>config/chooser/software-groups.html</code></td>
+<td>Browser-openable groups/categories checkbox selector generated from
+<code>software-catalog.json</code>; Save downloads
+<code>software-selection.json</code> for
+<code>config/software-selection.json</code>; build includes only
+selected optional packages/repos</td>
+</tr>
+<tr class="even">
 <td>GUI</td>
 <td>Thunar</td>
 <td>Installed default (Xfce); context-menu sharing, conversion, egress
 launch, device actions</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>GUI</td>
 <td>Dolphin</td>
 <td>Installed for KDE Plasma; same shared context actions</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>GUI</td>
 <td>Nautilus, Nemo, PCManFM-Qt</td>
 <td>Chooser options</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>TUI</td>
 <td>Yazi</td>
 <td>Installed default TUI candidate; fast previews, image/archive
 preview support</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>TUI</td>
 <td>ranger, nnn, mc</td>
 <td>Installed/chooser alternatives; complete CLI fallback</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>CLI</td>
 <td>coreutils, findutils, fd, fzf, ripgrep, bat, tree, eza, lf</td>
 <td>Installed terminal helpers</td>
@@ -805,14 +814,14 @@ Go, Node, Python, Java, Kotlin, Gradle, SQLite)</td>
 <td>Android</td>
 <td>SDK command-line tools, platform-tools, build-tools, NDK, system
 images/AVD, emulator, repo, adb, fastboot, Android Studio optional</td>
-<td>Shared android-dev layer installs Debian SDK
-meta/build-tools/platform-tools, adb/fastboot,
-aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin; optional
-<code>ai-repo</code> profile <code>google-android</code> installs
-official Google cmdline-tools with SHA-1 verification (disabled by
-default; license acceptance + explicit <code>sdkmanager</code> install
-of emulator/NDK/platforms/AVDs); <code>ai-vm android</code> finds
-<code>/opt/ai/tools/android-sdk</code>; KVM preinstalled</td>
+<td>Debian SDK layer is selectable in <code>software-groups.html</code>
+(default) and installs android-sdk/common/build-tools/platform-tools,
+adb/fastboot, aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin;
+optional Google cmdline-tools selection/repo downloads official
+cmdline-tools with SHA-1 verification into the ISO (license acceptance +
+explicit sdkmanager install of emulator/NDK/platforms/AVDs at runtime);
+<code>ai-vm android</code> finds <code>/opt/ai/tools/android-sdk</code>;
+KVM preinstalled</td>
 </tr>
 <tr class="even">
 <td>Apple</td>
@@ -824,10 +833,11 @@ helper</td>
 <td>Containers</td>
 <td>Podman, Buildah, Skopeo, Distrobox, bubblewrap, slirp4netns,
 libvirt/QEMU/virt-manager; <code>ai-repo</code> container profiles</td>
-<td>Shared virtualization layer installs
+<td>Shared hardware layer installs
 Podman/Buildah/Skopeo/Distrobox/bubblewrap/slirp4netns/rootlesskit/fuse-overlayfs/uidmap/catatonit
-for all non-core profiles; <code>ai-mock</code>/<code>ai-catalyst</code>
-run official Fedora/Gentoo builder images</td>
+on every profile including core;
+<code>ai-mock</code>/<code>ai-catalyst</code> run official Fedora/Gentoo
+builder images</td>
 </tr>
 </tbody>
 </table>
@@ -876,6 +886,22 @@ WM-specific layouts</td>
 <td><code>ai-tray</code> SNI/AppIndicator,
 Whisker/Kickoff/Wofi/fuzzel/Waybar integration</td>
 <td>Installed planned</td>
+</tr>
+<tr class="even">
+<td>Storage/logs</td>
+<td><code>ai-storage status|check|prune</code>, journald caps,
+logrotate, tmpfiles</td>
+<td>Installed; bounded 256M journal/7d retention, 25M log rotation, 2GB
+free-space check, safe log prune</td>
+</tr>
+<tr class="odd">
+<td>USB install</td>
+<td>Debian live-installer (<code>--debian-installer live</code>),
+<code>debian-installer-launcher</code>,
+<code>ai-stick install-usb</code>,
+<code>ai-install-usb.desktop</code></td>
+<td>Installed; boot installer or launch from live desktop to install
+updateable full system on a separate target USB/disk</td>
 </tr>
 <tr class="even">
 <td>Wallpapers</td>

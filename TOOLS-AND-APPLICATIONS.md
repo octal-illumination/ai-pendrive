@@ -23,6 +23,7 @@ editor. Irssi is intentionally **not** included; WeeChat is the IRC TUI.
 
 | Surface | Tool | Status / Notes |
 |---|---|---|
+| Pre-build selection | `config/chooser/software-groups.html` | Browser-openable groups/categories checkbox selector generated from `software-catalog.json`; Save downloads `software-selection.json` for `config/software-selection.json`; build includes only selected optional packages/repos |
 | GUI | Thunar | Installed default (Xfce); context-menu sharing, conversion, egress launch, device actions |
 | GUI | Dolphin | Installed for KDE Plasma; same shared context actions |
 | GUI | Nautilus, Nemo, PCManFM-Qt | Chooser options |
@@ -170,9 +171,9 @@ editor. Irssi is intentionally **not** included; WeeChat is the IRC TUI.
 | Qubes | Qubes builder/Qubes-builder-v2 tooling in dedicated builder VM/container; no dom0 packages on live image | Optional `ai-repo` profile `qubes-os` configures the official Qubes OS 4.3 Debian trixie domU repo with the bundled official signing key (fingerprint verified) but is disabled by default and requires explicit confirmation; use only in a dedicated Qubes template/builder VM, never install dom0 packages in the live image |
 | BSD | bmake, Clang/LLD, QEMU system emulation, BSD dev notes | Shared layer installs bmake/Clang/QEMU; isolated VMs/containers |
 | Languages | C/C++, Rust, Go, Node 24/pnpm/Bun, Python 3.13/uv/pipx, Ruby, PHP/Composer, Lua, Perl, R, .NET, Java Temurin 17/21, Kotlin, Gradle, HTML/CSS, SQL/PostgreSQL/MariaDB/SQLite/Redis | Installed planned (core+desktop-xfce baseline includes C/C++, Rust, Go, Node, Python, Java, Kotlin, Gradle, SQLite) |
-| Android | SDK command-line tools, platform-tools, build-tools, NDK, system images/AVD, emulator, repo, adb, fastboot, Android Studio optional | Shared android-dev layer installs Debian SDK meta/build-tools/platform-tools, adb/fastboot, aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin; optional `ai-repo` profile `google-android` installs official Google cmdline-tools with SHA-1 verification (disabled by default; license acceptance + explicit `sdkmanager` install of emulator/NDK/platforms/AVDs); `ai-vm android` finds `/opt/ai/tools/android-sdk`; KVM preinstalled |
+| Android | SDK command-line tools, platform-tools, build-tools, NDK, system images/AVD, emulator, repo, adb, fastboot, Android Studio optional | Debian SDK layer is selectable in `software-groups.html` (default) and installs android-sdk/common/build-tools/platform-tools, adb/fastboot, aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin; optional Google cmdline-tools selection/repo downloads official cmdline-tools with SHA-1 verification into the ISO (license acceptance + explicit sdkmanager install of emulator/NDK/platforms/AVDs at runtime); `ai-vm android` finds `/opt/ai/tools/android-sdk`; KVM preinstalled |
 | Apple | Cross-build notes, `ai-remote` macOS/Tailscale helper | Docs/remote workflow; building/notarizing requires real Mac |
-| Containers | Podman, Buildah, Skopeo, Distrobox, bubblewrap, slirp4netns, libvirt/QEMU/virt-manager; `ai-repo` container profiles | Shared virtualization layer installs Podman/Buildah/Skopeo/Distrobox/bubblewrap/slirp4netns/rootlesskit/fuse-overlayfs/uidmap/catatonit for all non-core profiles; `ai-mock`/`ai-catalyst` run official Fedora/Gentoo builder images |
+| Containers | Podman, Buildah, Skopeo, Distrobox, bubblewrap, slirp4netns, libvirt/QEMU/virt-manager; `ai-repo` container profiles | Shared hardware layer installs Podman/Buildah/Skopeo/Distrobox/bubblewrap/slirp4netns/rootlesskit/fuse-overlayfs/uidmap/catatonit on every profile including core; `ai-mock`/`ai-catalyst` run official Fedora/Gentoo builder images |
 
 ## 15. Shell, Desktop, Terminal and System Utilities
 
@@ -183,6 +184,8 @@ editor. Irssi is intentionally **not** included; WeeChat is the IRC TUI.
 | Window modes | Free (default KDE-like floating/snapping), Floating, Tiled, WM-specific layouts | Installed helpers; switch via tray/context menu/hotkeys |
 | Terminals | Konsole, Xfce Terminal, foot, Alacritty, WezTerm | Installed/chooser |
 | Tray/menu | `ai-tray` SNI/AppIndicator, Whisker/Kickoff/Wofi/fuzzel/Waybar integration | Installed planned |
+| Storage/logs | `ai-storage status|check|prune`, journald caps, logrotate, tmpfiles | Installed; bounded 256M journal/7d retention, 25M log rotation, 2GB free-space check, safe log prune |
+| USB install | Debian live-installer (`--debian-installer live`), `debian-installer-launcher`, `ai-stick install-usb`, `ai-install-usb.desktop` | Installed; boot installer or launch from live desktop to install updateable full system on a separate target USB/disk |
 | Wallpapers | `assets/wallpapers/` shared folder; `ai-wallpaper` next/prev/random/auto | Installed planned; context menu/tray/hotkeys/TUI |
 | Backups/storage | restic, borgbackup, rclone, rsync, udisks2, gvfs, cryptsetup, btrfs-progs, smartmontools, nvme-cli | Installed |
 | Diagnostics | btop, htop, ncdu, smartmontools, nvme-cli, ddrescue (recovery only), journalctl, dmesg | Installed |
