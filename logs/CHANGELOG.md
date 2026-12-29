@@ -237,3 +237,7 @@
 ## 2026-12-29T10:10:00+05:30 — Fix kernel manifest NTFS requirement after real cloud build
 - Second cloud build runs (`52446766745`/`52446767596`) passed build-env bootstrap and live-build package install, then failed in `0200-ai-kernel-check.hook.chroot` with `KERNEL_CONFIG_MISSING: CONFIG_NTFS_FS` (Debian 6.12.117 installed config differs from Salsa latest config used for pre-validation; NTFS is handled by ntfs-3g FUSE, not kernel driver).
 - Removed `CONFIG_NTFS_FS` from `required-config.txt`; all other 129 required options passed in real image. Re-running CI/build/KVM smoke.
+
+## 2026-12-29T10:25:00+05:30 — Make rootfs squashfs discovery robust; add file to build env
+- Third cloud build runs (`52447758785`/`52447760165`) passed build env, kernel hook, package install, squashfs creation and ISO creation, but `build-rootfs.sh` failed checking hardcoded `binary/live/filesystem.squashfs` after live-build restored/moved the binary tree with `--debian-installer live`. Added search/fallback discovery of `*/live/filesystem.squashfs` and derived binary dir for core boot tar; added debug listing if truly missing.
+- Added missing `file` package to `build-env/Containerfile` to remove `/usr/lib/live/build/installer_debian-installer: file: not found` warning during installer creation.

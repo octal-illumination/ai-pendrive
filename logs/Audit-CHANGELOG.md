@@ -141,3 +141,6 @@
 
 ## 2026-12-29T10:10:00+05:30 — Kernel manifest correction from real build
 - Actual Debian 6.12.117 cloud build kernel config lacks `CONFIG_NTFS_FS`; manifest trimmed to 129 options actually present; NTFS access is via `ntfs-3g` FUSE in hardware layer. No security regression; kernel hook correctly failed closed and prevented an unverified image build.
+
+## 2026-12-29T10:25:00+05:30 — Build robustness fix for live-installer layout
+- No security change: build-rootfs now locates the generated squashfs deterministically under work dir (with fallback search) and uses its parent binary dir for boot tar; build-env includes `file` utility for installer script.

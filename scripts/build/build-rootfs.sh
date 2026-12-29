@@ -83,12 +83,18 @@ fi
   lb build
 )
 ROOTFS="$WORK_DIR/binary/live/filesystem.squashfs"
-require_file "$ROOTFS"
+if [[ ! -f "$ROOTFS" ]]; then
+  echo "rootfs squashfs missing at expected path; searching $WORK_DIR" >&2
+  find "$WORK_DIR" -maxdepth 5 \( -name 'filesystem.squashfs' -o -type d -name binary \) -ls >&2 || true
+  ROOTFS="$(find "$WORK_DIR" -maxdepth 6 -path '*/live/filesystem.squashfs' -type f | head -n 1 || true)"
+fi
+[[ -n "$ROOTFS" && -f "$ROOTFS" ]] || die "missing rootfs squashfs after live-build"
+BINARY_DIR="${ROOTFS%/live/filesystem.squashfs}"
 cp -- "$ROOTFS" "$BUNDLE_DIR/rootfs.squashfs"
 
 if [[ "$PROFILE" == "core" ]]; then
   mkdir -p "$BUNDLE_DIR/boot"
-  tar -C "$WORK_DIR/binary" --exclude='live/filesystem.squashfs' -cf - . \
+  tar -C "$BINARY_DIR" --exclude='live/filesystem.squashfs' -cf - . \
     | tar -C "$BUNDLE_DIR/boot" -xf -
 fi
 log "rootfs bundle ready for profile=$PROFILE version=$VERSION: $BUNDLE_DIR"

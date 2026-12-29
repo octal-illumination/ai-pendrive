@@ -350,3 +350,10 @@ continue
 
 #### Verbatim Output Response
 Cloud build bootstrap now succeeded after signed-HTTP snapshot fix; both core and desktop-xfce builds reached kernel verification hook and failed only on `CONFIG_NTFS_FS` absence in real Debian 6.12.117 config (ntfs-3g FUSE handles NTFS). Removed that requirement; 129 other required options passed. Pushing fix and retrying cloud build/KVM smoke.
+
+## 2026-12-29T10:25:00+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Third cloud builds reached ISO creation successfully (kernel hook/repos/selection worked) but build-rootfs failed checking hardcoded `binary/live/filesystem.squashfs` path after live-build binary-tree restore with `--debian-installer live`; added robust squashfs discovery + debug listing and added missing `file` package to build-env to remove installer warning. Pushing and retrying core + desktop-xfce cloud build/KVM smoke.

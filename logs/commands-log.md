@@ -446,3 +446,9 @@
   **Reason:** Inspect second cloud build failures; build env bootstrap succeeded; kernel hook reported only CONFIG_NTFS_FS missing.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -i '/^CONFIG_NTFS_FS$/d' config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt`
   **Reason:** Remove optional kernel NTFS driver requirement (ntfs-3g FUSE covers NTFS) so real Debian 6.12.117 config passes.
+
+## 2026-12-29T10:25:00+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=... && gh run view 52447758785/52447760165 --log-failed`
+  **Reason:** Inspect third cloud build failures; builds completed ISO successfully but hardcoded squashfs path missing after live-build binary tree restore; also saw missing `file` warning in installer script.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... patch build-rootfs squashfs discovery + Containerfile file ... PY`
+  **Reason:** Make rootfs discovery robust for live-installer layout and install `file` tool in build env.
