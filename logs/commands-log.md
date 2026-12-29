@@ -464,3 +464,9 @@
   **Reason:** Diagnose fifth build failure; discovered missing `cd "$WORK_DIR"` in subshell caused live-build outputs in wrong directory.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... restore cd "$WORK_DIR" + regression test ... PY`
   **Reason:** Restore isolated workdir for live-build and prevent regression.
+
+## 2026-12-29T11:40:00+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=... && gh run view 52460420880 --log-failed`
+  **Reason:** Diagnose assemble failure missing manifest.json in downloaded core component release.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... fix github-release.sh batch release id ... PY && curl/gh api repair duplicate releases`
+  **Reason:** Prevent duplicate release creation race and repair build-0.2.0-core assets for assembly.

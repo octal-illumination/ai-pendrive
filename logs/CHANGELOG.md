@@ -247,3 +247,7 @@
 
 ## 2026-12-29T11:15:00+05:30 — Fix lost `cd "$WORK_DIR"` in build-rootfs subshell
 - Fifth cloud build attempt revealed `ls $WORK_DIR` contained only `auto`/`config`: an earlier edit accidentally dropped `cd "$WORK_DIR"` from the build subshell, so live-build ran in repo root `/work` and outputs were not under `$WORK_DIR` (ISO created successfully elsewhere). Restored `cd "$WORK_DIR"` before `lb config`/`lb build`; added regression assertion in `testbed/test-selection-and-kernel.sh`.
+
+## 2026-12-29T11:40:00+05:30 — Fix duplicate release race in github-release upload; repair core 0.2.0 release
+- Assemble run `52460420880` failed downloading `build-0.2.0-core`: GitHub release-list eventual consistency caused `github-release.sh upload` (called `ensure_release` per asset) to create two draft releases with the same tag (one with `manifest.json`, one with `component-core.tar.zst`+`SHA256SUMS`).
+- Fixed `github-release.sh`: `upload` now calls `ensure_release` once per batch and uploads all assets to that release id (`upload_asset_to`). Repaired existing `build-0.2.0-core`: moved `manifest.json` into release id `501910646`, deleted duplicate `501910622`; assets now manifest.json + SHA256SUMS + component-core.tar.zst (1,743,828,336 B). Re-triggering assemble.

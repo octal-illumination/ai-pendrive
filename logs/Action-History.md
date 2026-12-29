@@ -371,3 +371,10 @@ continue
 
 #### Verbatim Output Response
 Found fifth cloud build failure root cause: earlier edit dropped `cd "$WORK_DIR"` in build-rootfs subshell, so live-build built in repo root `/work` instead of the work dir (ISO created successfully, looked in wrong dir). Restored `cd "$WORK_DIR"` and added regression assertion; pushing and retrying cloud build/KVM smoke.
+
+## 2026-12-29T11:40:00+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Assembly failed because GitHub release-list eventual consistency made github-release.sh create duplicate `build-0.2.0-core` draft releases (manifest in one, tar/SHA in the other). Fixed uploader to ensure one release id per batch, repaired assets into single release (id 501910646), deleted duplicate; re-triggering assemble-release + QEMU/KVM smoke.

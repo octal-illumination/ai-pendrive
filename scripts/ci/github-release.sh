@@ -48,10 +48,9 @@ PY
   printf '%s\n' "$id"
 }
 
-upload_asset() {
-  local tag="$1" title="$2" file="$3" name encoded release_id existing_id
+upload_asset_to() {
+  local release_id="$1" tag="$2" file="$3" name encoded existing_id
   require_file "$file"
-  release_id="$(ensure_release "$tag" "$title")"
   name="$(basename "$file")"
   encoded="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$name")"
   existing_id="$(curl -sS "${AUTH[@]}" "$API/releases/$release_id" | python3 -c '
@@ -99,7 +98,8 @@ shift
 case "$ACTION" in
   ensure) [[ $# -ge 2 ]] || die "ensure <tag> <title>"; ensure_release "$1" "$2" >/dev/null ;;
   upload) [[ $# -ge 3 ]] || die "upload <tag> <title> <file>..."; tag="$1"; title="$2"; shift 2
-          for f in "$@"; do upload_asset "$tag" "$title" "$f"; done ;;
+          release_id="$(ensure_release "$tag" "$title")"
+          for f in "$@"; do upload_asset_to "$release_id" "$tag" "$f"; done ;;
   download) [[ $# -ge 2 ]] || die "download <tag> <dir> [pattern...]"; download_release "$@" ;;
   *) die "unknown action: $ACTION" ;;
 esac
