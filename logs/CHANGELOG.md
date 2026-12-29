@@ -293,3 +293,7 @@
 - First `qemu-smoke` runs `52588637979` and `52594295655` failed on direct checks because prompt-driven serial command delivery lost echo/marker lines after sudo calls (not a product regression; direct guest output showed airgap namespace `lo DOWN`, LUKS2/Btrfs format/unlock/lock all working). Added failure output printing (`8257930`) then transferred the smoke command block as a base64 script file (`8222032`) with offline coverage in `testbed/test-qemu-checks.py`.
 - Final KVM QEMU smoke run `52598368171` on `8222032` passed: all direct checks true, UEFI alive with 7 nonblank screenshots, OCR detected Debian Live XFCE desktop/chooser. Logs saved under `logs/run/qemu-smoke-52598368171.log`.
 - Updated ROADMAP (`v0.2.1`/`v0.2.2` smoke milestone; non-SB reduced-assurance item checked), PROJECT_CONTEXT, HANDBOOK, ARCHITECTURE, and logs.
+
+## 2026-12-30T03:07:53+05:30 — Offline validation pass after v0.2.2 handoff
+- Re-ran bash syntax checks, Python compilation, tracked/history secret audits, and all six offline testbed suites (QEMU checks, Phase 1 helpers, assembly, runtime helpers, repo tools, selection/kernel) — all passed.
+- Regenerated all six doc HTML siblings via `generate-docs-html.sh`; `--check .` clean. No HTML diffs (already current).

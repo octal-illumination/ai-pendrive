@@ -612,3 +612,35 @@
   **Reason:** Count resolved default packages and inspect KVM smoke evidence (direct checks, UEFI OCR, KVM availability).
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n '1,220p' HANDBOOK.md && sed -n '25,45p' ROADMAP.md && wc -l scripts/build-image.sh scripts/verify-release.sh scripts/write-usb.sh`
   **Reason:** Compare published ISO scope against remaining roadmap phases and identify pending work.
+
+## 2026-12-30T02:52:35+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && date -Iseconds && git status --short && git log --oneline -12 && ls -la && sed -n '1,220p' ROADMAP.md`
+- **Reason:** Inspect repository state, recent commits, and roadmap status to resume the build-validation work.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n '1,260p' logs/SESSION_STATE.md && tail -80 logs/CHANGELOG.md && tail -80 logs/Action-History.md`
+- **Reason:** Read the session handoff and recent logs to establish the last verified state.
+
+## 2026-12-30T02:53:05+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && for f in .github/workflows/*.yml; do echo "=== $f ==="; sed -n '1,260p' "$f"; done`
+- **Reason:** Audit all CI/release workflows for action versions, signing, and profile coverage.
+
+## 2026-12-30T02:54:28+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && find . ... && wc -l ...`
+- **Reason:** Enumerate current source files and helper line counts before implementing the remaining phases.
+
+## 2026-12-30T02:54:52+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && for f in common.sh ai-vault ai-mount ai-net ai-dns ai-control; do cat ...; done`
+- **Reason:** Review existing vault, storage, egress, DNS, and control-center implementations.
+
+## 2026-12-30T02:55:24+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && for f in ai-boot-setup ai-persistence ai-chooser ai-browser ai-agent ai-run ai-app ai-share ai-stick ai-vm ai-compat ai-wallpaper ai-tray; do cat ...; done`
+- **Reason:** Review remaining runtime helper stubs before implementing Phase 1-6 features.
+
+## 2026-12-30T03:07:53+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -8 && sed -n '1,160p' logs/SESSION_STATE.md`
+- **Reason:** Read session handoff and repository state to resume validation.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n '1,200p' ROADMAP.md`
+- **Reason:** Confirm remaining roadmap items and pending validation step.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && set -e; for f in scripts/*.sh ...; do bash -n; done; python3 -m py_compile ...; bash scripts/keys/audit-secrets.sh; ... all offline testbed suites`
+- **Reason:** Re-run syntax checks, secret audits, and all offline helper/assembly/selection suites before committing.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh SPECIFICATION.md ARCHITECTURE.md HANDBOOK.md PROJECT_CONTEXT.md ROADMAP.md TOOLS-AND-APPLICATIONS.md && bash ~/Projects/scripts/generate-docs-html.sh --check .`
+- **Reason:** Regenerate HTML siblings via the sanctioned script and verify docs compliance.
