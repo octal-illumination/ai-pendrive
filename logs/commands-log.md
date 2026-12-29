@@ -521,3 +521,9 @@
   **Reason:** Monitor cloud assembly of v0.2.1-desktop-xfce; run completed success (ISO + release assets published).
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && curl ... /dispatches -d '{"event_type":"qemu-smoke","client_payload":{"version":"0.2.1","profile":"desktop-xfce","mode":"all","uefi_wait":"420"}}' ... actions/runs ...`
   **Reason:** Trigger full direct+UEFI KVM smoke test on the newly assembled v0.2.1-desktop-xfce ISO.
+
+## 2026-12-29T21:40:08+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && GH_TOKEN="[GITHUB_TOKEN_REDACTED]" gh run view 52559277963 --log-failed > logs/run/qemu-smoke-52559277963-failed.log; gh run download ...`
+  **Reason:** Inspect post-assembly QEMU smoke failure; failed at ISO download with "release not found" because v0.2.1 release was still draft and qemu-smoke workflow ran before signing/publishing.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && tok=... && GH_TOKEN="[GITHUB_TOKEN_REDACTED]" bash scripts/ci/sign-published-release.sh v0.2.1-desktop-xfce --publish; gh release download ... metadata ...; bash scripts/verify-release.sh --dir "" --meta-only`
+  **Reason:** Sign SHA256SUMS with project Ed25519 release key, publish the draft release, and verify metadata signature locally; release now public.
