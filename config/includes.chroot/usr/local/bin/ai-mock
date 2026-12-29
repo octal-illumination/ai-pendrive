@@ -1,0 +1,21 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Run Fedora mock RPM builds inside a rootless Podman container image.
+set -euo pipefail
+
+# shellcheck source=/dev/null
+. "${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "${AI_REPO_COMMON:-/usr/lib/ai-pendrive/repo-common.sh}"
+
+ai_repo_load "fedora-mock"
+[[ "$(ai_repo_state fedora-mock)" == "enabled" ]] || ai_die "fedora-mock is disabled (enable: sudo ai-repo enable fedora-mock)"
+ai_have podman || ai_die "podman not found; install podman and retry"
+image="${AI_MOCK_IMAGE:-ai-pendrive/fedora-mock:44}"
+if ! podman image exists "$image" >/dev/null 2>&1; then
+  cfile="$AI_REPO_SHARE_DIR/fedora-mock.Containerfile"
+  [[ -r "$cfile" ]] || ai_die "missing $cfile"
+  ai_log "building local Fedora mock image: $image"
+  podman build -t "$image" -f "$cfile" "$AI_REPO_SHARE_DIR"
+fi
+exec podman run --rm --privileged -v "$PWD:/rpmbuild:z" -w /rpmbuild "$image" mock "$@"

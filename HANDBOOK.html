@@ -414,6 +414,12 @@ planned.</li>
 <code>ai-agent status|env</code>, <code>ai-app</code>,
 <code>ai-chooser open|list|add</code>,
 <code>ai-wallpaper list|set|cycle</code>.</li>
+<li><code>ai-repo list|show|status|enable &lt;id&gt; [--yes]|disable &lt;id&gt;</code>,
+<code>ai-checkpatch</code>, <code>ai-mock</code>,
+<code>ai-catalyst</code> — optional repository profiles (official Debian
+backports, Qubes OS domU, Google Android cmdline-tools, Fedora mock,
+Gentoo Catalyst, kernel checkpatch); see “Optional software repositories
+and isolated builders” below.</li>
 <li><code>ai-control</code> (current Zenity/TUI subset),
 <code>ai-tray</code> status/launcher, <code>ai-shell</code>,
 <code>ai-firstboot</code>, <code>ai-share</code> status/launchers,
@@ -579,10 +585,11 @@ and DNS</h3>
 <ul>
 <li>Current <code>ai-control</code> implements a small Zenity/TUI menu
 for browser/Tor browser launch, DNS profile selection, vault
-init/unlock/lock/status, persistence status/unlock/lock, device listing,
-chooser, wallpaper cycle, and status. The complete page set,
-<code>ai-tray</code> SNI/panel integration, and desktop/file-manager
-context menus remain planned.</li>
+init/unlock/lock/status, persistence status/unlock/lock, software
+repositories (list/show/enable/ disable with risk review and
+confirmation), device listing, chooser, wallpaper cycle, and status. The
+complete page set, <code>ai-tray</code> SNI/panel integration, and
+desktop/file-manager context menus remain planned.</li>
 <li>Everything in the command table is reachable through
 <code>ai-control</code> pages, <code>ai-tray</code> menus, and
 right-click context menus (desktop, file manager, device icons, images,
@@ -667,6 +674,153 @@ SPICE; it never auto-mounts or relocates storage.
 <code>ai-vm list|start|stop|manager</code> manage libvirt only on
 explicit user action. Full guest validation, NDK/AVD images, and
 Qubes-specific build notes remain pending Phase 5 items.</p>
+<h3 id="optional-software-repositories-and-isolated-builders">Optional
+software repositories and isolated builders</h3>
+<p><code>ai-repo</code> manages optional repository/tool profiles
+shipped under <code>/usr/share/ai-pendrive/repos/</code> (source copy:
+<code>config/includes.chroot/usr/share/ai-pendrive/repos/README.md</code>).
+Use the GUI (<code>ai-control</code> -&gt; Software repositories), TUI
+(<code>ai-control</code>, option 10), or CLI: <code>ai-repo list</code>,
+<code>ai-repo show &lt;id&gt;</code>,
+<code>ai-repo enable &lt;id&gt; [--yes]</code>, and
+<code>ai-repo disable &lt;id&gt;</code>. Apt profiles only write a
+signed <code>/etc/apt/sources.list.d/ai-repo-&lt;id&gt;.sources</code>;
+enabling never installs packages. Disabling removes the apt source and
+marks the profile disabled, but never uninstalls packages or deletes
+downloaded SDK/container files. State is stored under
+<code>/etc/ai-pendrive/repos/&lt;id&gt;.state</code>, falling back to
+the profile <code>DEFAULT</code>. High/medium-risk profiles print full
+risk text and require an interactive <code>yes</code> or
+<code>--yes</code> (the GUI shows <code>ai-repo show &lt;id&gt;</code>
+and a confirmation question first).</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Kind</th>
+<th>Default</th>
+<th>Official source / trust root</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>debian-backports</code></td>
+<td>apt</td>
+<td>enabled</td>
+<td><code>https://deb.debian.org/debian</code>
+<code>trixie-backports</code>
+(<code>main contrib non-free-firmware</code>), signed by
+<code>/usr/share/keyrings/debian-archive-keyring.gpg</code></td>
+<td>Official Debian archive. Pinned snapshot has <code>hyprland</code>
+<code>0.55.2+ds-1~bpo13+1</code> and matching <code>libhypr*</code>;
+backports are <code>NotAutomatic</code> so normal upgrades stay on
+stable; use <code>apt -t trixie-backports</code> for explicit installs.
+<code>desktop-hyprland</code> builds with <code>--backports true</code>
+so image build resolves it from the pinned snapshot’s backports suite.
+Low risk; newer kernels/libs may be pulled by explicit backports
+installs.</td>
+</tr>
+<tr class="even">
+<td><code>qubes-os</code></td>
+<td>apt</td>
+<td>disabled</td>
+<td><code>https://deb.qubes-os.org/r4.3/vm/</code> suite
+<code>trixie</code> component <code>main</code>; key
+<code>/usr/share/keyrings/ai-qubes-os.gpg</code>, official
+<code>qubes-release-4.3-debian.asc</code> dearmored, fingerprint
+<code>1B49 6066 C096 FE93 D4CF 0A6E 7204 1590 0AB8 C804</code></td>
+<td>Official Qubes OS 4.3 Debian trixie <strong>domU</strong> packages
+(Qubes agent/qrexec/GUI/audio/network helpers). Not dom0/builder
+packages and not for a normal live image: enable only inside a dedicated
+Qubes template/HVM/builder VM, review packages, and never install dom0
+packages in the live image. Adding an apt signing key trusts its repo as
+root; high risk, disabled by default.</td>
+</tr>
+<tr class="odd">
+<td><code>google-android</code></td>
+<td>sdk</td>
+<td>disabled</td>
+<td><code>https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip</code>;
+SHA-1 <code>004febf4fc1c08a429c3a8bb9811ce5b48c69652</code> from
+Google’s <code>repository2-3.xml</code></td>
+<td>Official Google cmdline-tools only, extracted to
+<code>/opt/ai/tools/android-sdk/cmdline-tools/latest</code> with
+<code>sdkmanager</code>/<code>avdmanager</code> wrappers in
+<code>/usr/local/bin</code> and env in
+<code>/etc/profile.d/ai-android-sdk.sh</code>. Then run
+<code>sdkmanager --licenses</code> (proprietary Android SDK License
+Agreement) and explicitly install e.g. <code>platform-tools</code>,
+<code>build-tools</code>, <code>platforms</code>, <code>emulator</code>,
+<code>ndk</code>, and a system image; <code>ai-vm android</code>
+searches <code>/opt/ai/tools/android-sdk/emulator/emulator</code>.
+Multi-GB downloads, SHA-1 is collision-weak (trust hinges on Google
+HTTPS), emulator needs KVM; high risk, disabled by default.</td>
+</tr>
+<tr class="even">
+<td><code>fedora-mock</code></td>
+<td>container</td>
+<td>disabled</td>
+<td>Official <code>registry.fedoraproject.org/fedora:44</code> + Fedora
+<code>mock</code>; <code>fedora-mock.Containerfile</code> builds local
+image <code>ai-pendrive/fedora-mock:44</code> on first
+<code>ai-mock</code> use</td>
+<td><code>mock</code> is Fedora’s official RPM builder and not packaged
+in Debian trixie. <code>ai-mock [mock args]</code> runs
+<code>mock</code> in a rootless Podman container
+(<code>--privileged</code> as required by Fedora mock docs; Podman caps
+it at user privileges) with the current directory bind-mounted at
+<code>/rpmbuild</code>
+(e.g. <code>ai-mock -r fedora-44-x86_64 ./pkg.src.rpm</code>). First run
+downloads/builds the image; container shares the host kernel and is not
+safe for untrusted SRPMs (use a VM). Medium risk, disabled by
+default.</td>
+</tr>
+<tr class="odd">
+<td><code>gentoo-catalyst</code></td>
+<td>container</td>
+<td>disabled</td>
+<td>Official
+<code>docker.io/gentoo/stage3@sha256:b9fdc2fde5005e888c7a1a04bd788c5c92dc542625bd46429e82e83c0ab099e3</code>
++ Portage <code>dev-util/catalyst</code>;
+<code>gentoo-catalyst.Containerfile</code> builds local image on first
+use</td>
+<td>Catalyst is Gentoo Release Engineering’s official stage/live
+builder. First use syncs Portage and emerges catalyst (large/slow);
+<code>ai-catalyst</code> runs it <code>--privileged</code> with the
+workspace mounted at <code>/build</code> (root-like chroots inside the
+container). Untrusted ebuilds/overlays need VM isolation. High risk,
+disabled by default.</td>
+</tr>
+<tr class="even">
+<td><code>kernel-checkpatch</code></td>
+<td>builtin</td>
+<td>enabled</td>
+<td>Debian <code>linux-source</code> / kernel.org
+<code>scripts/checkpatch.pl</code></td>
+<td>Build hook extracts <code>checkpatch.pl</code>,
+<code>spelling.txt</code>, and <code>const_structs.checkpatch</code>
+from <code>/usr/src/linux-source-*.tar.xz</code> into
+<code>/usr/local/share/ai-pendrive/checkpatch</code>.
+<code>ai-checkpatch &lt;args&gt;</code> runs the script with
+<code>--no-tree</code>; disabling makes the wrapper fail closed. No
+third-party repo/key is added. Low risk; style checker has false
+positives/negatives.</td>
+</tr>
+</tbody>
+</table>
+<p>Offline coverage for repository profiles, signed source generation,
+state switching, confirmation rules, SDK checksum flow, container
+wrapper command construction, and checkpatch wrapper is in
+<code>testbed/test-repo-tools.sh</code> (wired into
+<code>.github/workflows/ci.yml</code>).</p>
 <h3 id="documents-images-media-communication-and-editors">Documents,
 images, media, communication and editors</h3>
 <ul>
@@ -869,9 +1023,19 @@ depends on hardware/IOMMU support.</li>
 helpers and virtual- isation/build package layers; full signed Secure
 Boot, boot modes, egress providers, GUI/tray parity, and hardware
 validation remain incomplete.</li>
-<li>Debian trixie snapshot has no <code>hyprland</code>, Qubes, or
-Android Emulator/NDK packages; those require external/user-provided
-sources or isolated builder environments documented above.</li>
+<li>Pinned Debian trixie snapshot main has no <code>hyprland</code>,
+Qubes packages, Google Android Emulator/NDK/platforms,
+<code>mock</code>, <code>catalyst</code>, or <code>checkpatch</code>
+package. The image integrates official sources through
+<code>ai-repo</code>: official Debian backports (enabled by default)
+supplies Hyprland, and disabled-by-default profiles configure the Qubes
+OS domU repo, Google Android cmdline-tools, Fedora mock, and Gentoo
+Catalyst containers (plus builtin checkpatch from
+<code>linux-source</code>). Enabling a repo never installs packages;
+Qubes is for dedicated template/builder VMs only; Google SDK components
+require explicit license acceptance and large downloads; mock/Catalyst
+share the host kernel and need VM isolation for untrusted inputs. A full
+ISO with these newest layers has not yet been built/booted.</li>
 </ul>
 </body>
 </html>

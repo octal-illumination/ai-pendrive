@@ -6,6 +6,8 @@ live-config-systemd
 systemd-sysv
 linux-image-amd64
 ca-certificates
+debian-archive-keyring
+unzip
 openssl
 openssh-client
 sudo

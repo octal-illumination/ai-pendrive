@@ -75,11 +75,11 @@ AI Workstation USB — Tools and Applications Catalog</h1>
 purely AI-generated.</p>
 </blockquote>
 <h2 id="purpose-and-status">Purpose and Status</h2>
-<p>This is the single planned inventory of all GUI and TUI applications
-and tools to be installed or offered in the portable AI workstation
-image. <strong>Nothing in this catalog is installed yet</strong>; the
-image build, runtime commands, and package lists are still to be
-implemented per <code>ROADMAP.md</code>. Use this Markdown file with any
+<p>This is the single planned/current inventory of all GUI and TUI
+applications and tools to be installed or offered in the portable AI
+workstation image. The image layers and runtime commands implement the
+subset shown as installed in <code>PROJECT_CONTEXT.md</code>; remaining
+entries follow <code>ROADMAP.md</code>. Use this Markdown file with any
 Markdown reader (<code>glow</code>, <code>mdcat</code>,
 <code>bat</code>, <code>less</code>, Zathura/Okular) or view the HTML
 sibling. The same catalog feeds the chooser in
@@ -770,18 +770,23 @@ live-build)</td>
 </tr>
 <tr class="odd">
 <td>RPM/Gentoo</td>
-<td>rpmbuild, mock, rpmdevtools; catalyst, Portage/stage tooling
-docs</td>
-<td>Shared layer installs rpm/rpm2cpio; <code>mock</code> and Gentoo
-catalyst/Portage are not in Debian trixie snapshot and remain
-isolated-builder docs</td>
+<td>rpmbuild, mock, rpmdevtools; catalyst, Portage/stage tooling</td>
+<td>Shared layer installs rpm/rpm2cpio; optional <code>ai-repo</code>
+profiles <code>fedora-mock</code> (official Fedora 44 <code>mock</code>
+in Podman, disabled by default) and <code>gentoo-catalyst</code>
+(official Gentoo stage3 + Catalyst in Podman, disabled by default) build
+local images on first use and isolate builds from the live system</td>
 </tr>
 <tr class="even">
 <td>Qubes</td>
 <td>Qubes builder/Qubes-builder-v2 tooling in dedicated builder
 VM/container; no dom0 packages on live image</td>
-<td>Documented/isolated; Debian snapshot has no Qubes packages — use
-dedicated Qubes builder VM/container on the Qubes host</td>
+<td>Optional <code>ai-repo</code> profile <code>qubes-os</code>
+configures the official Qubes OS 4.3 Debian trixie domU repo with the
+bundled official signing key (fingerprint verified) but is disabled by
+default and requires explicit confirmation; use only in a dedicated
+Qubes template/builder VM, never install dom0 packages in the live
+image</td>
 </tr>
 <tr class="odd">
 <td>BSD</td>
@@ -802,9 +807,12 @@ Go, Node, Python, Java, Kotlin, Gradle, SQLite)</td>
 images/AVD, emulator, repo, adb, fastboot, Android Studio optional</td>
 <td>Shared android-dev layer installs Debian SDK
 meta/build-tools/platform-tools, adb/fastboot,
-aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin;
-emulator/NDK/modern API images require post-boot Google SDK
-manager/Android Studio; KVM preinstalled</td>
+aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin; optional
+<code>ai-repo</code> profile <code>google-android</code> installs
+official Google cmdline-tools with SHA-1 verification (disabled by
+default; license acceptance + explicit <code>sdkmanager</code> install
+of emulator/NDK/platforms/AVDs); <code>ai-vm android</code> finds
+<code>/opt/ai/tools/android-sdk</code>; KVM preinstalled</td>
 </tr>
 <tr class="even">
 <td>Apple</td>
@@ -815,8 +823,11 @@ helper</td>
 <tr class="odd">
 <td>Containers</td>
 <td>Podman, Buildah, Skopeo, Distrobox, bubblewrap, slirp4netns,
-libvirt/QEMU/virt-manager</td>
-<td>Installed planned</td>
+libvirt/QEMU/virt-manager; <code>ai-repo</code> container profiles</td>
+<td>Shared virtualization layer installs
+Podman/Buildah/Skopeo/Distrobox/bubblewrap/slirp4netns/rootlesskit/fuse-overlayfs/uidmap/catatonit
+for all non-core profiles; <code>ai-mock</code>/<code>ai-catalyst</code>
+run official Fedora/Gentoo builder images</td>
 </tr>
 </tbody>
 </table>
@@ -844,7 +855,9 @@ Terminal and System Utilities</h2>
 <tr class="even">
 <td>Desktops</td>
 <td>Xfce (default/no-GPU), KDE Plasma Wayland, Sway, Hyprland</td>
-<td>Installed profiles; research-backed final default/theme in chooser
+<td>Installed profiles; Hyprland resolved from official Debian
+<code>trixie-backports</code> (<code>--backports true</code> for
+desktop-hyprland); research-backed final default/theme in chooser
 phase</td>
 </tr>
 <tr class="odd">

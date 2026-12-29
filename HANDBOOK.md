@@ -301,6 +301,11 @@ Implemented helper subset (minimal/partial where noted):
 - `ai-run --egress <profile> -- <cmd>`, `ai-browser` (per-egress profile dir),
   `ai-agent status|env`, `ai-app`, `ai-chooser open|list|add`,
   `ai-wallpaper list|set|cycle`.
+- `ai-repo list|show|status|enable <id> [--yes]|disable <id>`,
+  `ai-checkpatch`, `ai-mock`, `ai-catalyst` — optional repository profiles
+  (official Debian backports, Qubes OS domU, Google Android cmdline-tools,
+  Fedora mock, Gentoo Catalyst, kernel checkpatch); see "Optional software
+  repositories and isolated builders" below.
 - `ai-control` (current Zenity/TUI subset), `ai-tray` status/launcher,
   `ai-shell`, `ai-firstboot`, `ai-share` status/launchers, `ai-stick`
   status/persistence wrappers, `ai-vm` (see virtualization section), and
@@ -352,9 +357,10 @@ must never run automatically at boot.
 
 - Current `ai-control` implements a small Zenity/TUI menu for browser/Tor
   browser launch, DNS profile selection, vault init/unlock/lock/status,
-  persistence status/unlock/lock, device listing, chooser, wallpaper cycle,
-  and status. The complete page set, `ai-tray` SNI/panel integration, and
-  desktop/file-manager context menus remain planned.
+  persistence status/unlock/lock, software repositories (list/show/enable/
+  disable with risk review and confirmation), device listing, chooser,
+  wallpaper cycle, and status. The complete page set, `ai-tray` SNI/panel
+  integration, and desktop/file-manager context menus remain planned.
 - Everything in the command table is reachable through `ai-control` pages,
   `ai-tray` menus, and right-click context menus (desktop, file manager, device
   icons, images, documents, media, archives). TUI/CLI is the complete fallback.
@@ -419,6 +425,36 @@ user-mounted storage with QEMU/KVM, UEFI/OVMF, virtio disk/network, and SPICE;
 it never auto-mounts or relocates storage. `ai-vm list|start|stop|manager`
 manage libvirt only on explicit user action. Full guest validation, NDK/AVD
 images, and Qubes-specific build notes remain pending Phase 5 items.
+
+### Optional software repositories and isolated builders
+
+`ai-repo` manages optional repository/tool profiles shipped under
+`/usr/share/ai-pendrive/repos/` (source copy:
+`config/includes.chroot/usr/share/ai-pendrive/repos/README.md`). Use the GUI
+(`ai-control` -> Software repositories), TUI (`ai-control`, option 10), or CLI:
+`ai-repo list`, `ai-repo show <id>`, `ai-repo enable <id> [--yes]`, and
+`ai-repo disable <id>`. Apt profiles only write a signed
+`/etc/apt/sources.list.d/ai-repo-<id>.sources`; enabling never installs
+packages. Disabling removes the apt source and marks the profile disabled, but
+never uninstalls packages or deletes downloaded SDK/container files. State is
+stored under `/etc/ai-pendrive/repos/<id>.state`, falling back to the profile
+`DEFAULT`. High/medium-risk profiles print full risk text and require an
+interactive `yes` or `--yes` (the GUI shows `ai-repo show <id>` and a
+confirmation question first).
+
+| ID | Kind | Default | Official source / trust root | Notes |
+|---|---|---|---|---|
+| `debian-backports` | apt | enabled | `https://deb.debian.org/debian` `trixie-backports` (`main contrib non-free-firmware`), signed by `/usr/share/keyrings/debian-archive-keyring.gpg` | Official Debian archive. Pinned snapshot has `hyprland` `0.55.2+ds-1~bpo13+1` and matching `libhypr*`; backports are `NotAutomatic` so normal upgrades stay on stable; use `apt -t trixie-backports` for explicit installs. `desktop-hyprland` builds with `--backports true` so image build resolves it from the pinned snapshot's backports suite. Low risk; newer kernels/libs may be pulled by explicit backports installs. |
+| `qubes-os` | apt | disabled | `https://deb.qubes-os.org/r4.3/vm/` suite `trixie` component `main`; key `/usr/share/keyrings/ai-qubes-os.gpg`, official `qubes-release-4.3-debian.asc` dearmored, fingerprint `1B49 6066 C096 FE93 D4CF 0A6E 7204 1590 0AB8 C804` | Official Qubes OS 4.3 Debian trixie **domU** packages (Qubes agent/qrexec/GUI/audio/network helpers). Not dom0/builder packages and not for a normal live image: enable only inside a dedicated Qubes template/HVM/builder VM, review packages, and never install dom0 packages in the live image. Adding an apt signing key trusts its repo as root; high risk, disabled by default. |
+| `google-android` | sdk | disabled | `https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip`; SHA-1 `004febf4fc1c08a429c3a8bb9811ce5b48c69652` from Google's `repository2-3.xml` | Official Google cmdline-tools only, extracted to `/opt/ai/tools/android-sdk/cmdline-tools/latest` with `sdkmanager`/`avdmanager` wrappers in `/usr/local/bin` and env in `/etc/profile.d/ai-android-sdk.sh`. Then run `sdkmanager --licenses` (proprietary Android SDK License Agreement) and explicitly install e.g. `platform-tools`, `build-tools`, `platforms`, `emulator`, `ndk`, and a system image; `ai-vm android` searches `/opt/ai/tools/android-sdk/emulator/emulator`. Multi-GB downloads, SHA-1 is collision-weak (trust hinges on Google HTTPS), emulator needs KVM; high risk, disabled by default. |
+| `fedora-mock` | container | disabled | Official `registry.fedoraproject.org/fedora:44` + Fedora `mock`; `fedora-mock.Containerfile` builds local image `ai-pendrive/fedora-mock:44` on first `ai-mock` use | `mock` is Fedora's official RPM builder and not packaged in Debian trixie. `ai-mock [mock args]` runs `mock` in a rootless Podman container (`--privileged` as required by Fedora mock docs; Podman caps it at user privileges) with the current directory bind-mounted at `/rpmbuild` (e.g. `ai-mock -r fedora-44-x86_64 ./pkg.src.rpm`). First run downloads/builds the image; container shares the host kernel and is not safe for untrusted SRPMs (use a VM). Medium risk, disabled by default. |
+| `gentoo-catalyst` | container | disabled | Official `docker.io/gentoo/stage3@sha256:b9fdc2fde5005e888c7a1a04bd788c5c92dc542625bd46429e82e83c0ab099e3` + Portage `dev-util/catalyst`; `gentoo-catalyst.Containerfile` builds local image on first use | Catalyst is Gentoo Release Engineering's official stage/live builder. First use syncs Portage and emerges catalyst (large/slow); `ai-catalyst` runs it `--privileged` with the workspace mounted at `/build` (root-like chroots inside the container). Untrusted ebuilds/overlays need VM isolation. High risk, disabled by default. |
+| `kernel-checkpatch` | builtin | enabled | Debian `linux-source` / kernel.org `scripts/checkpatch.pl` | Build hook extracts `checkpatch.pl`, `spelling.txt`, and `const_structs.checkpatch` from `/usr/src/linux-source-*.tar.xz` into `/usr/local/share/ai-pendrive/checkpatch`. `ai-checkpatch <args>` runs the script with `--no-tree`; disabling makes the wrapper fail closed. No third-party repo/key is added. Low risk; style checker has false positives/negatives. |
+
+Offline coverage for repository profiles, signed source generation, state
+switching, confirmation rules, SDK checksum flow, container wrapper command
+construction, and checkpatch wrapper is in `testbed/test-repo-tools.sh`
+(wired into `.github/workflows/ci.yml`).
 
 ### Documents, images, media, communication and editors
 
@@ -543,6 +579,14 @@ or standard `systemctl`) and optionally enable persistence only if intended.
 - The published `v0.1.0-core` ISO predates the runtime helpers and virtual-
   isation/build package layers; full signed Secure Boot, boot modes, egress
   providers, GUI/tray parity, and hardware validation remain incomplete.
-- Debian trixie snapshot has no `hyprland`, Qubes, or Android Emulator/NDK
-  packages; those require external/user-provided sources or isolated builder
-  environments documented above.
+- Pinned Debian trixie snapshot main has no `hyprland`, Qubes packages, Google
+  Android Emulator/NDK/platforms, `mock`, `catalyst`, or `checkpatch` package.
+  The image integrates official sources through `ai-repo`: official Debian
+  backports (enabled by default) supplies Hyprland, and disabled-by-default
+  profiles configure the Qubes OS domU repo, Google Android cmdline-tools,
+  Fedora mock, and Gentoo Catalyst containers (plus builtin checkpatch from
+  `linux-source`). Enabling a repo never installs packages; Qubes is for
+  dedicated template/builder VMs only; Google SDK components require explicit
+  license acceptance and large downloads; mock/Catalyst share the host kernel
+  and need VM isolation for untrusted inputs. A full ISO with these newest
+  layers has not yet been built/booted.

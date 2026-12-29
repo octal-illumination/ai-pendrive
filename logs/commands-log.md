@@ -380,3 +380,21 @@
 ## 2026-12-29T05:17:40+05:30
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -3 && podman/docker engine + image + disk + remote checks; gh run list`
   **Reason:** Answer whether the pinned Debian 13 build environment runs locally or on GitHub and verify local container/disk readiness plus latest CI runs.
+
+## 2026-12-29T06:32:30+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && mkdir -p config/includes.chroot/usr/share/keyrings config/includes.chroot/usr/share/ai-pendrive/repos config/includes.chroot/etc/apt/sources.list.d && gpg --dearmor < /tmp/qubes-4.3-debian.asc > config/includes.chroot/usr/share/keyrings/ai-qubes-os.gpg && gpg --show-keys --with-fingerprint config/includes.chroot/usr/share/keyrings/ai-qubes-os.gpg`
+  **Reason:** Create repository directories and store the official Qubes OS 4.3 Debian signing key in dearmored keyring form; verify fingerprint `1B496066C096FE93D4CF0A6E720415900AB8C804`.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive/config/includes.chroot/usr/share/ai-pendrive/repos && cat > debian-backports.conf ... qubes-os.conf google-android.conf fedora-mock.conf gentoo-catalyst.conf kernel-checkpatch.conf fedora-mock.Containerfile gentoo-catalyst.Containerfile README.md` (heredoc file creation)
+  **Reason:** Add optional repository profiles, provenance/risk documentation, and official container build definitions.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && cat > config/includes.chroot/usr/lib/ai-pendrive/repo-common.sh <<'AIEOF' ...; cat > config/includes.chroot/usr/local/bin/ai-repo <<'AIEOF' ...; cat > config/includes.chroot/usr/local/bin/ai-checkpatch ai-mock ai-catalyst ...`
+  **Reason:** Implement shared repo state/config helpers, toggle CLI, and checkpatch/mock/Catalyst wrappers.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && python3 - <<'PY' ... edit ai-control, ai-vm, hook, build-rootfs.sh, package/profile lists ... PY`
+  **Reason:** Wire software repositories into GUI/TUI, add Android SDK path, strip build-only backports, extract checkpatch, enable official backports for desktop-hyprland, add container/build dependencies.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && cat > testbed/test-repo-tools.sh <<'AIEOF' ...; chmod +x testbed/test-repo-tools.sh; bash testbed/test-repo-tools.sh`
+  **Reason:** Add and run offline repository/SDK/checkpatch/container wrapper tests.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && shellcheck -S warning ... && bash -n ... && python3 -m py_compile ... && bash testbed/test-phase1-helpers.sh && bash testbed/test-assemble-iso.sh && bash testbed/test-runtime-helpers.sh && bash testbed/test-repo-tools.sh`
+  **Reason:** Post-modification syntax/lint/offline verification across modified scripts and tests.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history && bash ~/Projects/scripts/generate-docs-html.sh HANDBOOK.md SPECIFICATION.md ARCHITECTURE.md PROJECT_CONTEXT.md ROADMAP.md TOOLS-AND-APPLICATIONS.md && bash ~/Projects/scripts/generate-docs-html.sh --check .`
+  **Reason:** Audit secrets/personal paths, regenerate sanctioned HTML siblings, verify doc-zone pointer/equality compliance.
+- **Command:** `curl/gpgv/skopeo` checks for Qubes key/InRelease signature, Google repository XML/checksum/URL, Debian snapshot backports packages, Fedora/Gentoo image digests, and mock docs container requirements.
+  **Reason:** Verify official trust roots, checksums, package availability, image digests, and required container privileges before finalizing integration.

@@ -48,3 +48,4 @@ bmake
 sparse
 coccinelle
 shellcheck
+perl

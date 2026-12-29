@@ -1,0 +1,21 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Run Gentoo Catalyst inside the official Gentoo stage3 image via Podman.
+set -euo pipefail
+
+# shellcheck source=/dev/null
+. "${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "${AI_REPO_COMMON:-/usr/lib/ai-pendrive/repo-common.sh}"
+
+ai_repo_load "gentoo-catalyst"
+[[ "$(ai_repo_state gentoo-catalyst)" == "enabled" ]] || ai_die "gentoo-catalyst is disabled (enable: sudo ai-repo enable gentoo-catalyst)"
+ai_have podman || ai_die "podman not found; install podman and retry"
+image="${AI_CATALYST_IMAGE:-ai-pendrive/gentoo-catalyst:latest}"
+if ! podman image exists "$image" >/dev/null 2>&1; then
+  cfile="$AI_REPO_SHARE_DIR/gentoo-catalyst.Containerfile"
+  [[ -r "$cfile" ]] || ai_die "missing $cfile"
+  ai_log "building local Gentoo catalyst image: $image"
+  podman build -t "$image" -f "$cfile" "$AI_REPO_SHARE_DIR"
+fi
+exec podman run --rm --privileged -v "$PWD:/build:z" -w /build "$image" catalyst "$@"

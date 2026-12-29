@@ -301,3 +301,10 @@ Debian 13 environemnt locally or on github?
 
 #### Verbatim Output Response
 Clarified both: local builds run inside the pinned Debian 13 container via `scripts/build/run-in-build-env.sh` (podman is usable locally; pinned image not yet built; 16G free on /home, 70G on /); GitHub Actions `build-core.yml`/`build-profiles.yml` run the same wrapper on `ubuntu-24.04` runners. Recommended GitHub cloud assembly for core/profile builds/releases; local container for isolated validation. No push or build executed; awaiting explicit instruction.
+
+## 2026-12-29T06:32:30+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Completed the approved optional repository integration: added official Qubes OS 4.3 domU repo profile with dearmored official signing key (fingerprint `1B49...C804`, good InRelease signature) disabled by default; official Debian `trixie-backports` source/profile enabled by default and `desktop-hyprland` `--backports true` with matching Hyprland packages; Google Android cmdline-tools profile pinned to `17093898` SHA-1 `004feb...9652`; digest-pinned Fedora 44 mock and Gentoo stage3 Catalyst Podman containers disabled by default; builtin `ai-checkpatch` extracted from Debian `linux-source`; `ai-repo` CLI + `ai-control` GUI/TUI toggles with risk confirmation/state/signed sources; `ai-vm android` SDK path; offline `testbed/test-repo-tools.sh` + CI; docs/HTML rewritten (LL-029, Architecture 10.5, Handbook repo section); logs updated. Verification passed: bash -n, shellcheck, py_compile, 4 offline test suites, YAML parse, docs `--check` + equality diff, secret/path audits. No local build/ISO/USB/container build performed.

@@ -762,10 +762,15 @@ Definitely included:
   `adb`, `fastboot`, `aapt`, `apksigner`, `zipalign`, `aidl`, `apktool`,
   `default-jdk`, `gradle`, `kotlin`, `android-udev-rules`, and
   `android-file-transfer`. Debian's snapshot does not include Google's Android
-  Emulator, NDK, or modern platform images; those must be added post-boot via
-  Android Studio/`sdkmanager` (and KVM/QEMU/libvirt are preinstalled for it).
-  `ai-vm android status|start <avd>` reports KVM readiness and launches an
-  installed emulator/AVD or fails clearly when absent.
+  Emulator, NDK, or modern platform images. The optional `google-android`
+  `ai-repo` profile downloads official Google cmdline-tools (pinned URL + SHA-1
+  verification from Google's repository XML), installs them under
+  `/opt/ai/tools/android-sdk`, and exposes `sdkmanager`/`avdmanager`; enabling
+  does not accept the proprietary license: the user runs
+  `sdkmanager --licenses` and installs emulator/NDK/platforms/system images
+  explicitly. `ai-vm android status|start <avd>` searches
+  `/opt/ai/tools/android-sdk/emulator/emulator` (then `$HOME/Android/Sdk` and
+  `PATH`) and fails clearly when absent; KVM/QEMU/libvirt are preinstalled.
 
 ### 10.3 Apple platform development (iOS/macOS)
 
@@ -802,10 +807,84 @@ Definitely included:
   `virtualization.list.chroot`. Debian's snapshot provides `rpm`/`rpm2cpio`,
   `bmake`, `sparse`, `coccinelle`, `debootstrap`, `mmdebstrap`, `pbuilder`,
   `cowbuilder`, `sbuild`, `schroot`, `live-build`, `linux-headers-amd64`,
-  `linux-source`, and GRUB/syslinux live tools, but no `mock`, `checkpatch`
-  package, Gentoo `catalyst`, or Qubes packages. Gentoo catalyst/Portage and
-  Qubes builder v2 remain documented isolated-builder procedures; no dom0
-  packages are installed in the live image.
+  `linux-source`, and GRUB/syslinux live tools. Optional official sources are
+  integrated through `ai-repo` (Section 10.5): Debian `trixie-backports`
+  (enabled, Hyprland), Qubes OS 4.3 Debian trixie domU repo (disabled, key
+  bundled), Fedora 44 `mock` container (disabled), Gentoo stage3 Catalyst
+  container (disabled), and kernel `checkpatch.pl` extracted from
+  `linux-source` (enabled). No dom0 packages are installed in the live image;
+  enabling Qubes is restricted to dedicated template/builder VMs.
+
+### 10.5 Optional repository profiles, trust roots and isolated builders
+
+The optional repository layer lives in
+`config/includes.chroot/usr/share/ai-pendrive/repos/*.conf`, each sourced by
+`usr/lib/ai-pendrive/repo-common.sh` and managed by `usr/local/bin/ai-repo`.
+Fields are `ID`, `KIND` (`apt`, `sdk`, `container`, `builtin`), `DEFAULT`,
+`RISK_LEVEL`, `DESCRIPTION`, `WHY`, `RISK`, `SOURCE`, plus kind-specific fields
+(`URI`/`SUITE`/`COMPONENTS`/`SIGNED_BY`, `URL`/`SHA1`/`SDK_ROOT`, or `IMAGE`).
+The same directory carries `README.md` (provenance/risk matrix) and
+`fedora-mock.Containerfile` / `gentoo-catalyst.Containerfile`.
+
+State flow:
+
+```text
+ai-control GUI/TUI or CLI ai-repo
+  -> repo-common.sh loads /usr/share/ai-pendrive/repos/<id>.conf
+  -> effective state = /etc/ai-pendrive/repos/<id>.state or conf DEFAULT
+  -> high/medium risk: show RISK text; require yes or --yes
+  -> apt:       write /etc/apt/sources.list.d/ai-repo-<id>.sources (Signed-By);
+                verify ${AI_REPO_ROOT}${SIGNED_BY} exists; optional apt-get update
+  -> sdk:       curl -fsSL URL -> SHA-1 check -> unzip under
+                /opt/ai/tools/android-sdk/cmdline-tools/latest -> wrappers +
+                /etc/profile.d/ai-android-sdk.sh
+  -> container: mark enabled; wrappers build local Podman image on first use
+  -> builtin:   mark wrapper enabled (checkpatch files extracted by build hook)
+  -> disable:   remove source/profile symlink; mark disabled; keep packages/files
+```
+
+- **Apt profiles** add only a signed source, never packages. Default enabled
+  `debian-backports` is static at
+  `/etc/apt/sources.list.d/ai-repo-debian-backports.sources` using
+  `deb.debian.org`, `trixie-backports`, and Debian's archive keyring. During
+  image build, `desktop-hyprland` passes `--backports true` so `live-build`
+  installs Hyprland (`0.55.2+ds-1~bpo13+1` in the pinned snapshot) and matching
+  `libhypr*` from `trixie-backports`; the build hook strips `-backports` lines
+  from the build `/etc/apt/sources.list` so the runtime uses only `ai-repo`
+  sources.
+- **Qubes OS** uses a bundled, dearmored official key at
+  `/usr/share/keyrings/ai-qubes-os.gpg` (fingerprint
+  `1B496066C096FE93D4CF0A6E720415900AB8C804`) and a disabled-by-default apt
+  profile for `https://deb.qubes-os.org/r4.3/vm/` (`trixie main`). Only domU
+  packages are in that repo; the live image installs none, and docs direct use
+  exclusively to a dedicated Qubes template/builder VM. Enabling an apt key
+  grants root-level trust to that repo, hence high risk + confirmation.
+- **Google Android SDK** uses official cmdline-tools zip
+  `commandlinetools-linux-17093898_latest.zip` with SHA-1
+  `004febf4fc1c08a429c3a8bb9811ce5b48c69652` from Google's XML; the checksum
+  rejects tampered/truncated downloads (SHA-1 is collision-weak, so HTTPS to
+  `dl.google.com` is the trust root). `sdkmanager`/`avdmanager` wrappers and
+  `ANDROID_HOME`/`ANDROID_SDK_ROOT` profile env are created; license acceptance,
+  NDK, emulator, platforms, and system images remain explicit user actions.
+- **Fedora mock / Gentoo Catalyst** wrappers (`ai-mock`, `ai-catalyst`) check
+  the profile state and Podman presence, build the local image from the shipped
+  Containerfile on first use, then run `podman run --rm` with the current
+  workspace bind-mounted (`/rpmbuild` for mock, `/build` for catalyst). Both use
+  `--privileged` in rootless Podman (per Fedora mock docs, Podman's `--privileged`
+  cannot exceed the invoking user's privileges); Catalyst needs it for
+  chroot/emerge, mock for buildroot setup. Both share the host kernel, so
+  untrusted SRPMs/ebuilds require VM isolation. No container
+  image is built during ISO assembly, and no image pull/build happens until the
+  user invokes the wrapper while enabled.
+- **Kernel checkpatch** is builtin (enabled): the build hook unpacks
+  `checkpatch.pl`, `spelling.txt`, and `const_structs.checkpatch` from
+  `/usr/src/linux-source-*.tar.xz` into
+  `/usr/local/share/ai-pendrive/checkpatch`; `ai-checkpatch` runs
+  `perl .../checkpatch.pl --no-tree "$@"` and fails closed if disabled/missing.
+- **Tests:** `testbed/test-repo-tools.sh` exercises metadata/defaults, apt
+  signed-source enable/disable, Qubes key path/fingerprint, checkpatch wrapper
+  args, mock/catalyst Podman command construction, and Google SDK stub
+  download/verify/extract/disable, all under a temp `AI_REPO_ROOT`.
 
 ---
 
@@ -880,9 +959,11 @@ Definitely included:
   `bison`, `libssl-dev`, `libelf-dev`, `libncurses-dev`, `bc`, `rsync`,
   `device-tree-compiler` where applicable.
 - Debian: `dpkg-dev`, `debhelper`, `devscripts`, `debootstrap`, `sbuild`,
-  `pbuilder`, `lintian`, `piuparts`; RPM/Gentoo: `rpmbuild`, `mock`,
-  `rpmdevtools`, `catalyst`, Portage/stage tooling documentation;
-  Qubes builder tooling supplied in isolated builder VM/container.
+  `pbuilder`, `lintian`, `piuparts`; RPM/Gentoo: `rpmbuild`/`rpm2cpio` in the
+  shared layer, optional `ai-repo` `fedora-mock` container supplies Fedora
+  `mock`, optional `gentoo-catalyst` container supplies Gentoo stage3 +
+  `dev-util/catalyst`; Qubes official domU apt repo available via disabled
+  `ai-repo` profile for isolated builder/template VMs (no dom0 packages).
 - BSD: `bmake`, Clang/LLD, QEMU system emulation, BSD development notes.
 - Rust toolchain; Go; Node 24/pnpm/Bun; Python 3.13/uv/pipx; Ruby; PHP/Composer;
   Lua; Perl; R; .NET; Java Temurin 17/21; Kotlin; Gradle.
@@ -939,8 +1020,10 @@ Definitely included:
 ### 11.8 Exclusions
 
 - Pentesting/hacking/forensics suites and Kali repos (per previous decision).
-- Qubes/dom0/qrexec packages/keys on the live image (builder tooling only in
-  isolated VM/container).
+- Qubes dom0/builder packages installed or enabled by default on the live
+  image; the official Qubes OS 4.3 domU repo key/source exists only as a
+  disabled-by-default `ai-repo` profile for dedicated template/builder VMs
+  (never install dom0 packages; enabling requires explicit risk confirmation).
 - Host SSH host keys, credentials, tokens, browser cookies/passwords, or any
   secret inside the ISO or logs.
 - Bundled AI harnesses other than Pi and OpenCode initially.
@@ -996,7 +1079,11 @@ ai-pendrive/
 ├── config/
 │   ├── package-lists/        # core live package list
 │   ├── includes.chroot/      # /etc configs, systemd units, menus, ai-* helpers
-│   ├── hooks/                # image prep: fish/defaults/service enable
+│   │   ├── usr/share/ai-pendrive/repos/ # optional repo profiles/README/Containerfiles
+│   │   ├── usr/share/keyrings/ai-qubes-os.gpg # official Qubes 4.3 key (disabled repo)
+│   │   ├── etc/apt/sources.list.d/ai-repo-debian-backports.sources
+│   │   └── usr/lib/ai-pendrive/repo-common.sh # repo state/config helpers
+│   ├── hooks/                # image prep: fish/defaults/services/checkpatch
 │   ├── chooser/              # application chooser HTML + CSV/XLSX catalog
 │   └── scripts/              # boot, LUKS, storage, persistence helpers
 ├── runtime/                  # target layout (current helpers live in config/includes.chroot/usr/local/bin)

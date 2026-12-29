@@ -331,17 +331,35 @@ SQL/databases, Android SDK/NDK/emulator, Apple cross-platform notes</td>
 <td>Portable workstation scope</td>
 </tr>
 <tr class="even">
+<td>Optional repositories</td>
+<td><code>ai-repo</code> profiles with official upstream trust roots;
+official Debian <code>trixie-backports</code> enabled by default
+(Hyprland + <code>libhypr*</code>, <code>desktop-hyprland</code> builds
+with <code>--backports true</code>); builtin kernel
+<code>checkpatch.pl</code> extracted from Debian
+<code>linux-source</code> (enabled); Qubes OS 4.3 Debian trixie domU
+repo (official key fingerprint verified), Google Android cmdline-tools
+(pinned URL + SHA-1 from Google XML), Fedora 44 <code>mock</code>
+container, and Gentoo stage3 Catalyst container disabled by default with
+explicit confirmation</td>
+<td>Official sources avoid untrusted third-party repos/keys;
+<code>NotAutomatic</code> backports keep normal upgrades stable;
+high-risk trust/container/proprietary/license impacts require informed
+consent; repo enable only configures access, never installs packages;
+build-only snapshot backports are stripped at runtime</td>
+</tr>
+<tr class="odd">
 <td>Vault</td>
 <td>Encrypted vault via <code>ai-vault</code> credential helper; no
 secrets in ISO, logs, or process args</td>
 <td>Key isolation while keeping uniform harness config</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Tray parity</td>
 <td>SNI appindicator + fallback tray behavior for all desktops</td>
 <td>Consistent status/controls across desktops</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Repository/release</td>
 <td>Public GitHub repository; standard hosted CI for unsigned component
 builds/assembly; local-only signing; direct artifact when &lt;=1.9 GiB,
@@ -352,7 +370,7 @@ publishing avoids unnecessary splitting while chunking still handles
 GitHub asset limits; encrypted remote needs no extra encryption
 layer</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Image fetch</td>
 <td>Streaming verified download from GitHub or gdrive-crypt into final
 destination; metadata signature checked before assets/chunks</td>
@@ -412,6 +430,20 @@ chooser/research phase.</li>
 <li><strong>Bundling non-requested development ecosystems in the initial
 profile</strong> — out of initial scope; can be added later without
 architecture change.</li>
+<li><strong>Third-party or repackaged repositories for Hyprland, Qubes,
+mock, Catalyst, or Android SDK</strong> — rejected in favor of official
+upstream sources: Debian <code>trixie-backports</code>, Qubes OS
+official <code>deb.qubes-os.org/r4.3/vm</code> with its official signing
+key, Google <code>dl.google.com</code> cmdline-tools with Google XML
+SHA-1, official digest-pinned Fedora 44 image for <code>mock</code>,
+official Gentoo <code>stage3</code> image for Catalyst, and Debian
+<code>linux-source</code> for <code>checkpatch.pl</code>.</li>
+<li><strong>Silent high-risk repo enablement, default Qubes/Android/sdk
+packages, or automatic large downloads/container builds</strong> —
+rejected; high/medium-risk profiles require confirmation, repo enabling
+only adds source/state, no Qubes dom0 packages are offered, and
+SDK/container tooling is fetched/built only on explicit user invocation
+after enabling.</li>
 </ul>
 <h3 id="constraints-and-honest-limits">2.3 Constraints and Honest
 Limits</h3>
@@ -445,6 +477,15 @@ libimobiledevice paths are documented for iPhone use.</li>
 <li>Lightweight image viewers may rely on ImageMagick/codec plugins for
 exotic formats; some RAW/HEIF/JXL features vary by hardware/decode
 path.</li>
+<li>Optional repositories add upstream trust and supply-chain
+assumptions that the image does not control: Debian backports may carry
+newer kernels/libraries when explicitly installed; Qubes packages are
+domU/template software and must not be installed in the live image or as
+dom0; Google Android SDK components are proprietary (license acceptance
+required), large, and use SHA-1 checksums from Google’s HTTPS XML;
+Fedora mock and Gentoo Catalyst run root-like builds inside containers
+sharing the host kernel and are not suitable for untrusted inputs
+without VM isolation.</li>
 <li>No physical hardware test is run automatically; it requires explicit
 user instruction and an attached USB device.</li>
 </ul>
@@ -641,6 +682,8 @@ files.</li>
 ├── config/                          # package lists, includes, hooks, scripts
 │   └── chooser/                     # HTML + CSV/XLSX application chooser
 │   └── includes.chroot/             # /etc defaults, systemd units, ai-* helpers
+│       ├── usr/share/ai-pendrive/repos/ # optional repo .conf/README/Containerfiles
+│       └── usr/share/keyrings/ai-qubes-os.gpg # official Qubes 4.3 key (disabled profile)
 ├── runtime/                         # target layout scaffold; current helpers in config/includes.chroot/usr/local/bin
 ├── providers/                       # direct, airgap, proton, riseup, warp, tor, tailscale
 ├── profiles/                        # core, dev, android, browser, ai, desktop-* + shared/{virtualization,live-build-tooling,android-dev}
@@ -724,8 +767,22 @@ profiles also append
 <code>profiles/*/packages.list.chroot</code> +
 <code>profiles/shared/</code>; desktop assets, systemd units, sudoers,
 policy files, and runtime <code>ai-*</code> scripts under
-<code>config/includes.chroot/</code>. Offline tests validate Phase 1
-helpers, ISO assembly boot-menu injection, and runtime helpers.</li>
+<code>config/includes.chroot/</code>. <code>desktop-hyprland</code>
+additionally passes <code>--backports true</code> to
+<code>lb config</code> so Hyprland and matching <code>libhypr*</code>
+resolve from the pinned snapshot’s official
+<code>trixie-backports</code>; the build hook strips build-only
+<code>-backports</code> entries from <code>/etc/apt/sources.list</code>
+and extracts
+<code>checkpatch.pl</code>/<code>spelling.txt</code>/<code>const_structs.checkpatch</code>
+from <code>linux-source</code>. Optional repo
+profiles/README/Containerfiles live under
+<code>config/includes.chroot/usr/share/ai-pendrive/repos/</code> and are
+managed by <code>ai-repo</code>
+(<code>config/includes.chroot/usr/local/bin/ai-repo</code>,
+<code>usr/lib/ai-pendrive/repo-common.sh</code>). Offline tests validate
+Phase 1 helpers, ISO assembly boot-menu injection, runtime helpers, and
+repository tools (<code>testbed/test-repo-tools.sh</code>).</li>
 <li>Rootfs image is read-only + dm-verity; persistence is the
 LUKS2/Btrfs partition; ISO build is reproducible where tooling permits,
 with hashes recorded.</li>
@@ -949,6 +1006,25 @@ explicit user action. Non-core profile layers are shared fragments under
 package availability and missing vendor packages (Android Emulator/NDK,
 Qubes, Hyprland) must be verified against the pinned index rather than
 assumed.</li>
+<li><strong>LL-029 — Optional repositories must expose provenance, risk,
+and explicit consent; never silently install or trust.</strong> Each
+<code>ai-repo</code> profile documents official source, trust root, risk
+level, and why chosen; high/medium-risk enablement requires interactive
+<code>yes</code> or explicit <code>--yes</code> after showing the risk
+detail (GUI shows <code>ai-repo show</code> + confirmation first);
+enabling an apt profile writes only a <code>Signed-By</code>
+<code>.sources</code> file, and disabling leaves installed
+packages/files untouched. Verify official keys/checksums (Qubes key
+fingerprint <code>1B496066C096FE93D4CF0A6E720415900AB8C804</code>;
+Google cmdline-tools SHA-1 from <code>repository2-3.xml</code>), keep
+Qubes domU repo disabled and template/builder-only (never dom0 in live),
+and keep Fedora mock/Gentoo Catalyst in official pinned container images
+built locally on first use (VM isolation for untrusted builds). Hyprland
+uses official Debian <code>trixie-backports</code>
+(<code>--backports true</code> at image build; <code>NotAutomatic</code>
+is why stable upgrades stay stable); checkpatch comes from Debian
+<code>linux-source</code> extracted at build time, not a
+package/repo.</li>
 </ul>
 <h2 id="official-references">9. Official References</h2>
 <ul>
@@ -981,7 +1057,17 @@ https://spec.torproject.org/</li>
 https://github.com/ungoogled-software/ungoogled-chromium</li>
 <li>Android command-line tools —
 https://developer.android.com/studio/command-line</li>
+<li>Android command-line tools downloads/checksums —
+https://dl.google.com/android/repository/repository2-3.xml</li>
 <li>Android NDK — https://developer.android.com/ndk</li>
+<li>Debian backports — https://backports.debian.org/Instructions/ and
+https://packages.debian.org/trixie-backports/hyprland</li>
+<li>Qubes OS Debian domU repository — https://deb.qubes-os.org/r4.3/vm/
+and https://www.qubes-os.org/doc/repository/</li>
+<li>Fedora mock — https://rpm-software-management.github.io/mock/</li>
+<li>Gentoo Catalyst — https://wiki.gentoo.org/wiki/Catalyst</li>
+<li>Linux kernel checkpatch —
+https://docs.kernel.org/dev-tools/checkpatch.html</li>
 <li>age encryption — https://age-encryption.org/</li>
 <li>rclone documentation — https://rclone.org/docs/</li>
 <li>Quad9 DNS — https://www.quad9.net/</li>

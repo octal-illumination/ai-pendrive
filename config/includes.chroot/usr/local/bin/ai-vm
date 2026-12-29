@@ -78,7 +78,8 @@ case "$ACTION" in
     ;;
   android)
     sub="${1:-status}"
-    emu="${ANDROID_HOME:-$HOME/Android/Sdk}/emulator/emulator"
+    emu="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/ai/tools/android-sdk}}/emulator/emulator"
+    [[ -x "$emu" ]] || emu="$HOME/Android/Sdk/emulator/emulator"
     [[ -x "$emu" ]] || emu="$(command -v emulator 2>/dev/null || true)"
     case "$sub" in
       status)
@@ -88,11 +89,11 @@ case "$ACTION" in
         if [[ -n "$emu" ]]; then
           "$emu" -list-avds 2>/dev/null || true
         else
-          echo "android emulator not installed (install via Android Studio/sdkmanager)"
+          echo "android emulator not installed (sudo ai-repo enable google-android; sdkmanager --licenses; sdkmanager emulator system-images;android-36;google_apis;x86_64)"
         fi
         ;;
       start)
-        [[ -n "$emu" ]] || ai_die "android emulator not installed; install via Android Studio or sdkmanager"
+        [[ -n "$emu" ]] || ai_die "android emulator not installed; enable google-android and install emulator/system image with sdkmanager"
         avd="${2:-}"
         [[ -n "$avd" ]] || ai_die "usage: ai-vm android start <avd>"
         exec "$emu" -avd "$avd" -enable-kvm

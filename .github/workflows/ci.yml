@@ -20,6 +20,7 @@ jobs:
           while IFS= read -r -d '' f; do
             bash -n "$f"
           done < <(find scripts testbed config/includes.chroot/usr/local/bin \
+            config/includes.chroot/usr/lib \
             config/hooks/live -path '*/__pycache__' -prune -o -type f \
             \( -name '*.sh' -o -name 'ai-*' -o -name '*.hook.chroot' \) -print0)
       - name: Validate Python scripts
@@ -35,3 +36,4 @@ jobs:
           bash testbed/test-phase1-helpers.sh
           bash testbed/test-assemble-iso.sh
           bash testbed/test-runtime-helpers.sh
+          bash testbed/test-repo-tools.sh

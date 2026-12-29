@@ -31,3 +31,18 @@ systemctl enable --no-reload \
 # Optional daemons must never auto-start; ai-vm starts libvirtd on user action.
 systemctl disable --no-reload \
   libvirtd.service virtlogd.service virtlockd.service 2>/dev/null || true
+# The live image manages backports via ai-repo (deb.debian.org); keep snapshot
+# build-only backports out of the runtime apt sources.
+if [[ -f /etc/apt/sources.list ]]; then
+  sed -i '/-backports/d' /etc/apt/sources.list
+fi
+# Extract kernel checkpatch helpers from the official linux-source tarball.
+if compgen -G '/usr/src/linux-source-*.tar.xz' >/dev/null; then
+  src_tarball="$(ls -1 /usr/src/linux-source-*.tar.xz | sort -V | tail -n 1)"
+  cp_dir=/usr/local/share/ai-pendrive/checkpatch
+  mkdir -p "$cp_dir"
+  for cp_file in checkpatch.pl spelling.txt const_structs.checkpatch; do
+    tar -xJf "$src_tarball" -C "$cp_dir" --wildcards --strip-components=2 \
+      "*/scripts/$cp_file" 2>/dev/null || true
+  done
+fi

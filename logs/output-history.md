@@ -35,3 +35,12 @@
 - Chose `qemu:///session` for `ai-vm create` so user-supplied VMs run without root and can live on user-mounted storage while system libvirt remains disabled at boot.
 - Kept hosted QEMU acceptance smoke strict on KVM availability and updated docs/lessons instead of silently downgrading acceptance to TCG.
 - Did not run a container/image build, ISO assembly, partition/mount, USB write, or push because explicit build/push consent was not provided.
+
+## 2026-12-29T06:32:30+05:30
+- Chose one shared `ai-repo` profile format/manager for apt, SDK, container, and builtin kinds instead of separate toggle scripts; keeps provenance/risk/default/state in one file per repo and gives GUI/TUI/CLI one source of truth.
+- Made official Debian `trixie-backports` the only apt repo enabled by default (low risk, official archive, `NotAutomatic` keeps normal upgrades stable) and builtin checkpatch enabled; kept Qubes domU, Google SDK, Fedora mock, and Gentoo Catalyst disabled with explicit risk confirmation because they add root-level repo trust, proprietary/license/large-download exposure, or root-like container builds.
+- Enabling apt profiles writes only a `Signed-By` `.sources` file; never auto-installs packages; disabling removes source/state only, leaving installed data untouched. State under `/etc/ai-pendrive/repos` with profile DEFAULT fallback matches existing `/etc/ai-pendrive` helper convention.
+- Added `--backports true` only for `desktop-hyprland` at `lb config`; build hook strips snapshot backports entries so runtime uses the persisted `ai-repo` source; avoids polluting other profiles and keeps build reproducibility pinned to snapshot.
+- Used official Qubes signed InRelease verification/key fingerprint, Google XML SHA-1, official digest-pinned Fedora/Gentoo container images; documented residual weaknesses (SHA-1 collision weakness, container kernel sharing, privileged rootless Podman, license acceptance) rather than hiding them.
+- Implemented Fedora mock wrapper with `--privileged` because official mock docs require it for rootless Podman buildroot setup; Catalyst also `--privileged` for chroot/emerge. Container images build only on first user wrapper invocation, never during image build.
+- Added test stubs under temp root/PATH and wired `testbed/test-repo-tools.sh` into CI; no local image build/ISO assembly run per host resource constraint; push/CI is the cloud validation path.

@@ -51,7 +51,10 @@ if [[ "$PROFILE" != "core" ]]; then
 fi
 
 (
-  cd "$WORK_DIR"
+  lb_extra=()
+  if [[ "$PROFILE" == "desktop-hyprland" ]]; then
+    lb_extra+=(--backports true)
+  fi
   lb config --distribution trixie --architecture amd64 \
     --binary-images iso-hybrid --mode debian --system live \
     --uefi-secure-boot enable \
@@ -59,7 +62,8 @@ fi
     --mirror-bootstrap "$SNAPSHOT_MAIN" \
     --mirror-chroot "$SNAPSHOT_MAIN" \
     --mirror-chroot-security "$SNAPSHOT_SECURITY" \
-    --debian-installer none --bootappend-live "boot=live components"
+    --debian-installer none --bootappend-live "boot=live components" \
+    "${lb_extra[@]}"
   lb build
 )
 ROOTFS="$WORK_DIR/binary/live/filesystem.squashfs"

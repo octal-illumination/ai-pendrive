@@ -108,10 +108,18 @@ optional services auto-start.
 
 Shared layers now install QEMU/KVM (x86/ARM/RISC-V), libvirt/virt-manager/
 virtinst/virt-viewer, OVMF/OVMF-IA32, swtpm-tools, SPICE, libguestfs-tools,
-Linux/Debian/RPM build tooling, and Android SDK/build tools. Debian trixie
-snapshot lacks the proprietary Android Emulator/NDK/modern platform images,
-Qubes packages, `hyprland`, `mock`, `checkpatch`, and Gentoo catalyst; those are
-documented as post-boot/isolated-builder items rather than bundled in the image.
+Linux/Debian/RPM build tooling, and Android SDK/build tools. The pinned trixie
+snapshot main lacks Hyprland, Qubes packages, Google Android Emulator/NDK/
+platform images, `mock`, `catalyst`, and the `checkpatch` package. `ai-repo`
+now integrates official optional sources with documented trust/risk: Debian
+`trixie-backports` enabled by default (Hyprland/libraries; `desktop-hyprland`
+passes `--backports true`), builtin `kernel-checkpatch` extracted from
+`linux-source` (enabled), and disabled-by-default profiles for Qubes OS 4.3
+domU repo (official bundled key, template/builder VM only), Google Android
+cmdline-tools (SHA-1 pinned, license + explicit sdkmanager installs), Fedora
+44 `mock` Podman container, and Gentoo stage3 Catalyst Podman container.
+Enabling a profile only configures trust/source or wrappers; packages/tools
+remain explicit user actions.
 
 - [x] Install/configure QEMU/KVM, libvirt, virt-manager, OVMF/UEFI, swtpm, virtio, SPICE/virt-viewer
 - [ ] Verify kernel options/modules for KVM, VFIO, virtio, networking, and external storage
@@ -122,6 +130,7 @@ documented as post-boot/isolated-builder items rather than bundled in the image.
 - [ ] Implement managed isolated prefixes and `ai-compat` launcher/rollback; document GPU-passthrough VM isolation
 - [ ] Add C/C++, Rust, JS/TS, Python, Java, Kotlin, PHP, HTML/CSS, SQL/databases toolchains
 - [ ] Add Linux/BSD/Qubes/Debian/Gentoo build tooling: kernel headers/source, clang/llvm, sparse/coccinelle/checkpatch, debootstrap/sbuild/pbuilder/debhelper/devscripts, mock/rpmbuild, catalyst/Portage notes, bmake/QEMU BSD dev notes
+- [x] Integrate official optional repository profiles (`ai-repo`, GUI/TUI/CLI) with documented provenance/risk, confirmation rules, signed sources/key, checksum verification, container wrappers, and offline tests
 - [ ] Keep Qubes/build tooling in isolated builder VM/containers; no dom0 packages on live image
 - [ ] Add Android SDK, NDK, platform tools, and virtual Android emulator
 - [ ] Add Apple cross-platform development notes and `ai-remote` integration steps

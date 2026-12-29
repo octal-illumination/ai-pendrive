@@ -1,0 +1,148 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Manage optional software repositories integrated in the AI pendrive image.
+set -euo pipefail
+# shellcheck source=/dev/null
+. "${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "${AI_REPO_COMMON:-/usr/lib/ai-pendrive/repo-common.sh}"
+
+ORIG_ARGS=("$@")
+ACTION="${1:-list}"
+[[ $# -gt 0 ]] && shift
+ROOT_PREFIX="$AI_REPO_ROOT"
+
+if [[ "$ACTION" =~ ^(enable|disable)$ && "$(id -u)" -ne 0 && -z "$ROOT_PREFIX" ]]; then
+  exec sudo -E "$0" "${ORIG_ARGS[@]}"
+fi
+usage() {
+  cat <<'USAGE'
+Usage: ai-repo <command> [id] [--yes]
+Commands:
+  list                 List repositories, effective states, risk and descriptions
+  show <id>            Show source, trust root, risks and state of one repository
+  status [id]          Same as list, or show <id>
+  enable <id> [--yes]  Enable repository (high/medium risk requires confirmation)
+  disable <id>         Disable repository (installed packages/files are not removed)
+USAGE
+}
+enable_apt() {
+  local id="$1" key="${SIGNED_BY:-}" src
+  [[ -n "${URI:-}" && -n "${SUITE:-}" && -n "${COMPONENTS:-}" && -n "$key" ]] || ai_die "incomplete apt config: $id"
+  [[ -r "$ROOT_PREFIX$key" ]] || ai_die "missing keyring $key in image root"
+  mkdir -p "$AI_REPO_APT_DIR"
+  src="$(ai_repo_apt_file "$id")"
+  cat > "$src" <<EOF
+Types: deb
+URIs: $URI
+Suites: $SUITE
+Components: $COMPONENTS
+Signed-By: $key
+EOF
+  chmod 644 "$src"
+  ai_repo_write_state "$id" enabled
+  ai_log "repository enabled: $id ($URI $SUITE)"
+  if [[ "${AI_REPO_NO_UPDATE:-0}" != "1" ]] && ai_have apt-get; then
+    apt-get update -qq || ai_die "apt-get update failed after enabling $id"
+  fi
+}
+enable_sdk() {
+  local id="$1" root tmp tool
+  [[ -n "${URL:-}" && -n "${SHA1:-}" && -n "${SDK_ROOT:-}" ]] || ai_die "incomplete sdk config: $id"
+  for tool in curl unzip sha1sum; do
+    ai_have "$tool" || ai_die "missing required command: $tool"
+  done
+  ai_have java || ai_log "warning: java not found; install default-jdk for sdkmanager"
+  root="${ROOT_PREFIX}${SDK_ROOT}"
+  mkdir -p "$root" "$ROOT_PREFIX/usr/local/bin" "$ROOT_PREFIX/etc/profile.d"
+  tmp="$(mktemp -d)"
+  curl -fsSL --retry 3 -o "$tmp/cmdline-tools.zip" "$URL"
+  printf '%s  %s\n' "$SHA1" "$tmp/cmdline-tools.zip" | sha1sum -c - >/dev/null || ai_die "SDK cmdline-tools SHA-1 mismatch"
+  unzip -q "$tmp/cmdline-tools.zip" -d "$tmp/unpacked"
+  rm -rf -- "$root/cmdline-tools/latest"
+  mkdir -p "$root/cmdline-tools"
+  mv "$tmp/unpacked/cmdline-tools" "$root/cmdline-tools/latest"
+  chmod +x "$root/cmdline-tools/latest/bin/"* 2>/dev/null || true
+  for tool in sdkmanager avdmanager; do
+    if [[ -e "$root/cmdline-tools/latest/bin/$tool" ]]; then
+      ln -sf "$root/cmdline-tools/latest/bin/$tool" "$ROOT_PREFIX/usr/local/bin/$tool"
+    fi
+  done
+  cat > "$ROOT_PREFIX/etc/profile.d/ai-android-sdk.sh" <<EOF
+export ANDROID_HOME="$SDK_ROOT"
+export ANDROID_SDK_ROOT="$SDK_ROOT"
+export PATH="$SDK_ROOT/cmdline-tools/latest/bin:$SDK_ROOT/platform-tools:\$PATH"
+EOF
+  rm -rf -- "$tmp"
+  ai_repo_write_state "$id" enabled
+  ai_log "Android cmdline-tools installed: $SDK_ROOT (run: sdkmanager --licenses)"
+}
+enable_container() {
+  ai_have podman || ai_log "warning: podman not found; install podman before first use"
+  ai_repo_write_state "$1" enabled
+  ai_log "repository enabled: $1 (local container image builds on first use)"
+}
+cmd_enable() {
+  local id="${1:-}" confirm=0 answer
+  [[ -n "$id" ]] || ai_die "usage: ai-repo enable <id> [--yes]"
+  shift || true
+  if [[ "${1:-}" == "--yes" ]]; then confirm=1; fi
+  ai_repo_load "$id"
+  if [[ "$RISK_LEVEL" != "low" && "$confirm" -eq 0 ]]; then
+    printf 'Repository: %s\nRisk (%s): %s\n' "$id" "$RISK_LEVEL" "$RISK" >&2
+    if [[ -t 0 ]]; then
+      read -r -p "Type yes to enable $id: " answer
+      [[ "$answer" == "yes" ]] || ai_die "aborted"
+    else
+      ai_die "confirmation required: ai-repo enable $id --yes"
+    fi
+  fi
+  case "$KIND" in
+    apt) enable_apt "$id" ;;
+    sdk) enable_sdk "$id" ;;
+    container) enable_container "$id" ;;
+    builtin) ai_repo_write_state "$id" enabled; ai_log "repository enabled: $id" ;;
+    *) ai_die "unsupported repository kind: $KIND" ;;
+  esac
+}
+cmd_disable() {
+  local id="${1:-}"
+  [[ -n "$id" ]] || ai_die "usage: ai-repo disable <id>"
+  ai_repo_load "$id"
+  case "$KIND" in
+    apt) rm -f "$(ai_repo_apt_file "$id")" ;;
+    sdk)
+      rm -f "$ROOT_PREFIX/etc/profile.d/ai-android-sdk.sh"
+      rm -f "$ROOT_PREFIX/usr/local/bin/sdkmanager" "$ROOT_PREFIX/usr/local/bin/avdmanager"
+      ai_log "SDK files remain under $SDK_ROOT; remove them manually if desired"
+      ;;
+    builtin|container) ;;
+    *) ai_die "unsupported repository kind: $KIND" ;;
+  esac
+  ai_repo_write_state "$id" disabled
+  ai_log "repository disabled: $id (packages and installed files are not removed)"
+}
+cmd_list() {
+  local id
+  printf '%-18s %-10s %-9s %-7s %s\n' "ID" "KIND" "STATE" "RISK" "DESCRIPTION"
+  while IFS= read -r id; do
+    ai_repo_load "$id"
+    printf '%-18s %-10s %-9s %-7s %s\n' "$ID" "$KIND" "$(ai_repo_state "$id")" "$RISK_LEVEL" "$DESCRIPTION"
+  done < <(ai_repo_ids)
+}
+cmd_show() {
+  local id="${1:-}"
+  [[ -n "$id" ]] || ai_die "usage: ai-repo show <id>"
+  ai_repo_load "$id"
+  printf 'ID: %s\nKind: %s\nState: %s\nRisk: %s\nDescription: %s\nWhy: %s\nRisk detail: %s\nSource: %s\n' \
+    "$ID" "$KIND" "$(ai_repo_state "$id")" "$RISK_LEVEL" "$DESCRIPTION" "$WHY" "$RISK" "$SOURCE"
+}
+case "$ACTION" in
+  list) cmd_list ;;
+  status) if [[ -n "${1:-}" ]]; then cmd_show "${1:-}"; else cmd_list; fi ;;
+  show) cmd_show "${1:-}" ;;
+  enable) cmd_enable "$@" ;;
+  disable) cmd_disable "$@" ;;
+  -h|--help|help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

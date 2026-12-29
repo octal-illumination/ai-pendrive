@@ -78,7 +78,7 @@ purely AI-generated.</p>
 secure-by-default boot, encrypted Btrfs persistence, fail-closed
 per-egress networking, GUI-first control with TUI fallback, universal
 storage, Pi/OpenCode runtimes, browsers, dev toolchains, portable
-VMs/Android/SDK, Windows compatibility, and Linux/BSD/ Debian/RPM build
+VMs/Android/SDK, Windows compatibility, and Linux/BSD/Debian/RPM build
 tooling. Platform: Debian GNU/Linux x86_64; public GitHub repo.</p>
 <h2 id="key-file-map">2. Key File Map</h2>
 <table>
@@ -98,30 +98,30 @@ tooling. Platform: Debian GNU/Linux x86_64; public GitHub repo.</p>
 <tr class="odd">
 <td><code>ARCHITECTURE.md</code></td>
 <td>Design: components, boot/signing, release, storage, egress/DNS,
-runtime, apps, VMs, helper status</td>
-<td style="text-align: right;">1060</td>
+runtime, apps, VMs, optional repos, helper status</td>
+<td style="text-align: right;">1181</td>
 </tr>
 <tr class="even">
 <td><code>SPECIFICATION.md</code></td>
 <td>Requirements, decisions, upstream rules, standards, gates, lessons
-(LL-001..LL-028)</td>
-<td style="text-align: right;">545</td>
+(LL-001..LL-029)</td>
+<td style="text-align: right;">598</td>
 </tr>
 <tr class="odd">
 <td><code>HANDBOOK.md</code></td>
 <td>Current/planned user/developer interface,
-build/release/storage/virtualization guidance</td>
-<td style="text-align: right;">500</td>
+build/release/storage/virtualization/repo guidance</td>
+<td style="text-align: right;">592</td>
 </tr>
 <tr class="even">
 <td><code>TOOLS-AND-APPLICATIONS.md</code></td>
-<td>Categorized planned GUI/TUI app and tool catalog</td>
-<td style="text-align: right;">221</td>
+<td>Categorized planned/current GUI/TUI app and tool catalog</td>
+<td style="text-align: right;">222</td>
 </tr>
 <tr class="odd">
 <td><code>ROADMAP.md</code></td>
 <td>Implementation phases, completion criteria, acceptance gates</td>
-<td style="text-align: right;">175</td>
+<td style="text-align: right;">191</td>
 </tr>
 <tr class="even">
 <td><code>build-env/</code>, <code>config/apt/apt.conf</code></td>
@@ -133,8 +133,8 @@ override</td>
 <td><code>scripts/build/run-in-build-env.sh</code>,
 <code>build-rootfs.sh</code></td>
 <td>Pinned container wrapper; live-build rootfs/core builder + shared
-profile layer append</td>
-<td style="text-align: right;">47 / 74</td>
+profile append + Hyprland backports flag</td>
+<td style="text-align: right;">47 / 78</td>
 </tr>
 <tr class="even">
 <td><code>scripts/build/assemble-iso.sh</code>,
@@ -154,14 +154,44 @@ sysctl/NM/DNS/lightdm/sudoers/units/autostart</td>
 <tr class="even">
 <td><code>config/hooks/live/0100-ai-defaults.hook.chroot</code></td>
 <td>Build hook: fish default/config, user groups, sudoers mode, service
-enable/disable</td>
-<td style="text-align: right;">35</td>
+enable/disable, strip build-only backports, extract checkpatch
+helpers</td>
+<td style="text-align: right;">48</td>
 </tr>
 <tr class="odd">
+<td><code>config/includes.chroot/usr/share/ai-pendrive/repos/</code></td>
+<td>Optional repo profiles/README/Containerfiles: Debian backports,
+Qubes domU, Google Android SDK, Fedora mock, Gentoo catalyst,
+kernel-checkpatch</td>
+<td style="text-align: right;">9 files</td>
+</tr>
+<tr class="even">
+<td><code>config/includes.chroot/usr/lib/ai-pendrive/repo-common.sh</code>,
+<code>usr/local/bin/{ai-repo,ai-checkpatch,ai-mock,ai-catalyst}</code></td>
+<td>Optional repo manager (<code>list/show/status/enable/disable</code>,
+state/signed apt sources, risk confirmation), checkpatch wrapper, Fedora
+mock/Gentoo Catalyst Podman wrappers</td>
+<td style="text-align: right;">51 / 148 / 15 / 21 / 21</td>
+</tr>
+<tr class="odd">
+<td><code>config/includes.chroot/usr/share/keyrings/ai-qubes-os.gpg</code>,
+<code>etc/apt/sources.list.d/ai-repo-debian-backports.sources</code></td>
+<td>Official Qubes OS 4.3 domU signing key (dearmored, fingerprint
+<code>1B49..C804</code>); default official Debian backports source</td>
+<td style="text-align: right;">key + 7 lines</td>
+</tr>
+<tr class="even">
 <td><code>profiles/shared/{virtualization,live-build-tooling,android-dev}.list.chroot</code></td>
 <td>Shared layers appended to non-core profiles
-(QEMU/KVM/libvirt/OVMF/swtpm/SPICE, build tooling, Android SDK)</td>
-<td style="text-align: right;">59 / 50 / 21</td>
+(QEMU/KVM/libvirt/OVMF/swtpm/SPICE + container tools, build tooling +
+perl, Android SDK)</td>
+<td style="text-align: right;">69 / 51 / 21</td>
+</tr>
+<tr class="odd">
+<td><code>profiles/desktop-hyprland/packages.list.chroot</code></td>
+<td>Hyprland profile (official Debian backports via
+<code>--backports true</code>); includes portal/paper/xwayland</td>
+<td style="text-align: right;">12</td>
 </tr>
 <tr class="even">
 <td><code>profiles/desktop-xfce/packages.list.chroot</code></td>
@@ -170,46 +200,42 @@ snapshot-validated)</td>
 <td style="text-align: right;">175</td>
 </tr>
 <tr class="odd">
-<td><code>config/signing/</code>, <code>config/mok/</code></td>
-<td>Public MOK cert/der, Ed25519 release pubkey, manifest/README;
-enrollment text</td>
-<td style="text-align: right;">public only</td>
+<td><code>config/signing/</code>, <code>config/mok/</code>,
+<code>secrets/</code></td>
+<td>Public MOK cert/der, Ed25519 release pubkey, manifest/enrollment
+text; gitignored local private keys/passphrases</td>
+<td style="text-align: right;">public / local only</td>
 </tr>
 <tr class="even">
-<td><code>secrets/</code></td>
-<td>Gitignored local private keys and generated passphrases</td>
-<td style="text-align: right;">local only</td>
-</tr>
-<tr class="odd">
 <td><code>config/chooser/applications.{html,csv,xlsx}</code></td>
 <td>Interactive catalog and machine/spreadsheet chooser assets</td>
 <td style="text-align: right;">generated</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>.github/workflows/</code></td>
 <td>CI (shell/python/secret/offline tests), core/profile builds, release
 assembly, hosted QEMU smoke</td>
 <td style="text-align: right;">5 workflows</td>
 </tr>
-<tr class="odd">
-<td><code>testbed/test-*.sh</code>, <code>testbed/*.py</code></td>
-<td>Offline tests (phase1, assemble, runtime) and QEMU direct/UEFI smoke
-harnesses</td>
-<td style="text-align: right;">128 / 129 / 101 / ~360</td>
-</tr>
 <tr class="even">
+<td><code>testbed/test-*.sh</code>, <code>testbed/*.py</code></td>
+<td>Offline tests (phase1, assemble, runtime, repo-tools) and QEMU
+direct/UEFI smoke harnesses</td>
+<td style="text-align: right;">128 / 129 / 101 / 143 / ~360</td>
+</tr>
+<tr class="odd">
 <td><code>scripts/fetch-image.sh</code>,
 <code>scripts/fetch-stream-repo.sh</code></td>
 <td>Fetch/verify/reassemble or stream-verify GitHub release assets</td>
 <td style="text-align: right;">220</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>assets/wallpapers/default.svg</code>,
 <code>README.md</code></td>
 <td>Shared wallpaper folder consumed by all desktop/WM profiles</td>
 <td style="text-align: right;">live</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>runtime/</code>, <code>providers/</code>, <code>auto/</code>,
 <code>docs/research/</code></td>
 <td>Target-layout scaffolds (current helpers live under
@@ -220,7 +246,7 @@ harnesses</td>
 </table>
 <h2 id="architecture-summary">3. Architecture Summary</h2>
 <p>Debian 13 live USB. Boot includes injected GRUB modes
-(Ephemeral/Persistent/ Snapshot/Rescue/Wipe) and IPv6/MAC overrides;
+(Ephemeral/Persistent/Snapshot/Rescue/Wipe) and IPv6/MAC overrides;
 <code>ai-boot-setup</code> writes
 <code>/run/ai-pendrive/boot.env</code>, enforces IPv6 deny-by-default
 sysctls, and sets NetworkManager MAC policy; static defaults ship in
@@ -229,11 +255,17 @@ authenticated integrity + Btrfs (<code>ai-persistence</code> and
 <code>make-persistence.sh</code>); dm-verity sidecars/MOK signing stay
 optional for local signed builds. Runtime helpers implement vault, DNS,
 direct/airgap/Tor/VPN egress wrappers, run/browser, mount, wallpaper,
-chooser, control, shells, VM and compat wrappers. Non-core profiles
-layer QEMU/KVM/libvirt/OVMF/swtpm/SPICE;
+chooser, control, shells, VM and compat wrappers, plus
+<code>ai-repo</code> optional repository manager and
+<code>ai-checkpatch</code>/<code>ai-mock</code>/<code>ai-catalyst</code>
+wrappers. Non-core profiles layer QEMU/KVM/libvirt/OVMF/swtpm/SPICE plus
+Podman/Distrobox/Buildah;
 <code>dev</code>/<code>android</code>/<code>desktop-*</code> add build
-tooling and Android SDK. See <code>ARCHITECTURE.md</code> and
-<code>TOOLS-AND-APPLICATIONS.md</code>. ## 4. Database / Data Layer</p>
+tooling and Android SDK; <code>desktop-hyprland</code> builds with
+official Debian <code>trixie-backports</code>. See
+<code>ARCHITECTURE.md</code> Section 10.5 and
+<code>TOOLS-AND-APPLICATIONS.md</code>.</p>
+<h2 id="database-data-layer">4. Database / Data Layer</h2>
 <p>No application database. Persistence is LUKS2 + Btrfs
 (<code>@</code>, <code>@home</code>, <code>@state</code>,
 <code>@snapshots</code>; formatter and runtime helper exist, full ISO
@@ -252,14 +284,22 @@ Published ISO predates current runtime helpers and virtualization
 layers.</li>
 <li>Build env: <code>build-env/</code> pinned Debian snapshot
 <code>20261227T000000Z</code>, pinned base digest; shared container
-wrapper. All core/desktop/shared package names were validated against
-the pinned snapshot <code>Packages</code> indices (except currently
-unavailable <code>hyprland</code> in desktop-hyprland skeleton).</li>
-<li>Latest pushed commit <code>52f3b69</code>; Phase 1 helpers commit
-<code>7b2d211</code>; CI run <code>52387578682</code> passed. Local
-commit on main (not pushed): runtime helper suite, boot menu injection,
-shared virtualization/build/Android profile layers, <code>ai-vm</code>
-enhancements, docs/HTML/log updates; CI not yet run for it.</li>
+wrapper. Core/desktop/shared package names were validated against the
+pinned snapshot <code>Packages</code> indices; <code>hyprland</code>
+<code>0.55.2+ds-1~bpo13+1</code>,
+<code>xdg-desktop-portal-hyprland</code>, and <code>hyprpaper</code> are
+present in the snapshot’s <code>trixie-backports</code> suite and
+<code>desktop-hyprland</code> now passes <code>--backports true</code>.
+Optional official repositories are integrated via <code>ai-repo</code>
+profiles: Debian backports + kernel-checkpatch enabled by default; Qubes
+OS 4.3 domU, Google Android cmdline-tools, Fedora 44 mock, and Gentoo
+stage3 Catalyst disabled by default with explicit risk
+confirmation.</li>
+<li>Remote <code>origin/main</code> at <code>52f3b69</code>; local
+commits <code>3df35e9</code> (runtime helpers/boot menu/shared
+virtualization+Android layers), <code>fcb84c4</code> (build-env log
+sync), and current <code>ai-repo</code>/repo-integration/docs/tests
+commit are local and pending push + CI.</li>
 <li>Releases publish direct &lt;=1900 MiB else chunks; local-only
 signing with <code>secrets/</code> backup to
 <code>gdrive-crypt:ai-pendrive/credentials/</code>.</li>
@@ -276,27 +316,46 @@ audits.</li>
 assembly wiring + offline tests; boot-menu injection +
 <code>ai-boot-setup</code>.</li>
 <li>Runtime helpers: <code>ai-vault</code>, <code>ai-dns</code>,
-<code>ai-run</code>, <code>ai-net</code> (direct/airgap/tor/ vpn
+<code>ai-run</code>, <code>ai-net</code> (direct/airgap/tor/vpn
 minimal), <code>ai-mount</code>, <code>ai-wallpaper</code>,
-<code>ai-chooser</code>, <code>ai-control</code> Zenity/ TUI subset,
-<code>ai-tray</code>, <code>ai-shell</code>,
-<code>ai-persistence</code>, <code>ai-stick</code>,
-<code>ai-boot-setup</code>, <code>ai-firstboot</code>,
-<code>ai-agent</code>, <code>ai-app</code>, <code>ai-browser</code>,
-<code>ai-share</code>, <code>ai-compat</code>, <code>ai-vm</code>
-(check/list/start/stop/manager/create/android),
-<code>ai-remote</code>.</li>
+<code>ai-chooser</code>, <code>ai-control</code> Zenity/TUI subset
+(incl. software repositories), <code>ai-tray</code>,
+<code>ai-shell</code>, <code>ai-persistence</code>,
+<code>ai-stick</code>, <code>ai-boot-setup</code>,
+<code>ai-firstboot</code>, <code>ai-agent</code>, <code>ai-app</code>,
+<code>ai-browser</code>, <code>ai-share</code>, <code>ai-compat</code>,
+<code>ai-vm</code> (check/list/start/stop/manager/create/android
+searching <code>/opt/ai/tools/android-sdk</code>),
+<code>ai-remote</code>, <code>ai-repo</code>
+(list/show/status/enable/disable with risk confirmation),
+<code>ai-checkpatch</code>, <code>ai-mock</code>,
+<code>ai-catalyst</code>.</li>
+<li>Optional repositories: official Debian <code>trixie-backports</code>
+enabled by default (Hyprland + matching libhypr*,
+<code>desktop-hyprland --backports true</code>); builtin checkpatch
+extracted at build from Debian <code>linux-source</code>;
+disabled-by-default Qubes OS 4.3 domU apt repo (official key
+<code>ai-qubes-os.gpg</code>, fingerprint
+<code>1B496066C096FE93D4CF0A6E720415900AB8C804</code>), Google Android
+cmdline-tools (SHA-1 pinned), Fedora mock container, and Gentoo Catalyst
+container; repo README prints provenance/risks; enabling never installs
+packages; high/medium risk requires confirmation; disabling keeps
+packages/files.</li>
 <li>Snapshot-validated package layers: full desktop-xfce (incl. Xfce,
 apps, virtualization, build/Android tooling); shared virtualization for
-all non-core profiles; shared build/Android for dev/android/desktop-*;
-hook configures fish default, user groups, sudoers, service
-enable/disable.</li>
+all non-core profiles
+(incl. podman/buildah/skopeo/distrobox/bubblewrap/slirp4netns/rootlesskit/fuse-overlayfs/uidmap/catatonit);
+shared build/Android for dev/android/desktop-* (perl added for
+checkpatch); hook configures fish default, user groups, sudoers, service
+enable/disable, strips build-only backports entries, extracts
+checkpatch. <code>desktop-hyprland</code> uses official Debian
+backports.</li>
 <li>QEMU smoke: direct serial checks expanded (boot state, IPv6/DNS,
 airgap, LUKS2/Btrfs format/unlock/lock, profile package checks,
 virtualization/Android) and UEFI OCR; hosted runner KVM is required for
-acceptance. Offline helper tests: <code>test-phase1-helpers.sh</code>,
-<code>test-assemble-iso.sh</code>, <code>test-runtime-helpers.sh</code>
-(wired into CI).</li>
+acceptance. Offline tests: <code>test-phase1-helpers.sh</code>,
+<code>test-assemble-iso.sh</code>, <code>test-runtime-helpers.sh</code>,
+<code>test-repo-tools.sh</code> (wired into CI).</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
@@ -311,15 +370,16 @@ conditional <code>NODE_OPTIONS</code>, file-manager click/right-click
 mount integration, <code>ai-stick</code> verify/backup, Tailscale
 install/manual start.</li>
 <li>Phase 3 egress: nftables/kill-switch namespaces,
-Proton/Riseup/WARP/Tor-over- VPN/VPN-over-Tor, provider DNS, leak-test
+Proton/Riseup/WARP/Tor-over-VPN/VPN-over-Tor, provider DNS, leak-test
 QEMU validation.</li>
 <li>Phase 4 desktop/GUI/tray/context menus, full chooser application,
 remaining apps/browsers/comms/remote desktop, per-egress browser
 isolation validation.</li>
 <li>Phase 5 remaining: full <code>ai-vm</code> guest
-lifecycle/storage/GPU passthrough, NDK/AVD/emulator images (post-boot
-via Google SDK), Qubes builder notes, Gentoo catalyst/Portage notes,
-sample ecosystem builds.</li>
+lifecycle/storage/GPU passthrough, post-enable Google SDK license
+acceptance + explicit NDK/AVD/emulator/system image installs, Qubes
+template/builder VM validation, Fedora mock/Gentoo Catalyst sample
+builds, and sample ecosystem builds.</li>
 <li>Phase 6 QEMU/leak/build gates and hardware validation.</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
@@ -330,12 +390,15 @@ hardware-validated.</li>
 <li>Signed Secure Boot path wired in scripts but not built/booted
 end-to-end; no UKI creation yet; injected boot menu/overrides are not
 signed/enforced; hosted releases omit signatures/enforcement.</li>
-<li>Debian trixie snapshot lacks <code>hyprland</code> (desktop-hyprland
-skeleton currently unbuildable), Qubes packages (use isolated Qubes
-builder VM/container), and Android Emulator/NDK/modern platform images
-(install post-boot via Android Studio/<code>sdkmanager</code>);
-<code>mock</code>, <code>checkpatch</code>, <code>catalyst</code> also
-absent (documented isolated-builder procedures).</li>
+<li>Pinned trixie snapshot main lacks Hyprland, Qubes packages, Google
+Android Emulator/NDK/platforms, <code>mock</code>,
+<code>catalyst</code>, and <code>checkpatch</code> package. New
+<code>ai-repo</code> profiles integrate official sources (backports +
+checkpatch enabled; Qubes domU/Google SDK/Fedora mock/Gentoo Catalyst
+disabled with confirmations) but the latest ISO with these layers has
+not yet been built/booted/CI-tested; runtime network availability,
+Google license acceptance, large downloads, and isolated VM use for
+untrusted RPM/Gentoo builds remain operational caveats.</li>
 <li>Runtime helpers are minimal/partial: <code>ai-net</code> lacks
 nftables/kill-switch and full providers; <code>ai-vault</code> lacks
 auto-lock; <code>ai-control</code> lacks full pages/SNI tray/context
@@ -361,7 +424,9 @@ run <code>52191057618</code>).</li>
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-29T05:05:00+05:30 — build agent (runtime helpers, boot menu,
-shared virtualization/build/Android layers, ai-vm, docs/tests)</p>
+<p>2026-12-29T06:15:00+05:30 — build agent (optional repository
+profiles: Debian backports/Hyprland, Qubes domU key+repo, Google Android
+SDK, Fedora mock, Gentoo catalyst, checkpatch wrapper, ai-control
+GUI/TUI, tests/docs)</p>
 </body>
 </html>

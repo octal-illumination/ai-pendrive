@@ -276,11 +276,21 @@ VMs, Windows Compatibility, and Development</h2>
 <p>Shared layers now install QEMU/KVM (x86/ARM/RISC-V),
 libvirt/virt-manager/ virtinst/virt-viewer, OVMF/OVMF-IA32, swtpm-tools,
 SPICE, libguestfs-tools, Linux/Debian/RPM build tooling, and Android
-SDK/build tools. Debian trixie snapshot lacks the proprietary Android
-Emulator/NDK/modern platform images, Qubes packages,
-<code>hyprland</code>, <code>mock</code>, <code>checkpatch</code>, and
-Gentoo catalyst; those are documented as post-boot/isolated-builder
-items rather than bundled in the image.</p>
+SDK/build tools. The pinned trixie snapshot main lacks Hyprland, Qubes
+packages, Google Android Emulator/NDK/ platform images,
+<code>mock</code>, <code>catalyst</code>, and the
+<code>checkpatch</code> package. <code>ai-repo</code> now integrates
+official optional sources with documented trust/risk: Debian
+<code>trixie-backports</code> enabled by default (Hyprland/libraries;
+<code>desktop-hyprland</code> passes <code>--backports true</code>),
+builtin <code>kernel-checkpatch</code> extracted from
+<code>linux-source</code> (enabled), and disabled-by-default profiles
+for Qubes OS 4.3 domU repo (official bundled key, template/builder VM
+only), Google Android cmdline-tools (SHA-1 pinned, license + explicit
+sdkmanager installs), Fedora 44 <code>mock</code> Podman container, and
+Gentoo stage3 Catalyst Podman container. Enabling a profile only
+configures trust/source or wrappers; packages/tools remain explicit user
+actions.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" />Install/configure
 QEMU/KVM, libvirt, virt-manager, OVMF/UEFI, swtpm, virtio,
@@ -308,6 +318,11 @@ build tooling: kernel headers/source, clang/llvm,
 sparse/coccinelle/checkpatch,
 debootstrap/sbuild/pbuilder/debhelper/devscripts, mock/rpmbuild,
 catalyst/Portage notes, bmake/QEMU BSD dev notes</label></li>
+<li><label><input type="checkbox" checked="" />Integrate official
+optional repository profiles (<code>ai-repo</code>, GUI/TUI/CLI) with
+documented provenance/risk, confirmation rules, signed sources/key,
+checksum verification, container wrappers, and offline
+tests</label></li>
 <li><label><input type="checkbox" />Keep Qubes/build tooling in isolated
 builder VM/containers; no dom0 packages on live image</label></li>
 <li><label><input type="checkbox" />Add Android SDK, NDK, platform

@@ -57,3 +57,13 @@ cpu-checker
 vde2
 uml-utilities
 passt
+podman
+buildah
+skopeo
+distrobox
+bubblewrap
+slirp4netns
+rootlesskit
+fuse-overlayfs
+uidmap
+catatonit

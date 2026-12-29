@@ -5,10 +5,11 @@
 
 ## Purpose and Status
 
-This is the single planned inventory of all GUI and TUI applications and tools
-to be installed or offered in the portable AI workstation image. **Nothing in
-this catalog is installed yet**; the image build, runtime commands, and package
-lists are still to be implemented per `ROADMAP.md`. Use this Markdown file with
+This is the single planned/current inventory of all GUI and TUI applications
+and tools to be installed or offered in the portable AI workstation image. The
+image layers and runtime commands implement the subset shown as installed in
+`PROJECT_CONTEXT.md`; remaining entries follow `ROADMAP.md`. Use this Markdown
+file with
 any Markdown reader (`glow`, `mdcat`, `bat`, `less`, Zathura/Okular) or view the
 HTML sibling. The same catalog feeds the chooser in `config/chooser/`
 (`applications.html`, `applications.csv`, `applications.xlsx`).
@@ -165,20 +166,20 @@ editor. Irssi is intentionally **not** included; WeeChat is the IRC TUI.
 |---|---|---|
 | Core/kernel | build-essential, GCC, Clang/LLVM/LLD, linux-headers/source, gdb, lldb, strace, ltrace, perf, bpftrace, pahole, sparse, coccinelle, checkpatch, cmake, meson, ninja, pkg-config, git, quilt, patch, ccache | Shared build layer installed (clang/llvm/lld, headers/source, sparse, coccinelle, cmake, meson, ninja, gdb, strace, etc.); checkpatch script comes with linux-source; perf/bpftrace/ccache optional |
 | Debian | dpkg-dev, debhelper, devscripts, debootstrap, sbuild, pbuilder, lintian, piuparts | Shared build layer installed (debootstrap, mmdebstrap, pbuilder, cowbuilder, sbuild, schroot, devscripts, debhelper, quilt, lintian, live-build) |
-| RPM/Gentoo | rpmbuild, mock, rpmdevtools; catalyst, Portage/stage tooling docs | Shared layer installs rpm/rpm2cpio; `mock` and Gentoo catalyst/Portage are not in Debian trixie snapshot and remain isolated-builder docs |
-| Qubes | Qubes builder/Qubes-builder-v2 tooling in dedicated builder VM/container; no dom0 packages on live image | Documented/isolated; Debian snapshot has no Qubes packages — use dedicated Qubes builder VM/container on the Qubes host |
+| RPM/Gentoo | rpmbuild, mock, rpmdevtools; catalyst, Portage/stage tooling | Shared layer installs rpm/rpm2cpio; optional `ai-repo` profiles `fedora-mock` (official Fedora 44 `mock` in Podman, disabled by default) and `gentoo-catalyst` (official Gentoo stage3 + Catalyst in Podman, disabled by default) build local images on first use and isolate builds from the live system |
+| Qubes | Qubes builder/Qubes-builder-v2 tooling in dedicated builder VM/container; no dom0 packages on live image | Optional `ai-repo` profile `qubes-os` configures the official Qubes OS 4.3 Debian trixie domU repo with the bundled official signing key (fingerprint verified) but is disabled by default and requires explicit confirmation; use only in a dedicated Qubes template/builder VM, never install dom0 packages in the live image |
 | BSD | bmake, Clang/LLD, QEMU system emulation, BSD dev notes | Shared layer installs bmake/Clang/QEMU; isolated VMs/containers |
 | Languages | C/C++, Rust, Go, Node 24/pnpm/Bun, Python 3.13/uv/pipx, Ruby, PHP/Composer, Lua, Perl, R, .NET, Java Temurin 17/21, Kotlin, Gradle, HTML/CSS, SQL/PostgreSQL/MariaDB/SQLite/Redis | Installed planned (core+desktop-xfce baseline includes C/C++, Rust, Go, Node, Python, Java, Kotlin, Gradle, SQLite) |
-| Android | SDK command-line tools, platform-tools, build-tools, NDK, system images/AVD, emulator, repo, adb, fastboot, Android Studio optional | Shared android-dev layer installs Debian SDK meta/build-tools/platform-tools, adb/fastboot, aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin; emulator/NDK/modern API images require post-boot Google SDK manager/Android Studio; KVM preinstalled |
+| Android | SDK command-line tools, platform-tools, build-tools, NDK, system images/AVD, emulator, repo, adb, fastboot, Android Studio optional | Shared android-dev layer installs Debian SDK meta/build-tools/platform-tools, adb/fastboot, aapt/apksigner/zipalign/aidl/apktool, JDK, Gradle, Kotlin; optional `ai-repo` profile `google-android` installs official Google cmdline-tools with SHA-1 verification (disabled by default; license acceptance + explicit `sdkmanager` install of emulator/NDK/platforms/AVDs); `ai-vm android` finds `/opt/ai/tools/android-sdk`; KVM preinstalled |
 | Apple | Cross-build notes, `ai-remote` macOS/Tailscale helper | Docs/remote workflow; building/notarizing requires real Mac |
-| Containers | Podman, Buildah, Skopeo, Distrobox, bubblewrap, slirp4netns, libvirt/QEMU/virt-manager | Installed planned |
+| Containers | Podman, Buildah, Skopeo, Distrobox, bubblewrap, slirp4netns, libvirt/QEMU/virt-manager; `ai-repo` container profiles | Shared virtualization layer installs Podman/Buildah/Skopeo/Distrobox/bubblewrap/slirp4netns/rootlesskit/fuse-overlayfs/uidmap/catatonit for all non-core profiles; `ai-mock`/`ai-catalyst` run official Fedora/Gentoo builder images |
 
 ## 15. Shell, Desktop, Terminal and System Utilities
 
 | Surface | Tool | Status / Notes |
 |---|---|---|
 | Shell | fish (default profile), bash (fallback/rescue), less, vim | Installed |
-| Desktops | Xfce (default/no-GPU), KDE Plasma Wayland, Sway, Hyprland | Installed profiles; research-backed final default/theme in chooser phase |
+| Desktops | Xfce (default/no-GPU), KDE Plasma Wayland, Sway, Hyprland | Installed profiles; Hyprland resolved from official Debian `trixie-backports` (`--backports true` for desktop-hyprland); research-backed final default/theme in chooser phase |
 | Window modes | Free (default KDE-like floating/snapping), Floating, Tiled, WM-specific layouts | Installed helpers; switch via tray/context menu/hotkeys |
 | Terminals | Konsole, Xfce Terminal, foot, Alacritty, WezTerm | Installed/chooser |
 | Tray/menu | `ai-tray` SNI/AppIndicator, Whisker/Kickoff/Wofi/fuzzel/Waybar integration | Installed planned |

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Run Linux kernel checkpatch.pl extracted from official Debian linux-source.
+set -euo pipefail
+
+# shellcheck source=/dev/null
+. "${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "${AI_REPO_COMMON:-/usr/lib/ai-pendrive/repo-common.sh}"
+
+ai_repo_load "kernel-checkpatch"
+[[ "$(ai_repo_state kernel-checkpatch)" == "enabled" ]] || ai_die "kernel-checkpatch is disabled (enable: sudo ai-repo enable kernel-checkpatch)"
+dir="${AI_CHECKPATCH_DIR:-/usr/local/share/ai-pendrive/checkpatch}"
+[[ -r "$dir/checkpatch.pl" ]] || ai_die "checkpatch.pl not found in $dir; rebuild image or reinstall linux-source"
+exec perl "$dir/checkpatch.pl" --no-tree "$@"
