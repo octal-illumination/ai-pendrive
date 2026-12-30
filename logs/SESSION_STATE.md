@@ -4,7 +4,7 @@
 2026-12-30T13:55:38+05:30
 
 ## 2. Current Objective
-Commit/push signed IPv6/MAC boot override enforcement, verify CI, then continue remaining Roadmap work pending consent.
+Signed IPv6/MAC boot overrides committed/pushed as `0dabaae` with CI green (`52712492462`); continue remaining Roadmap work pending consent.
 
 ## 3. Discovered Facts
 - Working tree had uncommitted signed-override changes across assembly, rootfs build, runtime helpers, boot setup, and tests; all six offline suites passed.
@@ -31,8 +31,7 @@ Commit/push signed IPv6/MAC boot override enforcement, verify CI, then continue 
 - None for offline changes. Physical hardware / destructive actions require explicit user consent.
 
 ## 7. Pending Work
-1. Commit and push changes, verify GitHub Actions CI.
-2. Remaining Phase 1: partitioning/LUKS persistence ISO integration, signed UEFI GRUB/UKI chain + MOK enrollment, full boot-mode QEMU validation, live-build/verify/write-usb end-to-end.
+1. Remaining Phase 1: partitioning/LUKS persistence ISO integration, signed UEFI GRUB/UKI chain + MOK enrollment, full boot-mode QEMU validation, live-build/verify/write-usb end-to-end.
 3. Phases 2-6 remain pending per ROADMAP.
 
 ## 8. Full Context Dump

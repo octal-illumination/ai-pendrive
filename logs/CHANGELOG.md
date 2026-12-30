@@ -307,3 +307,6 @@
 - `config/includes.chroot/usr/local/bin/ai-boot-setup`: accepts IPv6/MAC overrides only when a valid `ai.sig.*` signature verifies against the embedded certificate; unsigned/mismatched overrides are ignored with warnings and fail closed.
 - Tests: `test-assemble-iso.sh` checks signed entries include `ai.sig.ipv6`/`ai.sig.mac` and unsigned builds omit signatures; `test-runtime-helpers.sh` covers valid signed overrides, unsigned rejection, and mismatched-signature rejection.
 - Updated `ROADMAP.md`, `ARCHITECTURE.md`, `HANDBOOK.md`, `PROJECT_CONTEXT.md`; all six offline suites and shell/Python validators passed.
+
+## 2026-12-30T14:05:23+05:30 — GitHub Actions CI green for signed boot overrides
+- Commit `0dabaae` passed GitHub Actions CI run `52712492462`. Next remaining Phase 1 items: signed UEFI GRUB/UKI chain and MOK enrollment end-to-end, persistence partition ISO integration, full boot-mode QEMU validation, and complete build-image/verify-release/write-usb flow.
