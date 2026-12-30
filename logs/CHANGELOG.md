@@ -326,3 +326,11 @@
 - Commit `d6f1e66` (Phase 1 signed UKI/verity/persistence pipeline) pushed to `origin main`; GitHub Actions CI run `52727202572` completed success.
 - Reconciled `PROJECT_CONTEXT.md` and `logs/SESSION_STATE.md` to remove stale Phase 1 pending statements, record the CI result, and state the remaining next step: explicit-consent cloud build + KVM QEMU smoke of the new pipeline.
 - Offline test suites, syntax checks, secret/path audits, and documentation HTML validation had already passed; no source behavior changed in this log-sync step.
+
+
+## 2026-12-30T17:31:28+05:30 — v0.2.3-desktop-xfce cloud build, signed release, and KVM smoke success
+- Dispatched `build-core` (run `52732534671`, success) and `build-profiles` for `desktop-xfce` (run `52732538602`, success) for version `0.2.3` via `repository_dispatch` on HEAD `3fd4858`; both component builds passed.
+- Assembled ISO via `assemble-release` run `52740162168` (success): `ai-pendrive-0.2.3-desktop-xfce-amd64.iso` split into 3 chunks; signed `SHA256SUMS` with project Ed25519 key, verified metadata locally, and published release `v0.2.3-desktop-xfce` (latest).
+- ISO size 5,951,598,592 B; SHA256 `8883bad59f72de44411a3e9e8e0090aa28e8f839d7e7b7990c9e7000818e88a4`.
+- Hosted KVM QEMU smoke run `52742146236` (mode `all`, `uefi_wait=420`) completed success: KVM acceleration confirmed; all 11 direct checks true; UEFI alive with 7 nonblank screenshots; OCR detected Debian Live XFCE desktop/chooser and AI Pendrive markers. Log saved to `logs/run/qemu-smoke-52742146236.log` (gitignored runtime log).
+- Updated `PROJECT_CONTEXT.md`, `ROADMAP.md`, and `HANDBOOK.md` to record the new smoke-validated image and distinguish hosted unsigned baseline from pending physical Secure Boot/MOK signed-hardware validation.

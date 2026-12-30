@@ -187,3 +187,9 @@
 ## 2026-12-30T15:56:13+05:30 — Phase 1 CI security-gate verification
 - GitHub Actions run `52727202572` passed on commit `d6f1e66`, including CI syntax/validation/secret audit and offline security test suites for signed UKI assembly, dm-verity root-hash enforcement, boot override fail-closed verification, persistence partitioning safety, and USB write confirmation/target checks.
 - No private signing keys or credentials were committed; local private material remains gitignored. Hosted builds remain unsigned baseline; physical Secure Boot/MOK and real USB writes were not performed.
+
+
+## 2026-12-30T17:31:28+05:30 — v0.2.3 hosted build/smoke security verification
+- Hosted KVM QEMU smoke `52742146236` passed on commit `3fd4858`: direct security checks all true (IPv6 denied by default, Quad9 DNS default, airgap namespace isolation, ephemeral boot state, LUKS2 authenticated integrity + Btrfs persistence, core tools/profile packages, lightdm enabled).
+- Release `v0.2.3-desktop-xfce` metadata `SHA256SUMS` was signed with the project Ed25519 key and verified locally; streaming fetch validated signed metadata and full ISO hash/size before smoke. Release is published public; private keys remain local/gitignored.
+- Hosted ISO is unsigned Secure Boot baseline (no private signing keys in CI) and reports reduced assurance; physical Secure Boot/MOK enrollment and real USB device writes were not performed.

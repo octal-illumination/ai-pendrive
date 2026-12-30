@@ -685,3 +685,80 @@
 - **Reason:** Regenerate the PROJECT_CONTEXT HTML sibling through the sanctioned generator, verify docs compliance, re-run tracked/history secret audits, and check whitespace/status after status reconciliation.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "logs: record Phase 1 CI success and reconcile pending state" && git push origin main`
 - **Reason:** Commit and push the CI/status reconciliation and log updates for audit continuity.
+
+## 2026-12-30T16:09:10+05:30
+- **Command:** `gh workflow run build-core.yml -f version=0.2.3` (failed) and `gh workflow run build-profiles.yml -f version=0.2.3 -f profile=desktop-xfce` (not reached)
+- **Reason:** First attempt to dispatch cloud builds; GitHub returned HTTP 403 because the local PAT lacks workflow-dispatch scope.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=$(tr -d '\r\n' < ~/.keys/github) && printf '{\"event_type\":\"build-core\",\"client_payload\":{\"version\":\"0.2.3\"}}' | gh api --method POST repos/octal-illumination/ai-pendrive/dispatches --input - && printf '{\"event_type\":\"build-profiles\",\"client_payload\":{\"version\":\"0.2.3\",\"profile\":\"desktop-xfce\"}}' | gh api --method POST repos/octal-illumination/ai-pendrive/dispatches --input - && sleep 3 && gh run list ...`
+- **Reason:** Dispatch build-core and desktop-xfce profile component builds for version 0.2.3 via repository_dispatch (supported by repo token); queued runs are 52732534671 (core) and 52732538602 (profiles). Also confirmed CI run 52731241842 on HEAD 3fd4858 passed.
+
+## 2026-12-30T16:18:55+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=$(tr -d '\r\n' < ~/.keys/github) && for i in ...; do gh run view 52732534671/52732538602 --json status,conclusion ...; sleep 25; done`
+- **Reason:** Poll the queued build-core and desktop-xfce profile builds until both complete or poll window ends.
+
+## 2026-12-30T16:29:48+05:30
+- **Command:** Polled runs 52732534671 and 52732538602 again with `gh run view --json status,conclusion`.
+- **Reason:** Continue monitoring the cloud component builds for version 0.2.3.
+
+## 2026-12-30T16:38:58+05:30
+- **Command:** Polled build-profiles run 52732538602 with `gh run view --json status,conclusion` until completion.
+- **Reason:** Continue monitoring the desktop-xfce profile component build for version 0.2.3; build-core run 52732534671 completed success.
+
+## 2026-12-30T16:48:12+05:30
+- **Command:** Inspected active step of run 52732538602 and polled until completion.
+- **Reason:** Confirm the desktop-xfce profile build was progressing and capture completion status.
+
+## 2026-12-30T16:55:30+05:30
+- **Command:** Polled run 52732538602 until completion (second 25s-interval poll window).
+- **Reason:** Continue monitoring the desktop-xfce profile component build for version 0.2.3.
+
+## 2026-12-30T16:56:03+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=$(tr -d '\r\n' < ~/.keys/github) && printf '{\"event_type\":\"assemble-release\",\"client_payload\":{\"version\":\"0.2.3\",\"profile\":\"desktop-xfce\"}}' | gh api --method POST repos/octal-illumination/ai-pendrive/dispatches --input - && sleep 3 && gh run list ...`
+- **Reason:** Dispatch ISO assembly for version 0.2.3 desktop-xfce after both component builds (52732534671 and 52732538602) completed success.
+
+## 2026-12-30T17:05:12+05:30
+- **Command:** Polled ISO assembly run 52740162168 with `gh run view --json status,conclusion` until completion.
+- **Reason:** Monitor the v0.2.3 desktop-xfce ISO assembly and release upload.
+
+## 2026-12-30T17:06:08+05:30
+- **Command:** Inspected active step and polled ISO assembly run 52740162168 until completion.
+- **Reason:** Monitor the v0.2.3 desktop-xfce ISO assembly and release upload.
+
+## 2026-12-30T17:06:43+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=$(tr -d '\r\n' < ~/.keys/github) && gh release view v0.2.3-desktop-xfce --json ... && grep -n ... scripts/fetch-image.sh`
+- **Reason:** Inspect newly published v0.2.3-desktop-xfce release assets and check whether streaming fetch requires signed metadata before smoke testing.
+
+## 2026-12-30T17:08:06+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=$(tr -d '\r\n' < ~/.keys/github) && bash scripts/ci/sign-published-release.sh v0.2.3-desktop-xfce --publish && tmp=$(mktemp -d) && gh release download ... && bash scripts/verify-release.sh --dir "$tmp" --meta-only && rm -rf "$tmp" && gh release view ...`
+- **Reason:** Sign the assembled release SHA256SUMS with the project Ed25519 key, publish the draft release for read-only smoke access, and verify metadata signature locally.
+
+## 2026-12-30T17:08:45+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=$(tr -d '\r\n' < ~/.keys/github) && printf '{\"event_type\":\"qemu-smoke\",\"client_payload\":{\"version\":\"0.2.3\",\"profile\":\"desktop-xfce\",\"mode\":\"all\",\"uefi_wait\":420}}' | gh api --method POST repos/octal-illumination/ai-pendrive/dispatches --input - && sleep 3 && gh run list ...`
+- **Reason:** Dispatch hosted KVM QEMU smoke test (mode all, UEFI wait 420s) for the signed/published v0.2.3 desktop-xfce ISO.
+
+## 2026-12-30T17:19:37+05:30
+- **Command:** Polled QEMU smoke run 52742146236 with `gh run view --json status,conclusion` until completion or poll window end.
+- **Reason:** Monitor the v0.2.3 desktop-xfce hosted KVM QEMU direct+UEFI smoke test.
+
+## 2026-12-30T17:21:39+05:30
+- **Command:** Inspected active step and polled QEMU smoke run 52742146236 until completion or poll window end.
+- **Reason:** Monitor the v0.2.3 desktop-xfce hosted KVM QEMU direct+UEFI smoke test.
+
+## 2026-12-30T17:25:37+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=$(tr -d '\r\n' < ~/.keys/github) && gh release download v0.2.3-desktop-xfce --pattern manifest.json --pattern SHA256SUMS --pattern SHA256SUMS.sig --dir "$tmp" && cat ... && rm -rf "$tmp" && grep ... v0.2.2 refs ...`
+- **Reason:** Capture v0.2.3 ISO manifest/hash/size for release documentation and locate stale references to the prior v0.2.2 validated image.
+
+
+## 2026-12-30T17:31:28+05:30
+- **Command:** \`cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=\$(tr -d '\r\n' < ~/.keys/github) && gh run view 52742146236 --json ... --jq ... && grep ... logs/run/qemu-smoke-52742146236.log && gh release view v0.2.3-desktop-xfce ...\`
+- **Reason:** Inspect completed smoke run details and release asset list; `gh release view --json isLatest` failed because that field is unsupported (smoke run itself succeeded).
+- **Command:** \`cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=\$(tr -d '\r\n' < ~/.keys/github) && gh release download v0.2.3-desktop-xfce --pattern manifest.json --pattern SHA256SUMS --pattern SHA256SUMS.sig --dir "\$tmp" && cat ... && grep ... v0.2.2 refs ...\`
+- **Reason:** Capture v0.2.3 manifest/hash/size and locate stale v0.2.2 status references before documentation reconciliation.
+- **Command:** \`sed -n ... HANDBOOK.md ROADMAP.md PROJECT_CONTEXT.md\`
+- **Reason:** Read status and pending sections before updating docs with successful v0.2.3 build and smoke results.
+
+## 2026-12-30T17:33:18+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh PROJECT_CONTEXT.md ROADMAP.md HANDBOOK.md && bash ~/Projects/scripts/generate-docs-html.sh --check . && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history && git diff --check && git status --short`
+- **Reason:** Regenerate HTML siblings for updated docs, verify docs compliance, re-run secret/path audits, and check diff cleanliness after recording v0.2.3 build/smoke results.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "logs: record v0.2.3 cloud build and KVM smoke success" && git push origin main`
+- **Reason:** Commit and push documentation/log reconciliation for successful v0.2.3 build, signed release, and KVM smoke validation.

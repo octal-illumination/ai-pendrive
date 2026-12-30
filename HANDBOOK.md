@@ -15,8 +15,9 @@ complete: assembly builds per-profile UKIs for the shim/GRUB/UEFI chain, signed
 local builds produce MOK-signed UKIs with embedded dm-verity root hashes and
 enforced root-hash signatures, `write-usb.sh` can append and format the LUKS2
 Btrfs persistence partition, and boot-mode/override behavior is covered by
-offline and assembly tests. `v0.2.2-desktop-xfce` remains the latest
-cloud-smoke-validated release until the next rebuild is published. Complete
+offline and assembly tests. `v0.2.3-desktop-xfce` is the latest
+cloud-smoke-validated release and validates the Phase 1 UKI/verity/persistence
+pipeline in a fresh hosted ISO (unsigned reduced-assurance baseline). Complete
 GUI/tray parity, later roadmap phases, and physical USB/firmware validation
 remain pending. Commands marked **(planned)** describe the full target
 interface; the implemented helper subset is listed below.
@@ -684,11 +685,12 @@ or standard `systemctl`) and optionally enable persistence only if intended.
   is not supported. iPhone Bluetooth file transfer is limited; use Wi-Fi/USB.
 - Windows and Android guest media are user-supplied; GPU passthrough depends on
   hardware/IOMMU support.
-- `v0.2.2-desktop-xfce` is the latest cloud-built and KVM-smoke-validated ISO
-  (direct + UEFI); `v0.2.1`/`v0.1.0-core` are historical. Phase 1 signed UKI
-  assembly, persistence partitioning, and boot-mode helpers are implemented and
-  covered by offline/assembly tests, but a fresh cloud/KVM-smoke build and
-  physical Secure Boot/MOK hardware validation remain manual follow-ups; later
+- `v0.2.3-desktop-xfce` is the latest cloud-built and KVM-smoke-validated ISO
+  (direct + UEFI) and includes the Phase 1 UKI/verity/partitioning pipeline;
+  `v0.2.2`/`v0.2.1`/`v0.1.0-core` are historical. Phase 1 signed UKI assembly,
+  persistence partitioning, and boot-mode helpers are implemented and covered
+  by offline/assembly tests; the hosted build is unsigned baseline, so physical
+  Secure Boot/MOK signed-hardware validation remains a manual follow-up; later
   roadmap phases (egress providers, GUI/tray parity, physical hardware) remain
   pending.
 - Pinned Debian trixie snapshot main has no `hyprland`, Qubes packages, Google
@@ -703,5 +705,5 @@ or standard `systemctl`) and optionally enable persistence only if intended.
   template/builder VMs only; mock/Catalyst share the host kernel and need VM
   isolation for untrusted inputs. Installed-to-USB mode is available through
   Debian live-installer but Secure Boot/MOK enrollment for the installed system
-  and hardware validation remain incomplete; `v0.2.2-desktop-xfce` passed cloud
-  build + QEMU/KVM smoke for the current runtime/boot-reporting layers.
+  and hardware validation remain incomplete; `v0.2.3-desktop-xfce` passed cloud
+  build + QEMU/KVM smoke for the Phase 1 UKI/verity/partitioning and runtime layers.

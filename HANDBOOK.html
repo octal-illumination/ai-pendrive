@@ -86,12 +86,13 @@ shim/GRUB/UEFI chain, signed local builds produce MOK-signed UKIs with
 embedded dm-verity root hashes and enforced root-hash signatures,
 <code>write-usb.sh</code> can append and format the LUKS2 Btrfs
 persistence partition, and boot-mode/override behavior is covered by
-offline and assembly tests. <code>v0.2.2-desktop-xfce</code> remains the
-latest cloud-smoke-validated release until the next rebuild is
-published. Complete GUI/tray parity, later roadmap phases, and physical
-USB/firmware validation remain pending. Commands marked
-<strong>(planned)</strong> describe the full target interface; the
-implemented helper subset is listed below.</p>
+offline and assembly tests. <code>v0.2.3-desktop-xfce</code> is the
+latest cloud-smoke-validated release and validates the Phase 1
+UKI/verity/persistence pipeline in a fresh hosted ISO (unsigned
+reduced-assurance baseline). Complete GUI/tray parity, later roadmap
+phases, and physical USB/firmware validation remain pending. Commands
+marked <strong>(planned)</strong> describe the full target interface;
+the implemented helper subset is listed below.</p>
 <h2 id="build-and-write-the-image-developer">Build and Write the Image
 (Developer)</h2>
 <h3 id="prerequisites">Prerequisites</h3>
@@ -1152,14 +1153,16 @@ through Tor is not supported. iPhone Bluetooth file transfer is limited;
 use Wi-Fi/USB.</li>
 <li>Windows and Android guest media are user-supplied; GPU passthrough
 depends on hardware/IOMMU support.</li>
-<li><code>v0.2.2-desktop-xfce</code> is the latest cloud-built and
-KVM-smoke-validated ISO (direct + UEFI);
-<code>v0.2.1</code>/<code>v0.1.0-core</code> are historical. Phase 1
-signed UKI assembly, persistence partitioning, and boot-mode helpers are
-implemented and covered by offline/assembly tests, but a fresh
-cloud/KVM-smoke build and physical Secure Boot/MOK hardware validation
-remain manual follow-ups; later roadmap phases (egress providers,
-GUI/tray parity, physical hardware) remain pending.</li>
+<li><code>v0.2.3-desktop-xfce</code> is the latest cloud-built and
+KVM-smoke-validated ISO (direct + UEFI) and includes the Phase 1
+UKI/verity/partitioning pipeline;
+<code>v0.2.2</code>/<code>v0.2.1</code>/<code>v0.1.0-core</code> are
+historical. Phase 1 signed UKI assembly, persistence partitioning, and
+boot-mode helpers are implemented and covered by offline/assembly tests;
+the hosted build is unsigned baseline, so physical Secure Boot/MOK
+signed-hardware validation remains a manual follow-up; later roadmap
+phases (egress providers, GUI/tray parity, physical hardware) remain
+pending.</li>
 <li>Pinned Debian trixie snapshot main has no <code>hyprland</code>,
 Qubes packages, Google Android Emulator/NDK/platforms,
 <code>mock</code>, <code>catalyst</code>, or <code>checkpatch</code>
@@ -1175,9 +1178,9 @@ runtime); Qubes is for dedicated template/builder VMs only;
 mock/Catalyst share the host kernel and need VM isolation for untrusted
 inputs. Installed-to-USB mode is available through Debian live-installer
 but Secure Boot/MOK enrollment for the installed system and hardware
-validation remain incomplete; <code>v0.2.2-desktop-xfce</code> passed
-cloud build + QEMU/KVM smoke for the current runtime/boot-reporting
-layers.</li>
+validation remain incomplete; <code>v0.2.3-desktop-xfce</code> passed
+cloud build + QEMU/KVM smoke for the Phase 1 UKI/verity/partitioning and
+runtime layers.</li>
 </ul>
 </body>
 </html>

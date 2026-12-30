@@ -152,8 +152,9 @@ generation/backup, streaming verified fetch, gdrive-crypt mirror
 scripts</label></li>
 <li><label><input type="checkbox" checked="" />Cloud
 build/assemble/sign/publish
-<code>v0.2.1</code>/<code>v0.2.2-desktop-xfce</code> + KVM QEMU smoke
-pass (direct checks + UEFI XFCE desktop OCR)</label></li>
+<code>v0.2.1</code>/<code>v0.2.2</code>/<code>v0.2.3-desktop-xfce</code>
++ KVM QEMU smoke pass (direct checks + UEFI XFCE desktop OCR; v0.2.3
+validates the Phase 1 UKI/verity/partitioning pipeline)</label></li>
 <li><label><input type="checkbox" checked="" />Public repo hygiene:
 secret audit + personal-path/username scrub before public
 visibility</label></li>
@@ -162,8 +163,8 @@ implementation and working
 <code>build-image.sh</code>/<code>verify-release.sh</code>/<code>write-usb.sh</code>
 end-to-end under 150 lines each (all remain &lt;=150 lines; release
 metadata/ISO hash/size verification and interactive/flags device
-confirmation covered by offline tests; full cloud build required for
-new-pipeline ISO validation)</label></li>
+confirmation covered by offline tests; v0.2.3 fresh cloud build + KVM
+smoke validated the new pipeline ISO)</label></li>
 <li><label><input type="checkbox" checked="" />Implement
 <code>scripts/write-usb.sh</code> with explicit device confirmation and
 no auto-guess</label></li>
@@ -172,8 +173,10 @@ no auto-guess</label></li>
 builds signed UKIs/verity/persistence layout, release metadata/ISO
 verification and write safety are test-covered, and boot modes/signed
 overrides fail closed. Offline and assembly tests cover the security
-gates; a fresh cloud/KVM-smoke build and physical MOK/Secure Boot USB
-validation remain hardware/manual follow-ups.</p>
+gates; fresh cloud build + KVM smoke completed for
+<code>v0.2.3-desktop-xfce</code> (hosted unsigned baseline). Physical
+MOK/Secure Boot signed-hardware validation remains a manual
+follow-up.</p>
 <h2 id="phase-2-vault-storage-and-shells">Phase 2 — Vault, Storage, and
 Shells</h2>
 <ul class="task-list">

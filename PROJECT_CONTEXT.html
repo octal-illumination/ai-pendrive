@@ -338,13 +338,18 @@ include <code>mokutil</code>/<code>efibootmgr</code>. Commit
 <code>d6f1e66</code> passed GitHub Actions CI run
 <code>52727202572</code>.</li>
 <li><strong>Latest smoke-validated image
-<code>v0.2.2-desktop-xfce</code></strong>: signed/published release;
-hosted KVM QEMU smoke run <code>52598368171</code> passed direct + UEFI
-on <code>8222032</code> (all direct checks true; 7 nonblank UEFI
-screenshots; OCR detected Debian Live XFCE desktop/chooser). Includes
-boot assurance reporting, Rescue/Wipe behavior, persistence
-boot-state/by-label fixes, and write-usb safety; next cloud build will
-validate the new UKI/verity/partitioning pipeline end-to-end.</li>
+<code>v0.2.3-desktop-xfce</code></strong>: built from HEAD
+<code>3fd4858</code>, hosted component runs <code>52732534671</code>
+(core) and <code>52732538602</code> (desktop-xfce), ISO assembly run
+<code>52740162168</code>, signed metadata published public; hosted KVM
+QEMU smoke run <code>52742146236</code> passed direct + UEFI (all 11
+direct checks true; 7 nonblank UEFI screenshots; OCR detected Debian
+Live XFCE desktop/chooser and AI Pendrive markers). ISO is 5,951,598,592
+B, SHA256
+<code>8883bad59f72de44411a3e9e8e0090aa28e8f839d7e7b7990c9e7000818e88a4</code>
+(3 chunks, 1900 MiB each). This is the first fresh ISO validating the
+Phase 1 UKI/verity/partitioning pipeline; hosted builds remain unsigned
+baseline (reduced assurance).</li>
 <li><strong>Minimal core 0.1.0</strong> published:
 <code>v0.1.0-core</code> direct ISO (963,864,576 B, SHA256
 <code>282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842</code>),
@@ -371,26 +376,33 @@ requests <code>debian-backports</code> (passes
 entry; journald 256M/7d, logrotate 25M/3, tmpfiles,
 <code>ai-storage</code>. <code>ai-boot-setup</code> mode installed
 detection covered by offline tests.</li>
+<li><code>v0.2.3-core</code> and <code>v0.2.3-desktop-xfce</code>
+components built from <code>3fd4858</code> (runs
+<code>52732534671</code>, <code>52732538602</code>); assemble run
+<code>52740162168</code> completed success; release
+<code>v0.2.3-desktop-xfce</code> was signed with project Ed25519 key,
+metadata-verified locally, and published public (latest).</li>
 <li><code>v0.2.2-core</code> and <code>v0.2.2-desktop-xfce</code>
 components built from <code>06e9448</code> (runs
 <code>52580206674</code>, <code>52580208576</code>); assemble run
 <code>52586473802</code> completed success and release
-<code>v0.2.2-desktop-xfce</code> was signed with project Ed25519 key,
-metadata-verified locally, and published public.</li>
+<code>v0.2.2-desktop-xfce</code> was signed and published public
+(historical).</li>
 <li><code>v0.2.1-core</code> and <code>v0.2.1-desktop-xfce</code>
 components built from fixed <code>9f6efe5</code>; assemble run
 <code>52557149105</code> completed success;
 <code>v0.2.1-desktop-xfce</code> retained as historical validated
 release.</li>
-<li>QEMU smoke run <code>52598368171</code> completed success on
-<code>8222032</code> (version 0.2.2, desktop-xfce, mode
+<li>QEMU smoke run <code>52742146236</code> completed success on
+<code>3fd4858</code> (version 0.2.3, desktop-xfce, mode
 <code>all</code>, host KVM): direct checks all true (Debian trixie, live
 cmdline/rootfs, core tools, ephemeral boot state, IPv6 denied by
 default, Quad9 DNS, airgap isolated, LUKS2/Btrfs persistence, profile
 packages, lightdm enabled); UEFI boot alive with 7 nonblank screenshots;
-OCR detected Debian Live XFCE desktop/chooser markers. Artifact uploaded
-(7-day retention). Earlier run <code>52561186261</code> passed v0.2.1 on
-<code>eab1b00</code>.</li>
+OCR detected Debian Live XFCE desktop/chooser and AI Pendrive markers.
+Artifact uploaded (7-day retention). Prior smoke run
+<code>52598368171</code> passed v0.2.2 on <code>8222032</code>; earlier
+run <code>52561186261</code> passed v0.2.1 on <code>eab1b00</code>.</li>
 <li>Prior <code>v0.2.0</code> artifacts are superseded pre-fix builds;
 <code>v0.1.0-core</code> and <code>v0.2.0</code> remain historical only.
 Local build host has no <code>/dev/kvm</code>; all builds/smoke run in
@@ -474,10 +486,9 @@ passed CI run <code>52727202572</code>.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
-<li>Trigger next cloud component/assembly build + KVM QEMU smoke
-(awaiting explicit build consent) to validate the new
-UKI/verity/partitioning pipeline; physical Secure Boot/MOK hardware
-validation remains manual.</li>
+<li>Physical Secure Boot/MOK hardware validation of a locally signed UKI
+build and real hardware boot testing remain manual; hosted builds are
+unsigned baseline.</li>
 <li>Validate installed-USB Debian installer entry/launcher and bounded
 logs in cloud/QEMU.</li>
 <li>Continue later Roadmap phases (netns/nftables egress, full
@@ -486,26 +497,27 @@ validation).</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
-<li><code>v0.2.2-desktop-xfce</code> ISO passed automated cloud KVM
-direct + UEFI smoke on <code>8222032</code> (signed metadata published),
-but is not physical-hardware validated; installed-USB installer path
-remains unexercised end-to-end. <code>v0.2.1</code> is historical;
+<li><code>v0.2.3-desktop-xfce</code> ISO passed automated cloud KVM
+direct + UEFI smoke on <code>3fd4858</code> (signed metadata published),
+including the Phase 1 UKI/verity/partitioning pipeline, but is
+hosted-unsigned and not physical-hardware/Secure-Boot-MOK validated;
+installed-USB installer path remains unexercised end-to-end.
+<code>v0.2.2</code>/<code>v0.2.1</code> are historical;
 <code>v0.1.0-core</code>/<code>v0.2.0</code> are superseded pre-fix
 builds.</li>
 <li>Signed UKI/Secure Boot chain is implemented and covered by
-offline/assembly stub tests and structural CI, but the new pipeline has
-not yet been built as a fresh ISO in hosted CI or booted on physical
-Secure Boot hardware; MOK enrollment is documented as a manual
-shim/firmware step. Hosted builds produce unsigned UKIs with embedded
-root hashes and report reduced assurance; status reporting is not
-hardware attestation.</li>
+offline/assembly stub tests and CI, and the unsigned hosted pipeline was
+built and KVM-smoke-tested in v0.2.3, but a locally signed UKI image has
+not been booted/enrolled on physical Secure Boot hardware; MOK
+enrollment is documented as a manual shim/firmware step. Hosted builds
+produce unsigned UKIs with embedded root hashes and report reduced
+assurance; status reporting is not hardware attestation.</li>
 <li><code>write-usb.sh</code> safety checks are covered offline with
 argument/negative tests; an actual whole-disk write path is
 intentionally never exercised on the build host (requires explicit user
-hardware consent). Commit <code>4661e1c</code> passed CI and is not yet
-included in a rebuilt ISO/smoke artifact;
-<code>v0.2.2-desktop-xfce</code> on <code>8222032</code> remains the
-latest smoke-validated ISO.</li>
+hardware consent). <code>v0.2.3-desktop-xfce</code> includes the current
+write/persistence pipeline and passed cloud QEMU smoke; physical device
+writes remain untested.</li>
 <li>Installed-USB mode via Debian live-installer is not yet exercised in
 cloud build/QEMU; requires separate target USB/disk (cannot install onto
 running live USB); apt source behavior and installer boot menu need
@@ -532,15 +544,15 @@ Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no <code>/dev/kvm</code>,
 rootful podman, no <code>swtpm</code>.</li>
 <li>Emulator/test: host qemu-system-x86_64 present (TCG only); hosted
 QEMU smoke on <code>ubuntu-24.04</code> runners with KVM passed run
-<code>52561186261</code> on <code>eab1b00</code> (v0.2.1 desktop-xfce,
-direct + UEFI).</li>
+<code>52742146236</code> on <code>3fd4858</code> (v0.2.3 desktop-xfce,
+direct + UEFI). Prior passed runs: <code>52598368171</code> (v0.2.2) and
+<code>52561186261</code> (v0.2.1).</li>
 <li>Physical USB/device: none attached or written. Remote Mac: none
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-30T15:57:00+05:30 — build agent (Phase 1 commit
-<code>d6f1e66</code> CI run <code>52727202572</code> success; logs and
-pending statements reconciled; next cloud build + KVM smoke pending
-explicit consent)</p>
+<p>2026-12-30T17:22:00+05:30 — build agent (v0.2.3 cloud build
+52732534671/52732538602, assembly 52740162168, signed release, KVM QEMU
+smoke 52742146236 success; docs/logs updated)</p>
 </body>
 </html>
