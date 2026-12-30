@@ -762,3 +762,7 @@
 - **Reason:** Regenerate HTML siblings for updated docs, verify docs compliance, re-run secret/path audits, and check diff cleanliness after recording v0.2.3 build/smoke results.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "logs: record v0.2.3 cloud build and KVM smoke success" && git push origin main`
 - **Reason:** Commit and push documentation/log reconciliation for successful v0.2.3 build, signed release, and KVM smoke validation.
+
+## 2026-12-30T17:35:19+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=$(tr -d '\r\n' < ~/.keys/github) && for i in ...; do gh run list --limit 8 --json ... --jq ... | grep 08b9463; sleep 20; done`
+- **Reason:** Verify GitHub Actions CI status for the v0.2.3 build/smoke log-sync commit 08b9463; CI run 52745999617 completed success.

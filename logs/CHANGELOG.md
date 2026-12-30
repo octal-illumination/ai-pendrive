@@ -334,3 +334,6 @@
 - ISO size 5,951,598,592 B; SHA256 `8883bad59f72de44411a3e9e8e0090aa28e8f839d7e7b7990c9e7000818e88a4`.
 - Hosted KVM QEMU smoke run `52742146236` (mode `all`, `uefi_wait=420`) completed success: KVM acceleration confirmed; all 11 direct checks true; UEFI alive with 7 nonblank screenshots; OCR detected Debian Live XFCE desktop/chooser and AI Pendrive markers. Log saved to `logs/run/qemu-smoke-52742146236.log` (gitignored runtime log).
 - Updated `PROJECT_CONTEXT.md`, `ROADMAP.md`, and `HANDBOOK.md` to record the new smoke-validated image and distinguish hosted unsigned baseline from pending physical Secure Boot/MOK signed-hardware validation.
+
+## 2026-12-30T17:35:19+05:30 — Post-sync CI check
+- GitHub Actions CI run `52745999617` completed success for commit `08b9463` (v0.2.3 cloud build/smoke log reconciliation).

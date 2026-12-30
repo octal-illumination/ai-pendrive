@@ -497,3 +497,10 @@ build the image / run the cloud build and carryout the smoke test
 
 #### Verbatim Output Response
 Dispatched and completed cloud build for version 0.2.3 on HEAD 3fd4858: build-core run 52732534671 success, build-profiles desktop-xfce run 52732538602 success, assemble-release run 52740162168 success. Signed SHA256SUMS with project Ed25519 key, verified metadata locally, and published latest release v0.2.3-desktop-xfce (ISO 5,951,598,592 B, SHA256 8883bad5...). Ran hosted KVM QEMU smoke 52742146236 mode all: completed success, all 11 direct checks true, UEFI alive with 7 nonblank screenshots, OCR detected Debian Live XFCE desktop/chooser and AI Pendrive markers. Saved smoke log and updated PROJECT_CONTEXT/ROADMAP/HANDBOOK plus logs; physical Secure Boot/MOK and real USB write validation remain manual.
+
+## 2026-12-30T17:35:19+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Verified post-push CI run `52745999617` on commit `08b9463` completed success. Recorded the CI result and pushed the final log sync; v0.2.3-desktop-xfce remains the latest cloud-built, signed, KVM-smoke-validated release.
