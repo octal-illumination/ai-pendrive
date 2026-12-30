@@ -88,9 +88,11 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            xorriso cryptsetup-bin sbsigntool openssl
+            xorriso cryptsetup-bin sbsigntool openssl \
+            systemd-ukify systemd-boot-efi gdisk
           xorriso --version
           veritysetup --version
+          ukify --version || true
       - name: Download components, assemble ISO, and publish release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

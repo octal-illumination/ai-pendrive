@@ -33,6 +33,14 @@ if [[ -f "$ROOT/config/signing/boot-signing-cert.pem" ]]; then
   mkdir -p "$WORK_DIR/config/includes.chroot/etc/ai-pendrive"
   cp -- "$ROOT/config/signing/boot-signing-cert.pem" \
     "$WORK_DIR/config/includes.chroot/etc/ai-pendrive/boot-signing-cert.pem"
+  if [[ -f "$ROOT/config/signing/boot-signing-cert.der" ]]; then
+    cp -- "$ROOT/config/signing/boot-signing-cert.der" \
+      "$WORK_DIR/config/includes.chroot/etc/ai-pendrive/boot-signing-cert.der"
+  fi
+  if [[ -f "$ROOT/config/mok/ENROLL.txt" ]]; then
+    cp -- "$ROOT/config/mok/ENROLL.txt" \
+      "$WORK_DIR/config/includes.chroot/etc/ai-pendrive/MOK-ENROLL.txt"
+  fi
 fi
 cp -a "$ROOT/auto/." "$WORK_DIR/auto/" 2>/dev/null || true
 mkdir -p "$WORK_DIR/config/includes.chroot/usr/share/ai-pendrive/chooser" \

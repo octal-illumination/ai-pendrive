@@ -53,13 +53,15 @@ log "release metadata signature verified for $DIR"
 
 if [[ -n "$ISO" ]]; then
   require_file "$ISO"
-  EXPECTED="$(python3 - "$DIR/manifest.json" <<'PY'
+  read -r EXPECTED EXPECTED_SIZE < <(python3 - "$DIR/manifest.json" <<'PY'
 import json, sys
 with open(sys.argv[1], encoding="utf-8") as fh:
-    print(json.load(fh)["artifact_sha256"])
+    m = json.load(fh)
+print(m["artifact_sha256"], m["artifact_size"])
 PY
-)"
+)
   ACTUAL="$(sha256sum "$ISO" | awk '{print $1}')"
   [[ "$EXPECTED" == "$ACTUAL" ]] || die "reassembled artifact hash mismatch"
-  log "reassembled artifact hash matches signed manifest: $ISO"
+  [[ "$(stat -c%s "$ISO")" == "$EXPECTED_SIZE" ]] || die "reassembled artifact size mismatch"
+  log "reassembled artifact hash/size match signed manifest: $ISO"
 fi

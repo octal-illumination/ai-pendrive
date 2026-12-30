@@ -342,11 +342,13 @@ distros/ai-pendrive/
   is the shared local/CI entrypoint; `config/apt/apt.conf` disables expired
   Release checks for pinned snapshots.
 - Use Debian snapshot pinning, recorded package versions, and generated SBOM.
-- Build/release interface and user steps live in `HANDBOOK.md`; minimal
-  live-build core configuration and Phase 1 integrity/signing helpers exist
-  (`make-verity.sh`, `sign-boot.sh`, `make-persistence.sh`, wired through
-  `assemble-iso.sh`), while full signed image assembly and runtime layers remain
-  pending.
+- Build/release interface and user steps live in `HANDBOOK.md`; Phase 1
+  integrity/signing/partitioning helpers exist (`make-verity.sh`,
+  `make-uki.sh`, `sign-boot.sh`, `make-persistence.sh`, `partition-usb.sh`, wired
+  through `assemble-iso.sh` and `write-usb.sh`). Assembly builds per-profile
+  signed UKIs for the shim/GRUB/UEFI chain and requires `systemd-ukify` +
+  `systemd-boot-efi`; later roadmap phases cover runtime full-interface parity
+  and physical hardware validation.
 - Release pipeline: public GitHub Actions build unsigned components and assemble
   chunks on hosted runners; signing is local-only; signed chunks plus
   `manifest.json`, `SHA256SUMS`, and `SHA256SUMS.sig` are published to GitHub
@@ -381,7 +383,7 @@ distros/ai-pendrive/
   `config/includes.chroot/usr/share/ai-pendrive/repos/` and are managed by
   `ai-repo` (`config/includes.chroot/usr/local/bin/ai-repo`,
   `usr/lib/ai-pendrive/repo-common.sh`). Offline tests validate Phase 1
-  helpers, ISO assembly boot-menu injection, runtime helpers, repository tools
+  helpers, UKI/verity assembly, runtime helpers, repository tools
   (`testbed/test-repo-tools.sh`), and software selection/kernel checks
   (`testbed/test-selection-and-kernel.sh`).
 - **Software selection and hardware layer:** every profile appends
@@ -451,7 +453,8 @@ Every modification must pass the workspace pre-commit checklist:
 - [ ] Project and domain logs updated immediately (Rules 3, 9, 10, 23).
 - [ ] `SPECIFICATION.md` consulted before/after change; new lessons recorded.
 - [ ] Offline tests pass (`test-phase1-helpers.sh`, `test-assemble-iso.sh`,
-  `test-runtime-helpers.sh`) and workflow YAML parses when touched.
+  `test-runtime-helpers.sh`, `test-qemu-checks.py`, `test-repo-tools.sh`,
+  `test-selection-and-kernel.sh`) and workflow YAML parses when touched.
 - [ ] Cross-doc consistency check (links, file paths, commands, profile names).
 - [ ] Runtime/security acceptance gates in `ROADMAP.md` Phase 6 must pass before
   release.
@@ -625,6 +628,17 @@ Every modification must pass the workspace pre-commit checklist:
   ISO, and requires typed device confirmation or an explicit
   `--yes-destroy-device` flag. Status reporting is not firmware/hardware
   attestation.
+- **LL-034 — Secure Boot must boot signed UKIs, not sign arbitrary fallback
+  kernels.** Debian's signed shim/GRUB verify MOK-signed PE images, so assembly
+  creates per-mode/override UKIs with the verity root hash embedded and signs
+  only those UKIs; leaving `/live/vmlinuz` unsigned prevents a tampered
+  `grub.cfg` from bypassing the UKI command line under Secure Boot. The
+  Debian kernel uses the secondary trusted keyring (UEFI db + MOK) for
+  `DM_VERITY_VERIFY_ROOTHASH_SIG_SECONDARY_KEYRING`, which is now part of the
+  required-config manifest. `partition-usb.sh` only appends GPT partition 2
+  after the ISO hybrid partition, refuses existing/mounted targets, and is
+  reachable from `write-usb.sh` only under the same explicit destructive
+  confirmation.
 
 ## 9. Official References
 

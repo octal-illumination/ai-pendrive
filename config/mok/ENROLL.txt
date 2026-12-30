@@ -11,8 +11,10 @@ The files in this directory are public Secure Boot verification material:
 Enroll once per machine (never export the private key):
 
 1. Boot the unsigned or non-Secure-Boot path, or use firmware setup MOK
-   enrollment. From a running system with the media mounted:
+   enrollment. From a running live system with the media mounted:
        mokutil --import /run/live/medium/live/mok/boot-signing-cert.der
+   The running image also embeds the same public DER certificate at
+   /etc/ai-pendrive/boot-signing-cert.der for offline enrollment.
 2. Choose a temporary enrollment password when prompted.
 3. Reboot and select "Enroll MOK" in the shim enrollment menu.
 4. Confirm the certificate fingerprint matches config/signing/signing-manifest.json.

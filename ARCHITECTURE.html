@@ -291,17 +291,24 @@ Signing</h2>
 <tbody>
 <tr class="odd">
 <td>1</td>
-<td>FAT32 EFI/boot</td>
-<td>signed shim/GRUB/UKIs, kernel, initrd, SquashFS image,
-manifests</td>
+<td>ISO9660 + FAT32 EFI/boot</td>
+<td>shim/GRUB, per-profile UKIs, kernel, initrd, SquashFS + dm-verity
+sidecars, manifests</td>
 </tr>
 <tr class="even">
 <td>2</td>
-<td>LUKS2 → Btrfs</td>
+<td>LUKS2 (authenticated integrity) → Btrfs</td>
 <td>encrypted persistence occupying the remainder of the drive</td>
 </tr>
 </tbody>
 </table>
+<p><code>scripts/build/partition-usb.sh</code> adds GPT partition 2
+after the ISO hybrid partition, moves the backup GPT to the end of the
+device, sets type <code>8309</code>, refuses existing partition
+2/mounted targets, and calls <code>make-persistence.sh</code>.
+<code>scripts/write-usb.sh --with-persistence rest|8G</code> invokes it
+after the verified ISO write (same explicit destructive
+confirmation).</p>
 <h3 id="secure-build-environment">3.2 Secure build environment</h3>
 <ul>
 <li>Build in an isolated offline/controlled build VM or container with
@@ -337,21 +344,32 @@ accepted.</li>
 <code>scripts/build/make-verity.sh</code> produces the live-boot
 sidecars (<code>filesystem.squashfs.verity</code>, bare-hex
 <code>.roothash</code>, optional PKCS#7 <code>.roothash.p7s</code>);
-<code>sign-boot.sh</code> signs PE/COFF kernels/UKIs with the project
+<code>scripts/build/make-uki.sh</code> builds a UEFI Unified Kernel
+Image from the Debian kernel, initrd, and embedded command line using
+the systemd stub (<code>ukify</code> + <code>systemd-boot-efi</code>);
+<code>sign-boot.sh</code> signs PE/COFF boot artifacts with the project
 MOK key and emits <code>boot-signatures.json</code>;
 <code>make-persistence.sh</code> formats an explicit partition or image
 as LUKS2 authenticated integrity + Btrfs (<code>@</code>,
 <code>@home</code>, <code>@state</code>, <code>@snapshots</code>) and
-refuses unconfirmed/ambiguous targets. <code>assemble-iso.sh</code> runs
-<code>make-verity.sh</code>; when local signing material exists it signs
-boot artifacts and the root hash, adds public MOK enrollment media under
-<code>/live/mok/</code>, and appends
-<code>dm-verity-enforce-roothash-signature</code> to GRUB kernel lines.
-Hosted unsigned builds include public MOK media and the unsigned verity
-sidecars but omit signatures and signature enforcement.
-<code>scripts/build/inject-boot-menu.py</code> inserts AI Pendrive
-boot-mode and IPv6/MAC override entries into staged GRUB configs during
-assembly.</li>
+refuses unconfirmed/ambiguous targets. <code>assemble-iso.sh</code>
+requires the staged shim (<code>bootx64.efi</code>) and GRUB
+(<code>grubx64.efi</code>/<code>gcdx64.efi</code>) chain, runs
+<code>make-verity.sh</code>, builds per-mode/override UKIs, and injects
+GRUB <code>chainloader</code> menu entries. Signed local builds sign
+only the UKIs (leaving <code>/live/vmlinuz</code> unsigned so Secure
+Boot cannot bypass the UKI chain), embed
+<code>dm-verity-root-hash=filesystem.squashfs:&lt;roothash&gt;</code>
+plus <code>dm-verity-enforce-roothash-signature</code> in signed UKI
+command lines, sign the root hash, and copy public MOK enrollment media
+to <code>/live/mok/</code> and the DER certificate to
+<code>/etc/ai-pendrive/</code>. Debian’s kernel enables
+<code>CONFIG_DM_VERITY_VERIFY_ROOTHASH_SIG_SECONDARY_KEYRING</code> and
+loads MOK/UEFI db keys so the enrolled project certificate verifies the
+PKCS#7 root-hash signature. Hosted unsigned builds still produce all
+UKIs with the verity root hash, verity sidecars, and public MOK media,
+but omit signatures/enforcement. Non-UKI fallback entries also receive
+the root-hash argument and, on signed builds, the enforcement flag.</li>
 <li><strong>Signed override tokens:</strong> when local signing material
 exists, <code>inject-boot-menu.py</code> signs each
 <code>ai.ipv6=</code>/<code>ai.mac=</code> override token with
@@ -431,11 +449,14 @@ override.</li>
 override in their encrypted profile.</li>
 </ul>
 <p><strong>Current helper implementation:</strong>
-<code>inject-boot-menu.py</code> generates menu entries for Ephemeral
-(default), Persistent, Snapshot, Rescue, and Wipe plus IPv6 and
-stable/permanent MAC override entries whose override tokens are
-RSA/SHA-256 signed as <code>ai.sig.&lt;name&gt;=</code> when build
-signing keys are present; <code>ai-boot-setup</code> reads
+<code>inject-boot-menu.py</code> (using <code>boot_profiles.py</code>)
+builds eight per-profile UKIs under <code>/EFI/Linux/</code> — Ephemeral
+(default), Persistent, Snapshot, Rescue, Wipe, IPv6, Stable MAC, and
+Permanent MAC — and inserts GRUB <code>chainloader</code> entries for
+them. Override tokens are RSA/SHA-256 signed as
+<code>ai.sig.&lt;name&gt;=</code> inside signed UKI command lines when
+build signing keys are present, and written to
+<code>/live/boot-menu.json</code>. <code>ai-boot-setup</code> reads
 <code>ai.mode</code>, <code>ai.ipv6</code>, <code>ai.mac</code>, and
 <code>ai.sig.*</code> from <code>/proc/cmdline</code>, accepts override
 values only after <code>ai_verify_signed_token</code> verifies them
@@ -444,9 +465,9 @@ overrides are ignored with a warning and fail closed), detects Secure
 Boot from EFI variables, records signed dm-verity intent from the kernel
 command line, and writes state in <code>/run/ai-pendrive/boot.env</code>
 plus <code>/etc/ai-pendrive/boot-mode.env</code>. It applies IPv6
-sysctls, writes NetworkManager MAC policy, masks
-NetworkManager/systemd-resolved/sshd/tailscaled/lightdm at runtime in
-Rescue mode, and records a non-destructive Wipe request marker.
+sysctls, writes NetworkManager MAC policy, masks NetworkManager/
+systemd-resolved/sshd/tailscaled/lightdm at runtime in Rescue mode, and
+records a non-destructive Wipe request marker.
 <code>ai-tray --status</code> and <code>ai-stick status</code> report
 mode, Secure Boot, root integrity, and a reduced-assurance warning when
 both are not active. Static defaults ship in
@@ -458,9 +479,12 @@ by-label symlink resolution, and binds for
 <code>@home</code>/<code>@state</code>). Wipe never erases automatically
 and requires explicit <code>--yes-destroy</code>. Direct QEMU smoke
 transfers the guest command block as a base64 script file before any
-sudo call, avoiding tty-flush races. The signed-UKI/GRUB chain (signing
-the GRUB config/UKI itself and MOK enrollment end-to-end) and full mode
-validation in QEMU remain incomplete.</p>
+sudo call, avoiding tty-flush races. The shim → Debian-signed GRUB →
+project-MOK-signed UKI chain removes grub.cfg command-line editing from
+the Secure Boot trust path because <code>/live/vmlinuz</code> stays
+unsigned; MOK certificate enrollment remains a one-time manual
+firmware/shim step (documented in <code>config/mok/ENROLL.txt</code>),
+not an unsupervised agent action.</p>
 <hr />
 <h3 id="hosted-release-pipeline-and-assembly-flow">3.5 Hosted release
 pipeline and assembly flow</h3>

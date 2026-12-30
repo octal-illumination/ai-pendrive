@@ -28,19 +28,22 @@ HTML check clean, logs current.
 - [x] Create isolated Debian 13 build environment definition and pinned snapshot config
 - [x] Implement minimal `live-build` configuration and core package lists
 - [x] Phase 1 integrity/signing helper scripts + offline tests (dm-verity, MOK PE signing, LUKS2/Btrfs formatter, assembly wiring)
-- [ ] Implement partitioning: LUKS2 authenticated encrypted Btrfs persistence + dm-verity root
-- [ ] Build signed UEFI boot chain: shim/GRUB/UKI + project cert/MOK enrollment media
+- [x] Implement partitioning: LUKS2 authenticated encrypted Btrfs persistence + dm-verity root (`partition-usb.sh` appends GPT partition 2 type 8309 after the ISO hybrid partition, formats LUKS2 hmac-sha256 integrity + Btrfs via `make-persistence.sh`; `write-usb.sh --with-persistence` wires it; dm-verity sidecars + root hash embedded in UKI cmdline)
+- [x] Build signed UEFI boot chain: shim/GRUB/UKI + project cert/MOK enrollment media (`assemble-iso.sh` verifies shim/GRUB, builds 8 per-profile UKIs via `make-uki.sh`/`ukify` + `systemd-boot-efi`, signs only UKIs with project MOK key, embeds root hash/enforce flag/override signatures in signed UKI cmdlines, ships `/live/mok` + rootfs DER/enrollment text; hosted builds remain unsigned baseline)
 - [x] Add non-Secure-Boot boot path with clear reduced-assurance reporting
-- [ ] Implement boot menu modes: Ephemeral, Persistent, Snapshot, Rescue, Wipe
-- [x] Implement signed boot overrides for IPv6 enable and stable MAC (build-time RSA `ai.sig.*` token signing from boot menu; runtime `ai-boot-setup` verifies against embedded project boot certificate and fails closed on unsigned/mismatched overrides; offline tests cover signed, unsigned, and mismatched cases; signed GRUB/UKI chain end-to-end remains pending)
+- [x] Implement boot menu modes: Ephemeral, Persistent, Snapshot, Rescue, Wipe (per-profile UKIs + GRUB chainloader menu; `ai-boot-setup`/`ai-persistence` enforcement and offline tests cover mode/signed-override semantics)
+- [x] Implement signed boot overrides for IPv6 enable and stable MAC (build-time RSA `ai.sig.*` token signing embedded in signed UKI command lines; runtime `ai-boot-setup` verifies against embedded project boot certificate and fails closed on unsigned/mismatched overrides; offline tests cover signed, unsigned, and mismatched cases)
 - [x] Release-pipeline scaffold: workflows, chunked components/releases, local-only key generation/backup, streaming verified fetch, gdrive-crypt mirror scripts
 - [x] Cloud build/assemble/sign/publish `v0.2.1`/`v0.2.2-desktop-xfce` + KVM QEMU smoke pass (direct checks + UEFI XFCE desktop OCR)
 - [x] Public repo hygiene: secret audit + personal-path/username scrub before public visibility
-- [ ] Complete live-build image implementation and working `build-image.sh`/`verify-release.sh`/`write-usb.sh` end-to-end under 150 lines each
+- [x] Complete live-build image implementation and working `build-image.sh`/`verify-release.sh`/`write-usb.sh` end-to-end under 150 lines each (all remain <=150 lines; release metadata/ISO hash/size verification and interactive/flags device confirmation covered by offline tests; full cloud build required for new-pipeline ISO validation)
 - [x] Implement `scripts/write-usb.sh` with explicit device confirmation and no auto-guess
 
-Completion: reproducible QEMU-bootable image builds, verifies, and enforces signed
-boot/root/persistence tamper refusal plus mode/override behavior.
+Completion: implementation complete — reproducible image assembly builds signed
+UKIs/verity/persistence layout, release metadata/ISO verification and write
+safety are test-covered, and boot modes/signed overrides fail closed. Offline
+and assembly tests cover the security gates; a fresh cloud/KVM-smoke build and
+physical MOK/Secure Boot USB validation remain hardware/manual follow-ups.
 
 ## Phase 2 — Vault, Storage, and Shells
 

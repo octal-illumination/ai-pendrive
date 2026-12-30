@@ -310,3 +310,13 @@
 
 ## 2026-12-30T14:05:23+05:30 — GitHub Actions CI green for signed boot overrides
 - Commit `0dabaae` passed GitHub Actions CI run `52712492462`. Next remaining Phase 1 items: signed UEFI GRUB/UKI chain and MOK enrollment end-to-end, persistence partition ISO integration, full boot-mode QEMU validation, and complete build-image/verify-release/write-usb flow.
+
+## 2026-12-30T15:25:59+05:30 — Phase 1 completion: signed UEFI/UKI chain, verity root, persistence partitioning
+
+- Added `scripts/build/make-uki.sh` and `scripts/build/boot_profiles.py`; rewrote `scripts/build/inject-boot-menu.py` to build eight per-profile UKIs (Ephemeral/Persistent/Snapshot/Rescue/Wipe + IPv6/Stable MAC/Permanent MAC) with embedded `dm-verity-root-hash=filesystem.squashfs:<hash>` and inject GRUB `chainloader` menu entries.
+- `scripts/build/assemble-iso.sh`: requires shim/GRUB EFI files, runs verity before UKI generation, signs only UKIs in signed local builds (leaving `/live/vmlinuz` unsigned so Secure Boot cannot bypass UKIs), embeds root hash/enforce flag/override signatures in signed UKI cmdlines, writes `/live/boot-menu.json`, and ships MOK cert/DER/ENROLL media.
+- Added `scripts/build/partition-usb.sh` (GPT partition 2 type 8309 after ISO hybrid partition; LUKS2 hmac-sha256 integrity + Btrfs via `make-persistence.sh`) and wired `write-usb.sh --with-persistence rest|8G [--persistence-key FILE]` plus reachable interactive typed confirmation.
+- `scripts/verify-release.sh`: verifies ISO size as well as hash against signed manifest. `make-uki.sh`, `partition-usb.sh`, `assemble-iso.sh`, `inject-boot-menu.py`, and `boot_profiles.py` all stay at or under 150 lines; `build-image.sh`/`verify-release.sh`/`write-usb.sh` remain under 150 lines.
+- Build environment/workflow/core packages: added `systemd-ukify`, `systemd-boot-efi`, `gdisk` to container and assemble workflow; added `mokutil` and `efibootmgr` to core packages; `build-rootfs.sh` embeds DER cert and MOK enrollment text under `/etc/ai-pendrive/`; required kernel manifest now includes dm-verity secondary-keyring/MOK options (133 entries).
+- Tests: expanded `testbed/test-assemble-iso.sh` (8 UKIs, signed-only UKIs, verity root hash/enforce flag/signatures in UKI cmdlines, chainloader menu, MOK media, unsigned baseline) and `testbed/test-phase1-helpers.sh` (write-usb persistence size validation, partition-usb negative safety, sign-release/verify-release hash/size tamper refusal). All six offline suites pass.
+- Documentation: updated `ARCHITECTURE.md`, `SPECIFICATION.md` (LL-034), `HANDBOOK.md`, `ROADMAP.md` (all Phase 1 boxes checked), `PROJECT_CONTEXT.md`, and MOK enrollment text; HTML siblings regenerated via sanctioned script.

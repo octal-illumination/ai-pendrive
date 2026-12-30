@@ -120,8 +120,14 @@ and arbitrary user-directed computing.
 
 | Partition | Format | Purpose |
 |---|---|---|
-| 1 | FAT32 EFI/boot | signed shim/GRUB/UKIs, kernel, initrd, SquashFS image, manifests |
-| 2 | LUKS2 → Btrfs | encrypted persistence occupying the remainder of the drive |
+| 1 | ISO9660 + FAT32 EFI/boot | shim/GRUB, per-profile UKIs, kernel, initrd, SquashFS + dm-verity sidecars, manifests |
+| 2 | LUKS2 (authenticated integrity) → Btrfs | encrypted persistence occupying the remainder of the drive |
+
+`scripts/build/partition-usb.sh` adds GPT partition 2 after the ISO hybrid
+partition, moves the backup GPT to the end of the device, sets type `8309`,
+refuses existing partition 2/mounted targets, and calls `make-persistence.sh`.
+`scripts/write-usb.sh --with-persistence rest|8G` invokes it after the verified
+ISO write (same explicit destructive confirmation).
 
 ### 3.2 Secure build environment
 
@@ -151,17 +157,27 @@ and arbitrary user-directed computing.
   detected/refused rather than silently accepted.
 - **Build helpers:** `scripts/build/make-verity.sh` produces the live-boot
   sidecars (`filesystem.squashfs.verity`, bare-hex `.roothash`, optional PKCS#7
-  `.roothash.p7s`); `sign-boot.sh` signs PE/COFF kernels/UKIs with the project
-  MOK key and emits `boot-signatures.json`; `make-persistence.sh` formats an
-  explicit partition or image as LUKS2 authenticated integrity + Btrfs
-  (`@`, `@home`, `@state`, `@snapshots`) and refuses unconfirmed/ambiguous
-  targets. `assemble-iso.sh` runs `make-verity.sh`; when local signing material
-  exists it signs boot artifacts and the root hash, adds public MOK enrollment
-  media under `/live/mok/`, and appends `dm-verity-enforce-roothash-signature`
-  to GRUB kernel lines. Hosted unsigned builds include public MOK media and the
-  unsigned verity sidecars but omit signatures and signature enforcement.
-  `scripts/build/inject-boot-menu.py` inserts AI Pendrive boot-mode and
-  IPv6/MAC override entries into staged GRUB configs during assembly.
+  `.roothash.p7s`); `scripts/build/make-uki.sh` builds a UEFI Unified Kernel
+  Image from the Debian kernel, initrd, and embedded command line using the
+  systemd stub (`ukify` + `systemd-boot-efi`); `sign-boot.sh` signs PE/COFF
+  boot artifacts with the project MOK key and emits `boot-signatures.json`;
+  `make-persistence.sh` formats an explicit partition or image as LUKS2
+  authenticated integrity + Btrfs (`@`, `@home`, `@state`, `@snapshots`) and
+  refuses unconfirmed/ambiguous targets. `assemble-iso.sh` requires the staged
+  shim (`bootx64.efi`) and GRUB (`grubx64.efi`/`gcdx64.efi`) chain, runs
+  `make-verity.sh`, builds per-mode/override UKIs, and injects GRUB
+  `chainloader` menu entries. Signed local builds sign only the UKIs (leaving
+  `/live/vmlinuz` unsigned so Secure Boot cannot bypass the UKI chain), embed
+  `dm-verity-root-hash=filesystem.squashfs:<roothash>` plus
+  `dm-verity-enforce-roothash-signature` in signed UKI command lines, sign the
+  root hash, and copy public MOK enrollment media to `/live/mok/` and the DER
+  certificate to `/etc/ai-pendrive/`. Debian's kernel enables
+  `CONFIG_DM_VERITY_VERIFY_ROOTHASH_SIG_SECONDARY_KEYRING` and loads MOK/UEFI
+  db keys so the enrolled project certificate verifies the PKCS#7 root-hash
+  signature. Hosted unsigned builds still produce all UKIs with the verity root
+  hash, verity sidecars, and public MOK media, but omit signatures/enforcement.
+  Non-UKI fallback entries also receive the root-hash argument and, on signed
+  builds, the enforcement flag.
 - **Signed override tokens:** when local signing material exists,
   `inject-boot-menu.py` signs each `ai.ipv6=`/`ai.mac=` override token with
   RSA/SHA-256 and appends it as `ai.sig.<name>=<base64url>` to the matching
@@ -204,31 +220,34 @@ For each mode, boot options are selectable from the signed boot menu:
 - Overrides are per-boot unless the user explicitly saves a persistent override
   in their encrypted profile.
 
-**Current helper implementation:** `inject-boot-menu.py` generates menu entries
-for Ephemeral (default), Persistent, Snapshot, Rescue, and Wipe plus
-IPv6 and stable/permanent MAC override entries whose override tokens are
-RSA/SHA-256 signed as `ai.sig.<name>=` when build signing keys are present;
-`ai-boot-setup` reads `ai.mode`, `ai.ipv6`, `ai.mac`, and `ai.sig.*` from
-`/proc/cmdline`, accepts override values only after
+**Current helper implementation:** `inject-boot-menu.py` (using
+`boot_profiles.py`) builds eight per-profile UKIs under `/EFI/Linux/` —
+Ephemeral (default), Persistent, Snapshot, Rescue, Wipe, IPv6, Stable MAC, and
+Permanent MAC — and inserts GRUB `chainloader` entries for them. Override
+tokens are RSA/SHA-256 signed as `ai.sig.<name>=` inside signed UKI command
+lines when build signing keys are present, and written to
+`/live/boot-menu.json`. `ai-boot-setup` reads `ai.mode`, `ai.ipv6`, `ai.mac`,
+and `ai.sig.*` from `/proc/cmdline`, accepts override values only after
 `ai_verify_signed_token` verifies them against the embedded project boot
 certificate (unsigned or mismatched overrides are ignored with a warning and
-fail closed), detects Secure Boot
-from EFI variables, records signed dm-verity intent from the kernel command
-line, and writes state in `/run/ai-pendrive/boot.env` plus
-`/etc/ai-pendrive/boot-mode.env`. It applies IPv6 sysctls, writes NetworkManager
-MAC policy, masks NetworkManager/systemd-resolved/sshd/tailscaled/lightdm at
-runtime in Rescue mode, and records a non-destructive Wipe request marker.
-`ai-tray --status` and `ai-stick status` report mode, Secure Boot, root
-integrity, and a reduced-assurance warning when both are not active. Static
-defaults ship in `/etc/sysctl.d/90-ai-ipv6.conf` and
-`/etc/NetworkManager/conf.d/90-ai-defaults.conf`; persistence unpacking is
+fail closed), detects Secure Boot from EFI variables, records signed dm-verity
+intent from the kernel command line, and writes state in
+`/run/ai-pendrive/boot.env` plus `/etc/ai-pendrive/boot-mode.env`. It applies
+IPv6 sysctls, writes NetworkManager MAC policy, masks NetworkManager/
+systemd-resolved/sshd/tailscaled/lightdm at runtime in Rescue mode, and records
+a non-destructive Wipe request marker. `ai-tray --status` and `ai-stick status`
+report mode, Secure Boot, root integrity, and a reduced-assurance warning when
+both are not active. Static defaults ship in `/etc/sysctl.d/90-ai-ipv6.conf`
+and `/etc/NetworkManager/conf.d/90-ai-defaults.conf`; persistence unpacking is
 handled by `ai-persistence` (explicit format/unlock/lock, boot-state loading so
 Snapshot mounts read-only, by-label symlink resolution, and binds for
 `@home`/`@state`). Wipe never erases automatically and requires explicit
 `--yes-destroy`. Direct QEMU smoke transfers the guest command block as a
-base64 script file before any sudo call, avoiding tty-flush races. The
-signed-UKI/GRUB chain (signing the GRUB config/UKI itself and MOK enrollment
-end-to-end) and full mode validation in QEMU remain incomplete.
+base64 script file before any sudo call, avoiding tty-flush races. The shim →
+Debian-signed GRUB → project-MOK-signed UKI chain removes grub.cfg command-line
+editing from the Secure Boot trust path because `/live/vmlinuz` stays unsigned;
+MOK certificate enrollment remains a one-time manual firmware/shim step
+(documented in `config/mok/ENROLL.txt`), not an unsupervised agent action.
 
 ---
 

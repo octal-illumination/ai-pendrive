@@ -77,16 +77,21 @@ purely AI-generated.</p>
 <p>This handbook describes the current and planned user/developer
 interface. The architecture, specification, roadmap, scaffold, chooser
 assets, backup tooling, signing-key tooling, pinned Debian 13 build
-environment, minimal <code>live-build</code> core configuration, Phase 1
-integrity/signing helpers, chunked GitHub-release pipeline, runtime
-<code>ai-*</code> helper sources, and non-core virtualization/build/
-Android package layers exist. The published <code>v0.1.0-core</code>
-release predates these helpers and remains a minimal unsigned core
-baseline built on hosted GitHub runners. End-to-end signed UEFI
-validation, full boot-menu/secure- override enforcement,
-persistence/Secure-Boot QEMU gates, and complete GUI/tray parity remain
-incomplete. Commands marked <strong>(planned)</strong> describe the full
-target interface; the implemented helper subset is listed below.</p>
+environment, <code>live-build</code> image configuration, Phase 1
+integrity/signing/UKI/partitioning helpers, chunked GitHub-release
+pipeline, runtime <code>ai-*</code> helper sources, and non-core
+virtualization/build/Android package layers exist. Phase 1
+implementation is complete: assembly builds per-profile UKIs for the
+shim/GRUB/UEFI chain, signed local builds produce MOK-signed UKIs with
+embedded dm-verity root hashes and enforced root-hash signatures,
+<code>write-usb.sh</code> can append and format the LUKS2 Btrfs
+persistence partition, and boot-mode/override behavior is covered by
+offline and assembly tests. <code>v0.2.2-desktop-xfce</code> remains the
+latest cloud-smoke-validated release until the next rebuild is
+published. Complete GUI/tray parity, later roadmap phases, and physical
+USB/firmware validation remain pending. Commands marked
+<strong>(planned)</strong> describe the full target interface; the
+implemented helper subset is listed below.</p>
 <h2 id="build-and-write-the-image-developer">Build and Write the Image
 (Developer)</h2>
 <h3 id="prerequisites">Prerequisites</h3>
@@ -131,20 +136,28 @@ hashes), <code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code></li>
 </ul>
 <h3 id="phase-1-integrity-and-signing-helpers">Phase 1 integrity and
 signing helpers</h3>
-<p><code>scripts/build/assemble-iso.sh</code> always runs
-<code>make-verity.sh</code> on the profile
-<code>filesystem.squashfs</code>, producing <code>.verity</code>,
-bare-hex <code>.roothash</code>, and (when local signing material
-exists) <code>.roothash.p7s</code>. If
-<code>config/signing/boot-signing-cert.pem</code>,
+<p><code>scripts/build/assemble-iso.sh</code> verifies the staged
+shim/GRUB chain, runs <code>make-verity.sh</code> on the profile
+<code>filesystem.squashfs</code> (producing <code>.verity</code>,
+bare-hex <code>.roothash</code>, and, when local signing material
+exists, <code>.roothash.p7s</code>), and builds eight per-profile UKIs
+(<code>EFI/Linux/ai-pendrive-*.efi</code>) for Ephemeral, Persistent,
+Snapshot, Rescue, Wipe, IPv6, Stable MAC, and Permanent MAC using
+<code>make-uki.sh</code> (<code>ukify</code> +
+<code>systemd-boot-efi</code>). UKI command lines embed
+<code>dm-verity-root-hash=filesystem.squashfs:&lt;hash&gt;</code>;
+signed local builds also add
+<code>dm-verity-enforce-roothash-signature</code> and RSA/SHA-256
+override tokens. If <code>config/signing/boot-signing-cert.pem</code>,
 <code>secrets/signing/boot-signing.key</code>, and optional
-<code>secrets/credentials/mok.pass</code> are present, assembly also
-signs <code>/live/vmlinuz</code> and any <code>EFI/Linux/*.efi</code>
-UKI with <code>sign-boot.sh</code>, copies public MOK media to
-<code>/live/mok/</code>, and adds
-<code>dm-verity-enforce-roothash-signature</code> to GRUB kernel lines.
-Hosted CI has no private key, so its assembled ISO stays unsigned and
-does not enforce root-hash signatures.</p>
+<code>secrets/credentials/mok.pass</code> are present, assembly signs
+only the UKIs with <code>sign-boot.sh</code> (leaving
+<code>/live/vmlinuz</code> unsigned so Secure Boot must use a UKI),
+copies public MOK media to <code>/live/mok/</code>, and embeds the DER
+certificate plus enrollment text under <code>/etc/ai-pendrive/</code> in
+the rootfs. Hosted CI has no private key, so its assembled ISO includes
+unsigned UKIs, verity root-hash command lines, and public MOK media, but
+no signatures or root-hash enforcement.</p>
 <p>Standalone helper usage (explicit paths and confirmations only):</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rootfs verity (signature optional):</span></span>
@@ -159,12 +172,18 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash scripts/build/make-persistence.sh <span class="at">--target</span> /dev/sdXN <span class="at">--yes-destroy-target</span></span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Or a preallocated image file:</span></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash scripts/build/make-persistence.sh <span class="at">--target</span> out/persist.img <span class="dt">\</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">--size</span> 8G <span class="at">--yes-destroy-target</span></span></code></pre></div>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">--size</span> 8G <span class="at">--yes-destroy-target</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Add GPT partition 2 to a written ISO disk and format it as persistence:</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash scripts/build/partition-usb.sh <span class="at">--target</span> /dev/sdX <span class="dt">\</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">--size</span> rest <span class="at">--yes-destroy-target</span></span></code></pre></div>
 <p><code>make-persistence.sh</code> refuses missing destructive
 confirmation, targets under 256 MiB, ambiguous block devices, mounted
-targets, and non-root runs; it never auto-guesses a device or
-auto-mounts external storage. Offline stub tests run via
-<code>bash testbed/test-phase1-helpers.sh</code>,
+targets, and non-root runs; <code>partition-usb.sh</code> requires
+explicit confirmation, a whole unmounted disk/loop, an existing GPT ISO
+partition 1, and no existing partition 2 before appending type
+<code>8309</code> and formatting LUKS2 integrity + Btrfs. Neither script
+auto-guesses a device or auto-mounts external storage. Offline stub
+tests run via <code>bash testbed/test-phase1-helpers.sh</code>,
 <code>bash testbed/test-assemble-iso.sh</code>, and
 <code>bash testbed/test-runtime-helpers.sh</code> (vault, DNS, chooser,
 run, mount, wallpaper, boot setup, and VM helper).</p>
@@ -258,14 +277,20 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># verify device path first; this destroys the target device</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">lsblk</span> <span class="at">-o</span> NAME,SIZE,MODEL,SERIAL,TRAN,TYPE</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/write-usb.sh <span class="at">--device</span> /dev/sdX <span class="dt">\</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--iso</span> out/ai-pendrive-0.1.0-core-amd64.iso <span class="at">--sha256</span> <span class="op">&lt;</span>release-sha256<span class="op">&gt;</span></span></code></pre></div>
-<p>The script refuses mounted disks/partitions, partitions (whole disk
-or loop only), smaller targets, hash mismatches, and non-/dev paths; it
-shows the device identity and requires typing
-<code>WRITE /dev/sdX</code> unless the explicit
-<code>--yes-destroy-device</code> flag is supplied. No write tool may
-run automatically or guess a device path. Hardware writes require
-explicit user confirmation in the current session.</p>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--iso</span> out/ai-pendrive-0.1.0-core-amd64.iso <span class="at">--sha256</span> <span class="op">&lt;</span>release-sha256<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--with-persistence</span> rest</span></code></pre></div>
+<p><code>--with-persistence rest|8G</code> adds and formats the LUKS2
+authenticated-integrity + Btrfs partition 2 after writing the ISO
+(requires at least 256 MiB free beyond the ISO);
+<code>--persistence-key FILE</code> can supply a key file instead of an
+interactive passphrase. The script refuses mounted disks/partitions,
+partitions (whole disk or loop only), smaller targets, insufficient
+persistence space, hash mismatches, and non-/dev paths; it shows the
+device identity and requires typing <code>WRITE /dev/sdX</code> unless
+the explicit <code>--yes-destroy-device</code> flag is supplied
+(non-interactive use requires the flag). No write tool may run
+automatically or guess a device path. Hardware writes require explicit
+user confirmation in the current session.</p>
 <h3 id="package-contents">Package contents</h3>
 <p>See <code>ARCHITECTURE.md</code> Section 11 for the full
 package/tooling inventory and <code>TOOLS-AND-APPLICATIONS.md</code> for
@@ -309,12 +334,19 @@ build tooling, Apple cross-build notes.</li>
 </ul>
 <h2 id="boot-and-first-use">Boot and First Use</h2>
 <h3 id="boot-menu-and-secure-boot">Boot menu and Secure Boot</h3>
-<p>The target design is UEFI Secure Boot enabled via shim/GRUB/UKI and
-the project MOK certificate, plus a clear reduced-assurance
-non-Secure-Boot path. The assembly scripts now support signed local
-builds and MOK enrollment media, but the signed secure-boot image has
-not yet been built and hardware/QEMU validated end-to-end; published
-hosted builds remain unsigned baselines.</p>
+<p>UEFI Secure Boot is implemented as shim → Debian-signed GRUB →
+project-MOK- signed UKI → kernel/initrd/cmdline embedded in the UKI →
+dm-verity root. Each boot mode and IPv6/MAC override is a separate UKI
+with the root hash embedded; signed builds leave
+<code>/live/vmlinuz</code> unsigned so Secure Boot cannot bypass the UKI
+chain via an edited <code>grub.cfg</code>. Public MOK enrollment media
+is under <code>/live/mok/</code> on the ISO and
+<code>/etc/ai-pendrive/boot-signing-cert.der</code> in the rootfs; MOK
+enrollment itself is a manual one-time firmware/shim step. Hosted
+unsigned builds still create all UKIs and verity sidecars but report
+reduced assurance when Secure Boot/root signatures are not active;
+physical Secure Boot firmware and hardware validation remain manual (see
+Limitations).</p>
 <p>If Secure Boot is enabled and the project certificate is not yet
 trusted:</p>
 <ol type="1">
@@ -330,12 +362,12 @@ must refuse or report failure rather than silently downgrade.</li>
 </ol>
 <h3 id="boot-modes-menu-entries-and-runtime-helper">Boot modes (menu
 entries and runtime helper)</h3>
-<p><code>scripts/build/inject-boot-menu.py</code> injects AI Pendrive
-entries into staged GRUB configs for Ephemeral (default), Persistent,
-Snapshot, Rescue, and Wipe, plus IPv6/MAC override entries.
-<code>ai-boot-setup</code> reads <code>ai.mode=</code>,
-<code>ai.ipv6=</code>, and <code>ai.mac=</code> from
-<code>/proc/cmdline</code>, detects Secure Boot from EFI variables,
+<p><code>scripts/build/inject-boot-menu.py</code> builds per-profile
+UKIs and injects GRUB <code>chainloader</code> entries for Ephemeral
+(default), Persistent, Snapshot, Rescue, Wipe, plus IPv6/Stable
+MAC/Permanent MAC override entries. <code>ai-boot-setup</code> reads
+<code>ai.mode=</code>, <code>ai.ipv6=</code>, and <code>ai.mac=</code>
+from <code>/proc/cmdline</code>, detects Secure Boot from EFI variables,
 records signed dm-verity intent from the kernel command line, writes
 <code>/run/ai-pendrive/boot.env</code> and
 <code>/etc/ai-pendrive/boot-mode.env</code>, applies IPv6 deny/override
@@ -352,10 +384,10 @@ network/display units for that boot only; Wipe mode records an explicit
 pending marker and never erases automatically
 (<code>ai-persistence wipe --yes-destroy</code> remains required).
 IPv6/MAC override tokens are signed as <code>ai.sig.&lt;name&gt;=</code>
-during signed assembly and verified by <code>ai-boot-setup</code>
-against <code>/etc/ai-pendrive/boot-signing-cert.pem</code>; unsigned or
-mismatched overrides are ignored and fail closed. Signed GRUB/UKI chain
-enforcement and end-to-end mode validation in QEMU remain pending.</p>
+inside signed UKI command lines and verified by
+<code>ai-boot-setup</code> against
+<code>/etc/ai-pendrive/boot-signing-cert.pem</code>; unsigned or
+mismatched overrides are ignored and fail closed.</p>
 <ul>
 <li><strong>Ephemeral</strong> — no persistent writes; RAM-only
 session.</li>
@@ -387,9 +419,10 @@ uses systemd-resolved and never DHCP/ISP DNS.</li>
 <li>IPv6/MAC override tokens carry RSA/SHA-256 signatures
 (<code>ai.sig.ipv6</code>, <code>ai.sig.mac</code>) in signed builds and
 are enforced fail-closed by <code>ai-boot-setup</code>; unsigned/edited
-override values are ignored with a warning. The boot menu entries
-themselves are not yet signed via a UKI or verified GRUB config; that
-remains a Phase 1 security gate.</li>
+override values are ignored with a warning. Boot menu entries are
+backended by per-profile signed UKIs in signed builds;
+<code>/live/vmlinuz</code> remains unsigned so Secure Boot selects the
+signed UKI chain.</li>
 </ul>
 <h2 id="daily-use">Daily Use</h2>
 <h3 id="shells">Shells</h3>
@@ -1121,10 +1154,12 @@ use Wi-Fi/USB.</li>
 depends on hardware/IOMMU support.</li>
 <li><code>v0.2.2-desktop-xfce</code> is the latest cloud-built and
 KVM-smoke-validated ISO (direct + UEFI);
-<code>v0.2.1</code>/<code>v0.1.0-core</code> are historical. Full signed
-UKI/Secure Boot enforcement, complete boot-mode semantics, egress
-providers, GUI/tray parity, and hardware validation remain
-incomplete.</li>
+<code>v0.2.1</code>/<code>v0.1.0-core</code> are historical. Phase 1
+signed UKI assembly, persistence partitioning, and boot-mode helpers are
+implemented and covered by offline/assembly tests, but a fresh
+cloud/KVM-smoke build and physical Secure Boot/MOK hardware validation
+remain manual follow-ups; later roadmap phases (egress providers,
+GUI/tray parity, physical hardware) remain pending.</li>
 <li>Pinned Debian trixie snapshot main has no <code>hyprland</code>,
 Qubes packages, Google Android Emulator/NDK/platforms,
 <code>mock</code>, <code>catalyst</code>, or <code>checkpatch</code>

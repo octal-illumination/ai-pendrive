@@ -102,19 +102,19 @@ Platform: Debian GNU/Linux x86_64; public GitHub repo.</p>
 <td>Design: components, boot/signing, release, storage, egress/DNS,
 runtime, apps, VMs, repos, selection, kernel verification, installed
 USB</td>
-<td style="text-align: right;">1290</td>
+<td style="text-align: right;">1330</td>
 </tr>
 <tr class="even">
 <td><code>SPECIFICATION.md</code></td>
 <td>Requirements, decisions, upstream rules, standards, gates, lessons
-(LL-001..LL-032)</td>
-<td style="text-align: right;">660</td>
+(LL-001..LL-034)</td>
+<td style="text-align: right;">720</td>
 </tr>
 <tr class="odd">
 <td><code>HANDBOOK.md</code></td>
 <td>Current/planned user/developer interface,
 build/release/storage/virtualization/repo/selection/kernel guidance</td>
-<td style="text-align: right;">650</td>
+<td style="text-align: right;">690</td>
 </tr>
 <tr class="even">
 <td><code>TOOLS-AND-APPLICATIONS.md</code></td>
@@ -141,12 +141,21 @@ layer + software selection + Hyprland backports + live-installer</td>
 </tr>
 <tr class="even">
 <td><code>scripts/build/assemble-iso.sh</code>,
-<code>inject-boot-menu.py</code>, <code>resolve-selection.py</code></td>
-<td>Hybrid ISO assembly; verity/MOK/signing; GRUB boot-mode/override
-injection; selection resolver</td>
-<td style="text-align: right;">115 / 90 / 94</td>
+<code>inject-boot-menu.py</code>, <code>boot_profiles.py</code>,
+<code>make-uki.sh</code>, <code>resolve-selection.py</code></td>
+<td>Hybrid ISO assembly; shim/GRUB check; per-profile UKIs + signed
+cmdlines/overrides; selection resolver</td>
+<td style="text-align: right;">144 / 131 / 103 / 46 / 94</td>
 </tr>
 <tr class="odd">
+<td><code>scripts/build/partition-usb.sh</code>,
+<code>make-persistence.sh</code>, <code>make-verity.sh</code>,
+<code>sign-boot.sh</code></td>
+<td>GPT persistence partition + LUKS2 authenticated integrity/Btrfs;
+dm-verity sidecars; MOK PE signing</td>
+<td style="text-align: right;">66 / 98 / 68 / 91</td>
+</tr>
+<tr class="even">
 <td><code>config/chooser/software-catalog.json</code>,
 <code>software-groups.html</code>,
 <code>scripts/generate-software-chooser.py</code></td>
@@ -154,13 +163,13 @@ injection; selection resolver</td>
 generator</td>
 <td style="text-align: right;">783 / 126 / 146</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>config/software-selection.json</code></td>
 <td>Default selected option ids processed by build-rootfs; user edits
 via Save from HTML</td>
 <td style="text-align: right;">44</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>config/includes.chroot/usr/local/bin/ai-*</code>,
 <code>usr/lib/ai-pendrive/{common,repo-common,check-kernel-config}.sh</code>,
 <code>etc/</code></td>
@@ -171,7 +180,7 @@ sysctl/NM/DNS/lightdm/sudoers/units/autostart/logrotate/journald/tmpfiles/initra
 configs</td>
 <td style="text-align: right;">40+ files</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>config/hooks/live/0100-ai-defaults.hook.chroot</code>,
 <code>0150-ai-selection.hook.chroot</code>,
 <code>0200-ai-kernel-check.hook.chroot</code></td>
@@ -180,21 +189,21 @@ enable/disable), strip build backports, extract checkpatch, enable
 selected repos, validate kernel config manifest</td>
 <td style="text-align: right;">65 / 12 / 12</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>config/includes.chroot/usr/share/ai-pendrive/repos/</code></td>
 <td>Optional repo profiles/README/Containerfiles: Debian backports,
 Qubes domU, Google Android SDK, Fedora mock, Gentoo catalyst,
 kernel-checkpatch</td>
 <td style="text-align: right;">9 files</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt</code>,
 <code>usr/share/keyrings/ai-qubes-os.gpg</code></td>
 <td>Required Debian kernel CONFIG manifest (130 options); official Qubes
 OS 4.3 domU signing key (fingerprint <code>1B49..C804</code>)</td>
 <td style="text-align: right;">130 lines + key</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>config/includes.chroot/usr/local/bin/{ai-repo,ai-checkpatch,ai-mock,ai-catalyst,ai-storage}</code>,
 <code>usr/lib/ai-pendrive/repo-common.sh</code></td>
 <td>Optional repo manager (<code>list/show/status/enable/disable</code>,
@@ -202,14 +211,14 @@ risk confirmation, state/signed sources), checkpatch/mock/Catalyst
 wrappers, storage/log check+prune</td>
 <td style="text-align: right;">143 / 15 / 21 / 21 / 56 / 63</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>profiles/shared/{hardware-support,virtualization,live-build-tooling,android-dev}.list.chroot</code></td>
 <td>Shared layers appended to all/non-core profiles: full
 firmware/microcode/storage/VPN/perl/installer/Podman; QEMU/KVM/libvirt;
 build tooling; Android SDK</td>
 <td style="text-align: right;">36 / 69 / 51 / 21</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>profiles/desktop-hyprland/packages.list.chroot</code>,
 <code>profiles/desktop-xfce/packages.list.chroot</code></td>
 <td>Hyprland profile (official Debian backports via
@@ -217,43 +226,49 @@ build tooling; Android SDK</td>
 (170 packages)</td>
 <td style="text-align: right;">12 / 175</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>config/signing/</code>, <code>config/mok/</code>,
 <code>secrets/</code></td>
 <td>Public MOK cert/der, Ed25519 release pubkey, manifest/enrollment
 text; gitignored local private keys/passphrases</td>
 <td style="text-align: right;">public / local only</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>config/chooser/applications.{html,csv,xlsx}</code></td>
 <td>Interactive app catalog and machine/spreadsheet chooser assets</td>
 <td style="text-align: right;">generated</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>.github/workflows/</code></td>
 <td>CI validate; tag/dispatch/repository_dispatch builds for
 core/profiles/assemble/QEMU smoke</td>
 <td style="text-align: right;">5 workflows</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>testbed/test-{phase1-helpers,assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh</code>,
 <code>test-qemu-checks.py</code></td>
-<td>Offline tests wired into CI</td>
-<td style="text-align: right;">128 / 129 / 129 / 144 / 83 / 33</td>
-</tr>
-<tr class="even">
-<td><code>scripts/fetch-image.sh</code>,
-<code>scripts/fetch-stream-repo.sh</code></td>
-<td>Fetch/verify/reassemble or stream-verify GitHub release assets</td>
-<td style="text-align: right;">220</td>
+<td>Offline tests wired into CI (UKI/signed assembly,
+verity/partition/signing, runtime, repo, selection, QEMU socket
+checks)</td>
+<td style="text-align: right;">190 / 175 / 129 / 144 / 83 / 33</td>
 </tr>
 <tr class="odd">
+<td><code>scripts/fetch-image.sh</code>,
+<code>scripts/fetch-stream-repo.sh</code>,
+<code>scripts/verify-release.sh</code>,
+<code>scripts/write-usb.sh</code></td>
+<td>Fetch/verify/reassemble or stream-verify release assets; metadata
+signature/hash/size verification; safe USB write (+optional persistence
+partition)</td>
+<td style="text-align: right;">220 / 65 / 67 / 77</td>
+</tr>
+<tr class="even">
 <td><code>assets/wallpapers/default.svg</code>,
 <code>README.md</code></td>
 <td>Shared wallpaper folder consumed by all desktop/WM profiles</td>
 <td style="text-align: right;">live</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>runtime/</code>, <code>providers/</code>, <code>auto/</code>,
 <code>docs/research/</code></td>
 <td>Target-layout scaffolds (current helpers live under
@@ -263,29 +278,40 @@ core/profiles/assemble/QEMU smoke</td>
 </tbody>
 </table>
 <h2 id="architecture-summary">3. Architecture Summary</h2>
-<p>Debian 13 live USB. Boot includes injected GRUB modes
-(Ephemeral/Persistent/Snapshot/Rescue/Wipe) and IPv6/MAC overrides;
-signed builds attach RSA/SHA-256 <code>ai.sig.*</code> tokens verified
-against the embedded project boot certificate
-(<code>/etc/ai-pendrive/boot-signing-cert.pem</code>), with
-unsigned/mismatched overrides failing closed. <code>ai-boot-setup</code>
-writes <code>/run/ai-pendrive/boot.env</code>, detects installed mode
-when <code>boot=live</code> is absent, enforces IPv6 deny-by-default
-sysctls, and sets NetworkManager MAC policy. Persistence uses LUKS2
-authenticated integrity + Btrfs
+<p>Debian 13 live USB. Assembly verifies the staged shim
+(<code>bootx64.efi</code>) + GRUB (<code>grubx64.efi</code>) chain,
+builds dm-verity sidecars, and creates 8 per-profile UKIs
+(<code>make-uki.sh</code>/<code>ukify</code> +
+<code>systemd-boot-efi</code>) inserted as GRUB <code>chainloader</code>
+menu entries for Ephemeral/Persistent/Snapshot/Rescue/Wipe and
+IPv6/Stable MAC/Permanent MAC overrides. UKI command lines embed
+<code>dm-verity-root-hash=filesystem.squashfs:&lt;hash&gt;</code>;
+signed builds sign only the UKIs with the project MOK key (leaving
+<code>/live/vmlinuz</code> unsigned so Secure Boot must use UKIs), add
+<code>dm-verity-enforce-roothash-signature</code>, sign override tokens
+as <code>ai.sig.*</code>, and ship <code>/live/mok/</code> plus
+<code>/etc/ai-pendrive/</code> DER/enrollment text. Runtime
+<code>ai-boot-setup</code> verifies overrides against the embedded
+certificate (unsigned/mismatched fail closed), writes
+<code>/run/ai-pendrive/boot.env</code>, reports Secure Boot/dm-verity
+assurance, enforces IPv6/MAC policy, masks Rescue services, and records
+non-destructive Wipe requests. Persistence uses LUKS2 authenticated
+integrity + Btrfs
 (<code>ai-persistence</code>/<code>make-persistence.sh</code>);
-dm-verity sidecars/MOK signing optional for local signed builds. Runtime
-helpers implement vault, DNS, egress wrappers, mount, wallpaper,
-chooser, control, storage, VM/compat, optional repo manager, and
-wrappers. All profiles append <code>hardware-support</code>
-(firmware/microcode/storage/VPN/perl/installer/Podman); non-core
-profiles use <code>software-selection.json</code> via
-<code>resolve-selection.py</code> or legacy profile/shared lists.
-<code>build-rootfs.sh</code> uses <code>--debian-installer live</code>
-for installed-USB mode. Kernel config manifest is verified at build by
-hook; bounded journald/logrotate/tmpfiles/<code>ai-storage</code> rules
-apply to live and installed systems. See <code>ARCHITECTURE.md</code>
-Sections 10.5-10.7 and <code>TOOLS-AND-APPLICATIONS.md</code>.</p>
+<code>partition-usb.sh</code> appends GPT partition 2 type 8309 after
+the ISO hybrid partition and
+<code>write-usb.sh --with-persistence</code> wires it. Runtime helpers
+implement vault, DNS, egress wrappers, mount, wallpaper, chooser,
+control, storage, VM/compat, optional repo manager, and wrappers. All
+profiles append <code>hardware-support</code>; non-core profiles use
+<code>software-selection.json</code> via
+<code>resolve-selection.py</code> or legacy lists.
+<code>build-rootfs.sh</code> uses <code>--debian-installer live</code>;
+kernel config manifest (including dm-verity secondary-keyring/MOK
+options) is verified at build; bounded
+journald/logrotate/tmpfiles/<code>ai-storage</code> rules apply. See
+<code>ARCHITECTURE.md</code> and
+<code>TOOLS-AND-APPLICATIONS.md</code>.</p>
 <h2 id="database-data-layer">4. Database / Data Layer</h2>
 <p>No application database. Persistence is LUKS2 + Btrfs
 (<code>@</code>, <code>@home</code>, <code>@state</code>,
@@ -296,13 +322,25 @@ sidecars for rootfs when signed locally; VM disks on user-mounted
 storage only; installed USB mode uses normal writable root + apt.</p>
 <h2 id="build-state">5. Build State</h2>
 <ul>
-<li><strong>Latest validated image
+<li><strong>Phase 1 implementation complete (2026-12-30)</strong>:
+signed UKI assembly (<code>make-uki.sh</code>,
+<code>boot_profiles.py</code>, updated
+<code>inject-boot-menu.py</code>/<code>assemble-iso.sh</code>),
+shim/GRUB presence gate, root-hash enforcement in signed UKI cmdlines,
+MOK DER/enrollment media in rootfs, <code>partition-usb.sh</code> +
+<code>write-usb.sh --with-persistence</code>, interactive/flags write
+confirmation, release size+hash verification, and expanded offline
+tests. Hosted build tooling now installs <code>systemd-ukify</code>,
+<code>systemd-boot-efi</code>, and <code>gdisk</code>; core packages
+include <code>mokutil</code>/<code>efibootmgr</code>.</li>
+<li><strong>Latest smoke-validated image
 <code>v0.2.2-desktop-xfce</code></strong>: signed/published release;
 hosted KVM QEMU smoke run <code>52598368171</code> passed direct + UEFI
 on <code>8222032</code> (all direct checks true; 7 nonblank UEFI
 screenshots; OCR detected Debian Live XFCE desktop/chooser). Includes
 boot assurance reporting, Rescue/Wipe behavior, persistence
-boot-state/by-label fixes, and write-usb safety.</li>
+boot-state/by-label fixes, and write-usb safety; next cloud build will
+validate the new UKI/partitioning pipeline end-to-end.</li>
 <li><strong>Minimal core 0.1.0</strong> published:
 <code>v0.1.0-core</code> direct ISO (963,864,576 B, SHA256
 <code>282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842</code>),
@@ -361,16 +399,19 @@ partition/VM/USB writes performed.</li>
 <ul>
 <li>Core docs/HTML, application catalog/chooser,
 release/fetch/gdrive/signing/backup tooling, secret/path audits.</li>
-<li>Phase 1 helpers (verity, boot signing, persistence formatter) +
-assembly wiring; boot-menu injection + signed IPv6/MAC override tokens
-(<code>ai.sig.*</code>, verified fail-closed against embedded boot
-certificate) + <code>ai-boot-setup</code> (installed-mode detection,
-Secure Boot efivar/root-integrity detection, reduced-assurance
-reporting, Rescue network/display masking, non-destructive Wipe marker);
-<code>ai-tray</code>/<code>ai-stick</code> status report assurance;
-<code>ai-persistence</code> loads boot state (Snapshot read-only) and
-resolves by-label devices; <code>write-usb.sh</code> validates hash/disk
-type/mounts/capacity and requires typed confirmation.</li>
+<li>Phase 1 helpers (verity, UKI builder, boot signing, persistence
+formatter/partitioning) + assembly wiring; shim/GRUB/UKI chain with
+per-profile UKIs and signed cmdline overrides; boot-menu modes
+Ephemeral/Persistent/Snapshot/Rescue/Wipe; <code>ai-boot-setup</code>
+(installed-mode detection, Secure Boot efivar/root-integrity detection,
+reduced-assurance reporting, Rescue masking, non-destructive Wipe
+marker); <code>ai-tray</code>/<code>ai-stick</code> status;
+<code>ai-persistence</code> boot-state/Snapshot ro/by-label resolution;
+<code>write-usb.sh</code> hash/type/mount/capacity/interactive
+confirmation + optional persistence partition;
+<code>verify-release.sh</code> metadata signature/hash/size;
+<code>partition-usb.sh</code> GPT partition 2 LUKS2 integrity +
+Btrfs.</li>
 <li>Runtime helpers: <code>ai-vault</code>, <code>ai-dns</code>,
 <code>ai-run</code>, <code>ai-net</code> minimal, <code>ai-mount</code>,
 <code>ai-wallpaper</code>, <code>ai-chooser</code>,
@@ -428,11 +469,12 @@ smoke run <code>52598368171</code>.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
-<li>Validate installed-USB Debian installer entry/launcher, kernel
-config hook, hardware layer, selection repos/packages, and bounded logs
-in cloud/QEMU.</li>
-<li>Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end,
-persistence partition/ISO integration + GUI, netns/nftables egress, full
+<li>Trigger next cloud component/assembly build + KVM QEMU smoke to
+validate the new UKI/verity/partitioning pipeline; physical Secure
+Boot/MOK hardware validation remains manual.</li>
+<li>Validate installed-USB Debian installer entry/launcher and bounded
+logs in cloud/QEMU.</li>
+<li>Continue later Roadmap phases (netns/nftables egress, full
 GUI/tray/apps, Android/container end-to-end builds, physical hardware
 validation).</li>
 </ol>
@@ -440,18 +482,16 @@ validation).</li>
 <ul>
 <li><code>v0.2.2-desktop-xfce</code> ISO passed automated cloud KVM
 direct + UEFI smoke on <code>8222032</code> (signed metadata published),
-but is not physical-hardware validated; installed-USB installer path and
-Secure Boot chain remain unexercised end-to-end. <code>v0.2.1</code> is
-historical; <code>v0.1.0-core</code>/<code>v0.2.0</code> are superseded
-pre-fix builds.</li>
-<li>Signed Secure Boot path wired but not built/booted end-to-end; no
-UKI; signed IPv6/MAC override tokens are implemented and covered
-offline, but the signed GRUB/UKI chain and MOK enrollment are not
-automated end-to-end; installed-USB Secure Boot/MOK enrollment not
-automated. Reduced-assurance reporting is implemented in runtime helpers
-and covered offline but not yet in a rebuilt ISO/smoke run; it reports
-firmware efivar state and signed-verity cmdline intent, not hardware
-attestation.</li>
+but is not physical-hardware validated; installed-USB installer path
+remains unexercised end-to-end. <code>v0.2.1</code> is historical;
+<code>v0.1.0-core</code>/<code>v0.2.0</code> are superseded pre-fix
+builds.</li>
+<li>Signed UKI/Secure Boot chain is implemented and covered by
+offline/assembly stub tests, but has not yet been built in hosted CI (no
+private key) or booted on physical Secure Boot hardware; MOK enrollment
+is documented as a manual shim/firmware step. Hosted builds produce
+unsigned UKIs with embedded root hashes and report reduced assurance;
+status reporting is not hardware attestation.</li>
 <li><code>write-usb.sh</code> safety checks are covered offline with
 argument/negative tests; an actual whole-disk write path is
 intentionally never exercised on the build host (requires explicit user
@@ -490,8 +530,9 @@ direct + UEFI).</li>
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-29T23:09:25+05:30 — build agent (Phase 1 boot
-reporting/rescue/wipe/persistence fixes and write-usb safety
-implemented; offline tests pass)</p>
+<p>2026-12-30T15:22:04+05:30 — build agent (Phase 1 complete: signed UKI
+chain, dm-verity root-hash integration, persistence partitioning,
+verify/write script hardening; offline tests pass; next cloud build
+pending)</p>
 </body>
 </html>

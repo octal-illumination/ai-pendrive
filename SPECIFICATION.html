@@ -799,11 +799,15 @@ checks for pinned snapshots.</li>
 <li>Use Debian snapshot pinning, recorded package versions, and
 generated SBOM.</li>
 <li>Build/release interface and user steps live in
-<code>HANDBOOK.md</code>; minimal live-build core configuration and
-Phase 1 integrity/signing helpers exist (<code>make-verity.sh</code>,
-<code>sign-boot.sh</code>, <code>make-persistence.sh</code>, wired
-through <code>assemble-iso.sh</code>), while full signed image assembly
-and runtime layers remain pending.</li>
+<code>HANDBOOK.md</code>; Phase 1 integrity/signing/partitioning helpers
+exist (<code>make-verity.sh</code>, <code>make-uki.sh</code>,
+<code>sign-boot.sh</code>, <code>make-persistence.sh</code>,
+<code>partition-usb.sh</code>, wired through
+<code>assemble-iso.sh</code> and <code>write-usb.sh</code>). Assembly
+builds per-profile signed UKIs for the shim/GRUB/UEFI chain and requires
+<code>systemd-ukify</code> + <code>systemd-boot-efi</code>; later
+roadmap phases cover runtime full-interface parity and physical hardware
+validation.</li>
 <li>Release pipeline: public GitHub Actions build unsigned components
 and assemble chunks on hosted runners; signing is local-only; signed
 chunks plus <code>manifest.json</code>, <code>SHA256SUMS</code>, and
@@ -855,10 +859,9 @@ profiles/README/Containerfiles live under
 managed by <code>ai-repo</code>
 (<code>config/includes.chroot/usr/local/bin/ai-repo</code>,
 <code>usr/lib/ai-pendrive/repo-common.sh</code>). Offline tests validate
-Phase 1 helpers, ISO assembly boot-menu injection, runtime helpers,
-repository tools (<code>testbed/test-repo-tools.sh</code>), and software
-selection/kernel checks
-(<code>testbed/test-selection-and-kernel.sh</code>).</li>
+Phase 1 helpers, UKI/verity assembly, runtime helpers, repository tools
+(<code>testbed/test-repo-tools.sh</code>), and software selection/kernel
+checks (<code>testbed/test-selection-and-kernel.sh</code>).</li>
 <li><strong>Software selection and hardware layer:</strong> every
 profile appends
 <code>profiles/shared/hardware-support.list.chroot</code> (firmware,
@@ -951,7 +954,9 @@ immediately (Rules 3, 9, 10, 23).</label></li>
 consulted before/after change; new lessons recorded.</label></li>
 <li><label><input type="checkbox" />Offline tests pass
 (<code>test-phase1-helpers.sh</code>, <code>test-assemble-iso.sh</code>,
-<code>test-runtime-helpers.sh</code>) and workflow YAML parses when
+<code>test-runtime-helpers.sh</code>, <code>test-qemu-checks.py</code>,
+<code>test-repo-tools.sh</code>,
+<code>test-selection-and-kernel.sh</code>) and workflow YAML parses when
 touched.</label></li>
 <li><label><input type="checkbox" />Cross-doc consistency check (links,
 file paths, commands, profile names).</label></li>
@@ -1177,6 +1182,19 @@ requires an entire unmounted disk/loop larger than the ISO, and requires
 typed device confirmation or an explicit
 <code>--yes-destroy-device</code> flag. Status reporting is not
 firmware/hardware attestation.</li>
+<li><strong>LL-034 — Secure Boot must boot signed UKIs, not sign
+arbitrary fallback kernels.</strong> Debian’s signed shim/GRUB verify
+MOK-signed PE images, so assembly creates per-mode/override UKIs with
+the verity root hash embedded and signs only those UKIs; leaving
+<code>/live/vmlinuz</code> unsigned prevents a tampered
+<code>grub.cfg</code> from bypassing the UKI command line under Secure
+Boot. The Debian kernel uses the secondary trusted keyring (UEFI db +
+MOK) for <code>DM_VERITY_VERIFY_ROOTHASH_SIG_SECONDARY_KEYRING</code>,
+which is now part of the required-config manifest.
+<code>partition-usb.sh</code> only appends GPT partition 2 after the ISO
+hybrid partition, refuses existing/mounted targets, and is reachable
+from <code>write-usb.sh</code> only under the same explicit destructive
+confirmation.</li>
 </ul>
 <h2 id="official-references">9. Official References</h2>
 <ul>

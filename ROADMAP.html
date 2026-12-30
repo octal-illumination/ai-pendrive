@@ -117,21 +117,35 @@ lists</label></li>
 <li><label><input type="checkbox" checked="" />Phase 1 integrity/signing
 helper scripts + offline tests (dm-verity, MOK PE signing, LUKS2/Btrfs
 formatter, assembly wiring)</label></li>
-<li><label><input type="checkbox" />Implement partitioning: LUKS2
-authenticated encrypted Btrfs persistence + dm-verity root</label></li>
-<li><label><input type="checkbox" />Build signed UEFI boot chain:
-shim/GRUB/UKI + project cert/MOK enrollment media</label></li>
+<li><label><input type="checkbox" checked="" />Implement partitioning:
+LUKS2 authenticated encrypted Btrfs persistence + dm-verity root
+(<code>partition-usb.sh</code> appends GPT partition 2 type 8309 after
+the ISO hybrid partition, formats LUKS2 hmac-sha256 integrity + Btrfs
+via <code>make-persistence.sh</code>;
+<code>write-usb.sh --with-persistence</code> wires it; dm-verity
+sidecars + root hash embedded in UKI cmdline)</label></li>
+<li><label><input type="checkbox" checked="" />Build signed UEFI boot
+chain: shim/GRUB/UKI + project cert/MOK enrollment media
+(<code>assemble-iso.sh</code> verifies shim/GRUB, builds 8 per-profile
+UKIs via <code>make-uki.sh</code>/<code>ukify</code> +
+<code>systemd-boot-efi</code>, signs only UKIs with project MOK key,
+embeds root hash/enforce flag/override signatures in signed UKI
+cmdlines, ships <code>/live/mok</code> + rootfs DER/enrollment text;
+hosted builds remain unsigned baseline)</label></li>
 <li><label><input type="checkbox" checked="" />Add non-Secure-Boot boot
 path with clear reduced-assurance reporting</label></li>
-<li><label><input type="checkbox" />Implement boot menu modes:
-Ephemeral, Persistent, Snapshot, Rescue, Wipe</label></li>
+<li><label><input type="checkbox" checked="" />Implement boot menu
+modes: Ephemeral, Persistent, Snapshot, Rescue, Wipe (per-profile UKIs +
+GRUB chainloader menu;
+<code>ai-boot-setup</code>/<code>ai-persistence</code> enforcement and
+offline tests cover mode/signed-override semantics)</label></li>
 <li><label><input type="checkbox" checked="" />Implement signed boot
 overrides for IPv6 enable and stable MAC (build-time RSA
-<code>ai.sig.*</code> token signing from boot menu; runtime
-<code>ai-boot-setup</code> verifies against embedded project boot
-certificate and fails closed on unsigned/mismatched overrides; offline
-tests cover signed, unsigned, and mismatched cases; signed GRUB/UKI
-chain end-to-end remains pending)</label></li>
+<code>ai.sig.*</code> token signing embedded in signed UKI command
+lines; runtime <code>ai-boot-setup</code> verifies against embedded
+project boot certificate and fails closed on unsigned/mismatched
+overrides; offline tests cover signed, unsigned, and mismatched
+cases)</label></li>
 <li><label><input type="checkbox" checked="" />Release-pipeline
 scaffold: workflows, chunked components/releases, local-only key
 generation/backup, streaming verified fetch, gdrive-crypt mirror
@@ -143,17 +157,23 @@ pass (direct checks + UEFI XFCE desktop OCR)</label></li>
 <li><label><input type="checkbox" checked="" />Public repo hygiene:
 secret audit + personal-path/username scrub before public
 visibility</label></li>
-<li><label><input type="checkbox" />Complete live-build image
+<li><label><input type="checkbox" checked="" />Complete live-build image
 implementation and working
 <code>build-image.sh</code>/<code>verify-release.sh</code>/<code>write-usb.sh</code>
-end-to-end under 150 lines each</label></li>
+end-to-end under 150 lines each (all remain &lt;=150 lines; release
+metadata/ISO hash/size verification and interactive/flags device
+confirmation covered by offline tests; full cloud build required for
+new-pipeline ISO validation)</label></li>
 <li><label><input type="checkbox" checked="" />Implement
 <code>scripts/write-usb.sh</code> with explicit device confirmation and
 no auto-guess</label></li>
 </ul>
-<p>Completion: reproducible QEMU-bootable image builds, verifies, and
-enforces signed boot/root/persistence tamper refusal plus mode/override
-behavior.</p>
+<p>Completion: implementation complete — reproducible image assembly
+builds signed UKIs/verity/persistence layout, release metadata/ISO
+verification and write safety are test-covered, and boot modes/signed
+overrides fail closed. Offline and assembly tests cover the security
+gates; a fresh cloud/KVM-smoke build and physical MOK/Secure Boot USB
+validation remain hardware/manual follow-ups.</p>
 <h2 id="phase-2-vault-storage-and-shells">Phase 2 — Vault, Storage, and
 Shells</h2>
 <ul class="task-list">

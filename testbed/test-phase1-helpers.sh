@@ -84,6 +84,10 @@ cat > "$BIN/findmnt" <<'EOF'
 #!/bin/bash
 exit 0
 EOF
+cat > "$BIN/sgdisk" <<'EOF'
+#!/bin/bash
+exit 1
+EOF
 chmod +x "$BIN"/*
 
 printf 'dummy-squashfs' > "$TMP/filesystem.squashfs"
@@ -141,6 +145,48 @@ if bash "$ROOT/scripts/write-usb.sh" --device "$TMP/not-a-device" --iso "$TMP/fa
   --yes-destroy-device >/dev/null 2>&1; then
   fail "write-usb accepted non-/dev path"
 fi
-pass "write-usb requires confirmation, matching hash, and an explicit block device"
+if bash "$ROOT/scripts/write-usb.sh" --device /dev/null --iso "$TMP/fake.iso" \
+  --with-persistence 1T --yes-destroy-device >/dev/null 2>&1; then
+  fail "write-usb accepted invalid persistence size"
+fi
+pass "write-usb requires confirmation, matching hash, explicit block device, valid size"
+
+if PATH="$BIN:$PATH" bash "$ROOT/scripts/build/partition-usb.sh" --target /dev/null \
+  >/dev/null 2>&1; then
+  fail "partition-usb accepted missing destructive confirmation"
+fi
+if PATH="$BIN:$PATH" bash "$ROOT/scripts/build/partition-usb.sh" --target "$TMP/fake.iso" \
+  --yes-destroy-target >/dev/null 2>&1; then
+  fail "partition-usb accepted non-block device"
+fi
+if PATH="$BIN:$PATH" bash "$ROOT/scripts/build/partition-usb.sh" --target /dev/null \
+  --yes-destroy-target >/dev/null 2>&1; then
+  fail "partition-usb accepted non-block device /dev/null"
+fi
+pass "partition-usb requires explicit confirmation and a whole block device"
+
+REL="$TMP/release"
+KEYDIR="$TMP/relkeys"
+mkdir -p "$REL" "$KEYDIR"
+printf 'relpass\n' > "$TMP/relpass"
+openssl genpkey -algorithm ED25519 -aes-256-cbc -pass "pass:relpass" \
+  -out "$KEYDIR/release-signing.key" >/dev/null 2>&1
+openssl pkey -in "$KEYDIR/release-signing.key" -passin "pass:relpass" \
+  -pubout -out "$TMP/release-pub.pem" >/dev/null 2>&1
+printf 'artifact-data\n' > "$REL/ai.iso"
+printf '{"artifact_sha256":"%s","artifact_size":%s}\n' \
+  "$(sha256sum "$REL/ai.iso" | awk '{print $1}')" "$(stat -c%s "$REL/ai.iso")" \
+  > "$REL/manifest.json"
+( cd "$REL" && sha256sum manifest.json > SHA256SUMS )
+bash "$ROOT/scripts/sign-release.sh" --dir "$REL" --key-dir "$KEYDIR" \
+  --pass-file "$TMP/relpass" >/dev/null 2>&1
+bash "$ROOT/scripts/verify-release.sh" --dir "$REL" --pubkey "$TMP/release-pub.pem" \
+  --iso "$REL/ai.iso" >/dev/null 2>&1
+printf 'tampered\n' >> "$REL/ai.iso"
+if bash "$ROOT/scripts/verify-release.sh" --dir "$REL" --pubkey "$TMP/release-pub.pem" \
+  --iso "$REL/ai.iso" >/dev/null 2>&1; then
+  fail "verify-release accepted tampered ISO"
+fi
+pass "sign-release and verify-release enforce metadata signature and ISO hash/size"
 
 printf 'All Phase 1 helper tests passed\n'

@@ -650,3 +650,15 @@
 - **Command:** `git add -A && git commit -m "build: sign IPv6/MAC boot overrides and enforce them fail-closed" && git push origin main` — **Reason:** Commit and push the finished signed-override implementation and documentation updates (commit `0dabaae`).
 - **Command:** `curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/octal-illumination/ai-pendrive/actions/runs?per_page=5"` — **Reason:** Verify post-push CI status; run `52712492462` on `0dabaae` completed success.
 - **Command:** `grep -n '^- \[ \]' ROADMAP.md` — **Reason:** Enumerate all unchecked roadmap items for the pending-work summary requested by the user.
+
+## 2026-12-30T15:25:59+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git log --oneline -5 && find scripts config testbed -maxdepth 4 -type f | sort && wc -l ...`
+- **Reason:** Inspect current repository state, file layout, and script sizes before implementing remaining Phase 1 items.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && sed -n ... ROADMAP.md HANDBOOK.md ARCHITECTURE.md SPECIFICATION.md PROJECT_CONTEXT.md`
+- **Reason:** Read existing Phase 1 requirements, boot/signing design, and documentation sections to update consistently.
+- **Command:** `grep -RIn -i -E 'dm-verity|roothash|p7s|enforce-roothash|verity' /tmp/live-boot-src ...` and Debian kernel config checks
+- **Reason:** Verify live-boot dm-verity sidecar/cmdline contract and Debian kernel root-hash-signature keyring support before implementation.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash -n scripts/build/assemble-iso.sh ... && python3 -m py_compile scripts/build/inject-boot-menu.py scripts/build/boot_profiles.py && echo SYNTAX_OK`
+- **Reason:** Syntax-validate all new/modified shell and Python files after implementation.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash testbed/test-assemble-iso.sh && bash testbed/test-phase1-helpers.sh && bash testbed/test-runtime-helpers.sh && python3 testbed/test-qemu-checks.py && bash testbed/test-selection-and-kernel.sh && bash testbed/test-repo-tools.sh`
+- **Reason:** Run the full offline CI-equivalent test suite for UKI/verity assembly, partitioning/signing helpers, runtime helpers, QEMU checks, selection/kernel, and repo tools; all passed.

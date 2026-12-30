@@ -24,6 +24,8 @@ file
 xz-utils
 zstd
 cryptsetup
+mokutil
+efibootmgr
 btrfs-progs
 dosfstools
 e2fsprogs

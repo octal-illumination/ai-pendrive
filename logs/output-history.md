@@ -57,3 +57,10 @@
 - Chose JSON catalog -> standalone self-contained HTML -> saved selection JSON -> resolver-generated package list/repo list; core + hardware layer always included, optional packages/repos only from selected options; default selection mirrors full Xfce+agentic workstation set. Legacy profiles remain fallback if no selection file exists.
 - Added repository_dispatch triggers to build/assemble workflows because available token lacks actions:write for workflow_dispatch; this enables cloud build + KVM smoke via existing repository_dispatch capability without local build or tag publication side effects.
 - Added bounded logs/space rules (journald, logrotate, tmpfiles, ai-storage) to prevent agent/container workloads filling USB; `ai-storage prune` restricts deletion to journal vacuum + `/var/log/ai` old files.
+
+## 2026-12-30T15:25:59+05:30
+- Chose signed-only-UKI signing instead of also signing `/live/vmlinuz`: under Secure Boot an attacker editing the unsigned `grub.cfg` must not be able to boot a signed kernel with tampered rootfs and verity options stripped; leaving the legacy kernel unsigned forces the MOK-signed UKI path.
+- Chose per-profile UKIs with embedded root hash and override signatures rather than signing only the GRUB config, because Debian's signed GRUB does not embed the project GPG key for config verification; UKI signing uses the same MOK enrollment already required by shim.
+- Kept hosted unsigned builds bootable by embedding the verity root hash in UKIs without the enforce signature flag, and by producing all UKIs even without private keys; signed local builds add PKCS#7 enforcement after MOK enrollment.
+- Chose `sgdisk -e` + partition 2 type 8309 via a separate `partition-usb.sh` helper rather than modifying the ISO image, keeping ISO9660 hybrid boot data untouched and preserving explicit destructive-consent boundaries; `write-usb.sh` only invokes it after verified ISO write.
+- Added `systemd-ukify` + `systemd-boot-efi` to build tooling (not target rootfs) and `mokutil`/`efibootmgr` to core packages so MOK enrollment can be performed from the live system; kept MOK enrollment manual.
