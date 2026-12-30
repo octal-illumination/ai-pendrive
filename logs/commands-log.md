@@ -766,3 +766,11 @@
 ## 2026-12-30T17:35:19+05:30
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && export GH_TOKEN=$(tr -d '\r\n' < ~/.keys/github) && for i in ...; do gh run list --limit 8 --json ... --jq ... | grep 08b9463; sleep 20; done`
 - **Reason:** Verify GitHub Actions CI status for the v0.2.3 build/smoke log-sync commit 08b9463; CI run 52745999617 completed success.
+
+## 2026-12-30T18:21:53+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && grep -n '^- \[ \]' ROADMAP.md && sed -n '/^## 7\. Pending/,/^## 9\./p' PROJECT_CONTEXT.md && grep ... HANDBOOK.md && sed -n ... ROADMAP.md`
+- **Reason:** Enumerate current unchecked roadmap items, pending/known-issue entries, and open decisions for the user's remaining-work summary.
+
+## 2026-12-30T18:22:28+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "logs: record remaining pending work summary" && git push origin main`
+- **Reason:** Commit and push the logs recording the remaining-work summary.

@@ -64,3 +64,6 @@
 - Kept hosted unsigned builds bootable by embedding the verity root hash in UKIs without the enforce signature flag, and by producing all UKIs even without private keys; signed local builds add PKCS#7 enforcement after MOK enrollment.
 - Chose `sgdisk -e` + partition 2 type 8309 via a separate `partition-usb.sh` helper rather than modifying the ISO image, keeping ISO9660 hybrid boot data untouched and preserving explicit destructive-consent boundaries; `write-usb.sh` only invokes it after verified ISO write.
 - Added `systemd-ukify` + `systemd-boot-efi` to build tooling (not target rootfs) and `mokutil`/`efibootmgr` to core packages so MOK enrollment can be performed from the live system; kept MOK enrollment manual.
+
+## 2026-12-30T18:21:53+05:30 — Remaining work summary
+- Reported remaining work grouped by roadmap phases 1-6 with immediate manual follow-ups from PROJECT_CONTEXT: physical Secure Boot/MOK signed-hardware validation, installed-USB installer path, real USB write/persistence test requiring explicit hardware consent, and later phases 2-6. No code changes made.
