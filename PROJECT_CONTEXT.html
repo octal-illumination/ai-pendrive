@@ -265,11 +265,14 @@ core/profiles/assemble/QEMU smoke</td>
 <h2 id="architecture-summary">3. Architecture Summary</h2>
 <p>Debian 13 live USB. Boot includes injected GRUB modes
 (Ephemeral/Persistent/Snapshot/Rescue/Wipe) and IPv6/MAC overrides;
-<code>ai-boot-setup</code> writes
-<code>/run/ai-pendrive/boot.env</code>, detects installed mode when
-<code>boot=live</code> is absent, enforces IPv6 deny-by-default sysctls,
-and sets NetworkManager MAC policy. Persistence uses LUKS2 authenticated
-integrity + Btrfs
+signed builds attach RSA/SHA-256 <code>ai.sig.*</code> tokens verified
+against the embedded project boot certificate
+(<code>/etc/ai-pendrive/boot-signing-cert.pem</code>), with
+unsigned/mismatched overrides failing closed. <code>ai-boot-setup</code>
+writes <code>/run/ai-pendrive/boot.env</code>, detects installed mode
+when <code>boot=live</code> is absent, enforces IPv6 deny-by-default
+sysctls, and sets NetworkManager MAC policy. Persistence uses LUKS2
+authenticated integrity + Btrfs
 (<code>ai-persistence</code>/<code>make-persistence.sh</code>);
 dm-verity sidecars/MOK signing optional for local signed builds. Runtime
 helpers implement vault, DNS, egress wrappers, mount, wallpaper,
@@ -359,14 +362,15 @@ partition/VM/USB writes performed.</li>
 <li>Core docs/HTML, application catalog/chooser,
 release/fetch/gdrive/signing/backup tooling, secret/path audits.</li>
 <li>Phase 1 helpers (verity, boot signing, persistence formatter) +
-assembly wiring; boot-menu injection + <code>ai-boot-setup</code>
-(installed-mode detection, Secure Boot efivar/root-integrity detection,
-reduced-assurance reporting, Rescue network/display masking,
-non-destructive Wipe marker); <code>ai-tray</code>/<code>ai-stick</code>
-status report assurance; <code>ai-persistence</code> loads boot state
-(Snapshot read-only) and resolves by-label devices;
-<code>write-usb.sh</code> validates hash/disk type/mounts/capacity and
-requires typed confirmation.</li>
+assembly wiring; boot-menu injection + signed IPv6/MAC override tokens
+(<code>ai.sig.*</code>, verified fail-closed against embedded boot
+certificate) + <code>ai-boot-setup</code> (installed-mode detection,
+Secure Boot efivar/root-integrity detection, reduced-assurance
+reporting, Rescue network/display masking, non-destructive Wipe marker);
+<code>ai-tray</code>/<code>ai-stick</code> status report assurance;
+<code>ai-persistence</code> loads boot state (Snapshot read-only) and
+resolves by-label devices; <code>write-usb.sh</code> validates hash/disk
+type/mounts/capacity and requires typed confirmation.</li>
 <li>Runtime helpers: <code>ai-vault</code>, <code>ai-dns</code>,
 <code>ai-run</code>, <code>ai-net</code> minimal, <code>ai-mount</code>,
 <code>ai-wallpaper</code>, <code>ai-chooser</code>,
@@ -427,10 +431,10 @@ smoke run <code>52598368171</code>.</li>
 <li>Validate installed-USB Debian installer entry/launcher, kernel
 config hook, hardware layer, selection repos/packages, and bounded logs
 in cloud/QEMU.</li>
-<li>Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end
-and signed override enforcement, persistence partition/ISO integration +
-GUI, netns/nftables egress, full GUI/tray/apps, Android/container
-end-to-end builds, physical hardware validation).</li>
+<li>Continue remaining Roadmap phases (signed boot/UKI/MOK end-to-end,
+persistence partition/ISO integration + GUI, netns/nftables egress, full
+GUI/tray/apps, Android/container end-to-end builds, physical hardware
+validation).</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
@@ -441,11 +445,13 @@ Secure Boot chain remain unexercised end-to-end. <code>v0.2.1</code> is
 historical; <code>v0.1.0-core</code>/<code>v0.2.0</code> are superseded
 pre-fix builds.</li>
 <li>Signed Secure Boot path wired but not built/booted end-to-end; no
-UKI; custom boot overrides not signed/enforced; installed-USB Secure
-Boot/MOK enrollment not automated. Reduced-assurance reporting is
-implemented in runtime helpers and covered offline but not yet in a
-rebuilt ISO/smoke run; it reports firmware efivar state and
-signed-verity cmdline intent, not hardware attestation.</li>
+UKI; signed IPv6/MAC override tokens are implemented and covered
+offline, but the signed GRUB/UKI chain and MOK enrollment are not
+automated end-to-end; installed-USB Secure Boot/MOK enrollment not
+automated. Reduced-assurance reporting is implemented in runtime helpers
+and covered offline but not yet in a rebuilt ISO/smoke run; it reports
+firmware efivar state and signed-verity cmdline intent, not hardware
+attestation.</li>
 <li><code>write-usb.sh</code> safety checks are covered offline with
 argument/negative tests; an actual whole-disk write path is
 intentionally never exercised on the build host (requires explicit user

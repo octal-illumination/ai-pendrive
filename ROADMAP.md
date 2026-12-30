@@ -32,7 +32,7 @@ HTML check clean, logs current.
 - [ ] Build signed UEFI boot chain: shim/GRUB/UKI + project cert/MOK enrollment media
 - [x] Add non-Secure-Boot boot path with clear reduced-assurance reporting
 - [ ] Implement boot menu modes: Ephemeral, Persistent, Snapshot, Rescue, Wipe
-- [ ] Implement signed boot overrides for IPv6 enable and stable MAC
+- [x] Implement signed boot overrides for IPv6 enable and stable MAC (build-time RSA `ai.sig.*` token signing from boot menu; runtime `ai-boot-setup` verifies against embedded project boot certificate and fails closed on unsigned/mismatched overrides; offline tests cover signed, unsigned, and mismatched cases; signed GRUB/UKI chain end-to-end remains pending)
 - [x] Release-pipeline scaffold: workflows, chunked components/releases, local-only key generation/backup, streaming verified fetch, gdrive-crypt mirror scripts
 - [x] Cloud build/assemble/sign/publish `v0.2.1`/`v0.2.2-desktop-xfce` + KVM QEMU smoke pass (direct checks + UEFI XFCE desktop OCR)
 - [x] Public repo hygiene: secret audit + personal-path/username scrub before public visibility

@@ -17,6 +17,18 @@ export PATH="$TMP/bin:$BIN:$PATH"
 fail() { printf 'TEST FAIL: %s\n' "$*" >&2; exit 1; }
 pass() { printf 'TEST OK: %s\n' "$*"; }
 
+SIGN_DIR="$TMP/bootsign"
+mkdir -p "$SIGN_DIR"
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
+  -out "$SIGN_DIR/key.pem" >/dev/null 2>&1
+openssl req -new -x509 -key "$SIGN_DIR/key.pem" -subj /CN=ai-pendrive-test \
+  -days 1 -out "$SIGN_DIR/cert.pem" >/dev/null 2>&1
+export AI_BOOT_CERT="$SIGN_DIR/cert.pem"
+b64url_sign() {
+  printf '%s' "$1" | openssl dgst -sha256 -sign "$SIGN_DIR/key.pem" \
+    | base64 | tr -d '\n' | tr '+/' '-_' | tr -d '='
+}
+
 export AI_VAULT_PASSPHRASE="smoke-vault-pass"
 bash "$BIN/ai-vault" init >/dev/null
 bash "$BIN/ai-vault" unlock >/dev/null
@@ -86,7 +98,8 @@ grep -q '^AI_SECURE_BOOT="enabled"' "$AI_STATE_DIR/boot.env" || fail "boot setup
 grep -q '^AI_ROOT_INTEGRITY="signed-verity"' "$AI_STATE_DIR/boot.env" || fail "boot setup signed verity detection"
 grep -q '^assurance=full$' "$TMP/etc/boot-mode.env" || fail "boot setup full assurance report"
 bash "$BIN/ai-tray" --status 2>/dev/null | grep -q 'assurance=full' || fail "tray full assurance status"
-printf 'boot=live components ai.mode=persistent ai.ipv6=1 ai.mac=stable\n' > "$TMP/cmdline"
+printf 'boot=live components ai.mode=persistent ai.ipv6=1 ai.sig.ipv6=%s ai.mac=stable ai.sig.mac=%s\n' \
+  "$(b64url_sign 'ai.ipv6=1')" "$(b64url_sign 'ai.mac=stable')" > "$TMP/cmdline"
 AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
   AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
   AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
@@ -102,6 +115,26 @@ AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
   bash "$BIN/ai-boot-setup" >/dev/null 2>&1
 grep -q '^AI_MODE="snapshot"' "$AI_STATE_DIR/boot.env" || fail "boot setup snapshot mode"
 pass "ai-boot-setup boot modes and signed overrides"
+
+printf 'boot=live components ai.mode=ephemeral ai.ipv6=1 ai.mac=stable\n' > "$TMP/cmdline"
+AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
+  AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
+  bash "$BIN/ai-boot-setup" >/dev/null 2>"$TMP/unsigned.err"
+grep -q '^AI_IPV6="0"' "$AI_STATE_DIR/boot.env" || fail "unsigned IPv6 override was accepted"
+grep -q '^AI_MAC="random"' "$AI_STATE_DIR/boot.env" || fail "unsigned MAC override was accepted"
+grep -q 'disable_ipv6=1' "$TMP/sysctl/90-ai-ipv6.conf" || fail "unsigned IPv6 override not denied"
+grep -q 'unsigned or invalid ai.ipv6 override ignored' "$TMP/unsigned.err" \
+  || fail "unsigned IPv6 override warning missing"
+printf 'boot=live components ai.mode=ephemeral ai.mac=stable ai.sig.mac=%s\n' \
+  "$(b64url_sign 'ai.mac=permanent')" > "$TMP/cmdline"
+AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \
+  AI_SYSCTL_DIR="$TMP/sysctl" AI_NM_RUN_DIR="$TMP/nm" AI_EFIVAR_DIR="$TMP/efivars" \
+  AI_SYSTEMD_RUN_DIR="$TMP/systemd-run" \
+  bash "$BIN/ai-boot-setup" >/dev/null 2>&1
+grep -q '^AI_MAC="random"' "$AI_STATE_DIR/boot.env" \
+  || fail "mismatched MAC signature was accepted"
+pass "ai-boot-setup rejects unsigned and mismatched overrides"
 
 printf 'boot=live components ai.mode=rescue\n' > "$TMP/cmdline"
 AI_CMDLINE_PATH="$TMP/cmdline" AI_SYS_PREFIX="$TMP/proc" \

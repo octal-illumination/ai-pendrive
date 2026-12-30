@@ -51,3 +51,34 @@ ai_prompt() {
   fi
   printf '%s' "$value"
 }
+
+# Verify a base64url RSA/SHA-256 signature over one kernel-arg token using the
+# project boot signing certificate (never the private key).
+ai_verify_signed_token() {
+  local token="$1" sig_b64="$2" cert="${AI_BOOT_CERT:-$AI_ETC_DIR/boot-signing-cert.pem}"
+  [[ -n "$sig_b64" && -r "$cert" ]] || return 1
+  ai_have openssl || return 1
+  local padded tmp pubkey rc
+  padded="$sig_b64"
+  case $(( ${#sig_b64} % 4 )) in
+    0) ;;
+    2) padded="${sig_b64}==" ;;
+    3) padded="${sig_b64}=" ;;
+    *) return 1 ;;
+  esac
+  tmp="$(mktemp "${TMPDIR:-/tmp}/ai-sig.XXXXXX")" || return 1
+  pubkey="$(mktemp "${TMPDIR:-/tmp}/ai-pub.XXXXXX")" || { rm -f -- "$tmp"; return 1; }
+  if ! printf '%s' "$padded" | tr '_-' '/+' | base64 -d > "$tmp" 2>/dev/null || [[ ! -s "$tmp" ]]; then
+    rm -f -- "$tmp" "$pubkey"
+    return 1
+  fi
+  # dgst -verify needs a public-key file; extract it from the X.509 certificate.
+  if ! openssl x509 -in "$cert" -pubkey -noout > "$pubkey" 2>/dev/null || [[ ! -s "$pubkey" ]]; then
+    rm -f -- "$tmp" "$pubkey"
+    return 1
+  fi
+  printf '%s' "$token" | openssl dgst -sha256 -verify "$pubkey" -signature "$tmp" >/dev/null 2>&1
+  rc=$?
+  rm -f -- "$tmp" "$pubkey"
+  return "$rc"
+}

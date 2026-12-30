@@ -252,7 +252,10 @@ implements explicit format/unlock/lock, loads the boot state so Snapshot mounts
 read-only, resolves `/dev/disk/by-label/AI_PERSISTENCE` targets, and binds
 `@home`/`@state`. Rescue mode masks network/display units for that boot only;
 Wipe mode records an explicit pending marker and never erases automatically
-(`ai-persistence wipe --yes-destroy` remains required). Signed override/UKI
+(`ai-persistence wipe --yes-destroy` remains required). IPv6/MAC override
+tokens are signed as `ai.sig.<name>=` during signed assembly and verified by
+`ai-boot-setup` against `/etc/ai-pendrive/boot-signing-cert.pem`; unsigned or
+mismatched overrides are ignored and fail closed. Signed GRUB/UKI chain
 enforcement and end-to-end mode validation in QEMU remain pending.
 
 - **Ephemeral** — no persistent writes; RAM-only session.
@@ -275,8 +278,11 @@ enforcement and end-to-end mode validation in QEMU remain pending.
 - DNS defaults to Quad9 DoH/DoT through
   `/etc/systemd/resolved.conf.d/90-ai-dns.conf`; NetworkManager uses
   systemd-resolved and never DHCP/ISP DNS.
-- The injected menu entries and overrides are not yet signed/enforced by a UKI
-  or verified GRUB config; that remains a Phase 1 security gate.
+- IPv6/MAC override tokens carry RSA/SHA-256 signatures (`ai.sig.ipv6`,
+  `ai.sig.mac`) in signed builds and are enforced fail-closed by
+  `ai-boot-setup`; unsigned/edited override values are ignored with a warning.
+  The boot menu entries themselves are not yet signed via a UKI or verified
+  GRUB config; that remains a Phase 1 security gate.
 
 ## Daily Use
 

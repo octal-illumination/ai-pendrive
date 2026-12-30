@@ -125,8 +125,13 @@ shim/GRUB/UKI + project cert/MOK enrollment media</label></li>
 path with clear reduced-assurance reporting</label></li>
 <li><label><input type="checkbox" />Implement boot menu modes:
 Ephemeral, Persistent, Snapshot, Rescue, Wipe</label></li>
-<li><label><input type="checkbox" />Implement signed boot overrides for
-IPv6 enable and stable MAC</label></li>
+<li><label><input type="checkbox" checked="" />Implement signed boot
+overrides for IPv6 enable and stable MAC (build-time RSA
+<code>ai.sig.*</code> token signing from boot menu; runtime
+<code>ai-boot-setup</code> verifies against embedded project boot
+certificate and fails closed on unsigned/mismatched overrides; offline
+tests cover signed, unsigned, and mismatched cases; signed GRUB/UKI
+chain end-to-end remains pending)</label></li>
 <li><label><input type="checkbox" checked="" />Release-pipeline
 scaffold: workflows, chunked components/releases, local-only key
 generation/backup, streaming verified fetch, gdrive-crypt mirror

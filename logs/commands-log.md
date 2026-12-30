@@ -644,3 +644,5 @@
 - **Reason:** Re-run syntax checks, secret audits, and all offline helper/assembly/selection suites before committing.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh SPECIFICATION.md ARCHITECTURE.md HANDBOOK.md PROJECT_CONTEXT.md ROADMAP.md TOOLS-AND-APPLICATIONS.md && bash ~/Projects/scripts/generate-docs-html.sh --check .`
 - **Reason:** Regenerate HTML siblings via the sanctioned script and verify docs compliance.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash testbed/test-*.sh ... && bash -n ... && python3 -m py_compile scripts/build/inject-boot-menu.py` — **Reason:** Verify in-progress signed override changes pass all offline suites plus syntax checks; all passed (shellcheck reported only pre-existing info-level findings).
+- **Command:** `bash ~/Projects/scripts/generate-docs-html.sh ...` — **Reason:** Regenerate HTML siblings after documentation updates (Rule 18).

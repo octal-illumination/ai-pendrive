@@ -352,6 +352,17 @@ sidecars but omit signatures and signature enforcement.
 <code>scripts/build/inject-boot-menu.py</code> inserts AI Pendrive
 boot-mode and IPv6/MAC override entries into staged GRUB configs during
 assembly.</li>
+<li><strong>Signed override tokens:</strong> when local signing material
+exists, <code>inject-boot-menu.py</code> signs each
+<code>ai.ipv6=</code>/<code>ai.mac=</code> override token with
+RSA/SHA-256 and appends it as
+<code>ai.sig.&lt;name&gt;=&lt;base64url&gt;</code> to the matching GRUB
+menu entry; <code>build-rootfs.sh</code> embeds the public boot signing
+certificate at <code>/etc/ai-pendrive/boot-signing-cert.pem</code>, and
+<code>config/includes.chroot/usr/lib/ai-pendrive/common.sh</code>
+provides <code>ai_verify_signed_token</code> for runtime verification.
+Unsigned builds omit the signatures, so the runtime rejects all
+overrides.</li>
 <li><strong>Limits stated honestly:</strong> Secure Boot + dm-verity +
 authenticated LUKS protect against boot/root/persistence tampering.
 Malicious firmware, hardware implants, or physical DRAM attacks are
@@ -421,15 +432,19 @@ override in their encrypted profile.</li>
 </ul>
 <p><strong>Current helper implementation:</strong>
 <code>inject-boot-menu.py</code> generates menu entries for Ephemeral
-(default), Persistent, Snapshot, Rescue, and Wipe plus signed- profile
-placeholders for IPv6 and stable/permanent MAC;
-<code>ai-boot-setup</code> reads <code>ai.mode</code>,
-<code>ai.ipv6</code>, and <code>ai.mac</code> from
-<code>/proc/cmdline</code>, detects Secure Boot from EFI variables,
-records signed dm-verity intent from the kernel command line, and writes
-state in <code>/run/ai-pendrive/boot.env</code> plus
-<code>/etc/ai-pendrive/boot-mode.env</code>. It applies IPv6 sysctls,
-writes NetworkManager MAC policy, masks
+(default), Persistent, Snapshot, Rescue, and Wipe plus IPv6 and
+stable/permanent MAC override entries whose override tokens are
+RSA/SHA-256 signed as <code>ai.sig.&lt;name&gt;=</code> when build
+signing keys are present; <code>ai-boot-setup</code> reads
+<code>ai.mode</code>, <code>ai.ipv6</code>, <code>ai.mac</code>, and
+<code>ai.sig.*</code> from <code>/proc/cmdline</code>, accepts override
+values only after <code>ai_verify_signed_token</code> verifies them
+against the embedded project boot certificate (unsigned or mismatched
+overrides are ignored with a warning and fail closed), detects Secure
+Boot from EFI variables, records signed dm-verity intent from the kernel
+command line, and writes state in <code>/run/ai-pendrive/boot.env</code>
+plus <code>/etc/ai-pendrive/boot-mode.env</code>. It applies IPv6
+sysctls, writes NetworkManager MAC policy, masks
 NetworkManager/systemd-resolved/sshd/tailscaled/lightdm at runtime in
 Rescue mode, and records a non-destructive Wipe request marker.
 <code>ai-tray --status</code> and <code>ai-stick status</code> report
@@ -443,8 +458,9 @@ by-label symlink resolution, and binds for
 <code>@home</code>/<code>@state</code>). Wipe never erases automatically
 and requires explicit <code>--yes-destroy</code>. Direct QEMU smoke
 transfers the guest command block as a base64 script file before any
-sudo call, avoiding tty-flush races. Signed UKI/GRUB override
-enforcement and full mode validation in QEMU remain incomplete.</p>
+sudo call, avoiding tty-flush races. The signed-UKI/GRUB chain (signing
+the GRUB config/UKI itself and MOK enrollment end-to-end) and full mode
+validation in QEMU remain incomplete.</p>
 <hr />
 <h3 id="hosted-release-pipeline-and-assembly-flow">3.5 Hosted release
 pipeline and assembly flow</h3>

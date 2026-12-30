@@ -162,6 +162,13 @@ and arbitrary user-directed computing.
   unsigned verity sidecars but omit signatures and signature enforcement.
   `scripts/build/inject-boot-menu.py` inserts AI Pendrive boot-mode and
   IPv6/MAC override entries into staged GRUB configs during assembly.
+- **Signed override tokens:** when local signing material exists,
+  `inject-boot-menu.py` signs each `ai.ipv6=`/`ai.mac=` override token with
+  RSA/SHA-256 and appends it as `ai.sig.<name>=<base64url>` to the matching
+  GRUB menu entry; `build-rootfs.sh` embeds the public boot signing certificate
+  at `/etc/ai-pendrive/boot-signing-cert.pem`, and `config/includes.chroot/usr/lib/ai-pendrive/common.sh` provides
+  `ai_verify_signed_token` for runtime verification. Unsigned builds omit the
+  signatures, so the runtime rejects all overrides.
 - **Limits stated honestly:** Secure Boot + dm-verity + authenticated LUKS
   protect against boot/root/persistence tampering. Malicious firmware,
   hardware implants, or physical DRAM attacks are outside the software threat
@@ -198,9 +205,14 @@ For each mode, boot options are selectable from the signed boot menu:
   in their encrypted profile.
 
 **Current helper implementation:** `inject-boot-menu.py` generates menu entries
-for Ephemeral (default), Persistent, Snapshot, Rescue, and Wipe plus signed-
-profile placeholders for IPv6 and stable/permanent MAC; `ai-boot-setup` reads
-`ai.mode`, `ai.ipv6`, and `ai.mac` from `/proc/cmdline`, detects Secure Boot
+for Ephemeral (default), Persistent, Snapshot, Rescue, and Wipe plus
+IPv6 and stable/permanent MAC override entries whose override tokens are
+RSA/SHA-256 signed as `ai.sig.<name>=` when build signing keys are present;
+`ai-boot-setup` reads `ai.mode`, `ai.ipv6`, `ai.mac`, and `ai.sig.*` from
+`/proc/cmdline`, accepts override values only after
+`ai_verify_signed_token` verifies them against the embedded project boot
+certificate (unsigned or mismatched overrides are ignored with a warning and
+fail closed), detects Secure Boot
 from EFI variables, records signed dm-verity intent from the kernel command
 line, and writes state in `/run/ai-pendrive/boot.env` plus
 `/etc/ai-pendrive/boot-mode.env`. It applies IPv6 sysctls, writes NetworkManager
@@ -214,9 +226,9 @@ handled by `ai-persistence` (explicit format/unlock/lock, boot-state loading so
 Snapshot mounts read-only, by-label symlink resolution, and binds for
 `@home`/`@state`). Wipe never erases automatically and requires explicit
 `--yes-destroy`. Direct QEMU smoke transfers the guest command block as a
-base64 script file before any sudo call, avoiding tty-flush races. Signed
-UKI/GRUB override enforcement and full mode validation in QEMU remain
-incomplete.
+base64 script file before any sudo call, avoiding tty-flush races. The
+signed-UKI/GRUB chain (signing the GRUB config/UKI itself and MOK enrollment
+end-to-end) and full mode validation in QEMU remain incomplete.
 
 ---
 

@@ -297,3 +297,13 @@
 ## 2026-12-30T03:07:53+05:30 — Offline validation pass after v0.2.2 handoff
 - Re-ran bash syntax checks, Python compilation, tracked/history secret audits, and all six offline testbed suites (QEMU checks, Phase 1 helpers, assembly, runtime helpers, repo tools, selection/kernel) — all passed.
 - Regenerated all six doc HTML siblings via `generate-docs-html.sh`; `--check .` clean. No HTML diffs (already current).
+
+## 2026-12-30T13:55:38+05:30 — Signed IPv6/MAC boot override tokens and runtime fail-closed enforcement
+
+- `scripts/build/inject-boot-menu.py`: when local boot signing material is present, signs each `ai.ipv6=`/`ai.mac=` override token (RSA/SHA-256) and appends `ai.sig.<name>=<base64url>` to matching GRUB entries; accepts optional signing key/passphrase file. Unsigned builds omit signatures.
+- `scripts/build/assemble-iso.sh`: passes signing key/passphrase to boot-menu injection only when signing is ready.
+- `scripts/build/build-rootfs.sh`: embeds public `boot-signing-cert.pem` into `/etc/ai-pendrive/`.
+- `config/includes.chroot/usr/lib/ai-pendrive/common.sh`: added `ai_verify_signed_token` (X.509 pubkey extraction + OpenSSL SHA-256 signature verification).
+- `config/includes.chroot/usr/local/bin/ai-boot-setup`: accepts IPv6/MAC overrides only when a valid `ai.sig.*` signature verifies against the embedded certificate; unsigned/mismatched overrides are ignored with warnings and fail closed.
+- Tests: `test-assemble-iso.sh` checks signed entries include `ai.sig.ipv6`/`ai.sig.mac` and unsigned builds omit signatures; `test-runtime-helpers.sh` covers valid signed overrides, unsigned rejection, and mismatched-signature rejection.
+- Updated `ROADMAP.md`, `ARCHITECTURE.md`, `HANDBOOK.md`, `PROJECT_CONTEXT.md`; all six offline suites and shell/Python validators passed.

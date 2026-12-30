@@ -351,8 +351,11 @@ mounts read-only, resolves
 network/display units for that boot only; Wipe mode records an explicit
 pending marker and never erases automatically
 (<code>ai-persistence wipe --yes-destroy</code> remains required).
-Signed override/UKI enforcement and end-to-end mode validation in QEMU
-remain pending.</p>
+IPv6/MAC override tokens are signed as <code>ai.sig.&lt;name&gt;=</code>
+during signed assembly and verified by <code>ai-boot-setup</code>
+against <code>/etc/ai-pendrive/boot-signing-cert.pem</code>; unsigned or
+mismatched overrides are ignored and fail closed. Signed GRUB/UKI chain
+enforcement and end-to-end mode validation in QEMU remain pending.</p>
 <ul>
 <li><strong>Ephemeral</strong> — no persistent writes; RAM-only
 session.</li>
@@ -381,9 +384,12 @@ stable/permanent MAC is a per-boot override
 <li>DNS defaults to Quad9 DoH/DoT through
 <code>/etc/systemd/resolved.conf.d/90-ai-dns.conf</code>; NetworkManager
 uses systemd-resolved and never DHCP/ISP DNS.</li>
-<li>The injected menu entries and overrides are not yet signed/enforced
-by a UKI or verified GRUB config; that remains a Phase 1 security
-gate.</li>
+<li>IPv6/MAC override tokens carry RSA/SHA-256 signatures
+(<code>ai.sig.ipv6</code>, <code>ai.sig.mac</code>) in signed builds and
+are enforced fail-closed by <code>ai-boot-setup</code>; unsigned/edited
+override values are ignored with a warning. The boot menu entries
+themselves are not yet signed via a UKI or verified GRUB config; that
+remains a Phase 1 security gate.</li>
 </ul>
 <h2 id="daily-use">Daily Use</h2>
 <h3 id="shells">Shells</h3>

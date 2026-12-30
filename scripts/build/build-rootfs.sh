@@ -29,6 +29,11 @@ ensure_clean_dir "$WORK_DIR"
 ensure_clean_dir "$BUNDLE_DIR"
 mkdir -p "$WORK_DIR/config" "$WORK_DIR/auto"
 cp -a "$ROOT/config/." "$WORK_DIR/config/"
+if [[ -f "$ROOT/config/signing/boot-signing-cert.pem" ]]; then
+  mkdir -p "$WORK_DIR/config/includes.chroot/etc/ai-pendrive"
+  cp -- "$ROOT/config/signing/boot-signing-cert.pem" \
+    "$WORK_DIR/config/includes.chroot/etc/ai-pendrive/boot-signing-cert.pem"
+fi
 cp -a "$ROOT/auto/." "$WORK_DIR/auto/" 2>/dev/null || true
 mkdir -p "$WORK_DIR/config/includes.chroot/usr/share/ai-pendrive/chooser" \
   "$WORK_DIR/config/includes.chroot/usr/share/backgrounds/ai-pendrive"

@@ -174,3 +174,6 @@
 - `v0.2.2-desktop-xfce` release assets are signed and public; signature metadata verified locally with `verify-release.sh --meta-only`.
 - KVM QEMU smoke `52598368171` passed on commit `8222032`: direct checks include airgap network namespace isolation, LUKS2 authenticated integrity + Btrfs format/unlock/lock, default IPv6 denial, Quad9 DNS, and ephemeral boot state; UEFI boot produced nonblank desktop screenshots. No signing secrets or credentials were committed; secret/path audits remain clean.
 - Direct smoke harness now transfers a base64 script file to avoid serial tty-flush loss of commands; no product security checks weakened. Failed runs `52588637979`/`52594295655` were harness flakiness and are documented.
+
+## 2026-12-30T13:55:38+05:30 — Signed boot override tokens enforced fail-closed
+- Boot-menu IPv6/MAC overrides now carry RSA/SHA-256 signatures (`ai.sig.*`) generated only in signed local builds; `ai-boot-setup` verifies them against the embedded project boot certificate and rejects unsigned or mismatched overrides with warnings instead of accepting kernel-command-line changes. Unsigned builds omit signatures so overrides stay disabled by default. Public certificate embedded under `/etc/ai-pendrive/boot-signing-cert.pem`; private key remains gitignored local only. Signed GRUB/UKI chain itself and MOK enrollment end-to-end remain pending.

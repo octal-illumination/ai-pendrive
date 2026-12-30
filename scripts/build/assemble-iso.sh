@@ -34,7 +34,6 @@ STAGE="$WORK_DIR/iso"
 mkdir -p "$STAGE/live"
 cp -a -- "$CORE_DIR/boot/." "$STAGE/"
 cp -- "$PROFILE_DIR/rootfs.squashfs" "$STAGE/live/filesystem.squashfs"
-python3 "$ROOT/scripts/build/inject-boot-menu.py" "$STAGE"
 
 SIGN_CERT="$ROOT/config/signing/boot-signing-cert.pem"
 SIGN_DER="$ROOT/config/signing/boot-signing-cert.der"
@@ -44,6 +43,13 @@ SIGNING_READY=0
 if [[ -f "$SIGN_CERT" && -f "$SIGN_KEY" ]]; then
   SIGNING_READY=1
 fi
+
+INJECT_ARGS=("$STAGE")
+if [[ "$SIGNING_READY" -eq 1 ]]; then
+  INJECT_ARGS+=(--key "$SIGN_KEY")
+  [[ -f "$MOK_PASS" ]] && INJECT_ARGS+=(--passphrase-file "$MOK_PASS")
+fi
+python3 "$ROOT/scripts/build/inject-boot-menu.py" "${INJECT_ARGS[@]}"
 
 ARGS=("$STAGE/live/filesystem.squashfs")
 if [[ "$SIGNING_READY" -eq 1 ]]; then

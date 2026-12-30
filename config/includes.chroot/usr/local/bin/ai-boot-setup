@@ -13,19 +13,42 @@ SYSCTL_DIR="${AI_SYSCTL_DIR:-/etc/sysctl.d}"
 NM_RUN_DIR="${AI_NM_RUN_DIR:-/run/NetworkManager/conf.d}"
 EFIVAR_DIR="${AI_EFIVAR_DIR:-/sys/firmware/efi/efivars}"
 SYSTEMD_RUN_DIR="${AI_SYSTEMD_RUN_DIR:-/run/systemd/system}"
-
 MODE=""
-IPV6="0"
-MAC="random"
+IPV6_RAW="0"
+MAC_RAW="random"
+declare -A AI_SIGS=()
 cmdline="$(cat "$CMDLINE_PATH" 2>/dev/null || true)"
 for arg in $cmdline; do
   case "$arg" in
     ai.mode=*) MODE="${arg#ai.mode=}" ;;
-    ai.ipv6=1) IPV6="1" ;;
-    ai.ipv6=0) IPV6="0" ;;
-    ai.mac=*) MAC="${arg#ai.mac=}" ;;
+    ai.ipv6=*) IPV6_RAW="${arg#ai.ipv6=}" ;;
+    ai.mac=*) MAC_RAW="${arg#ai.mac=}" ;;
+    ai.sig.*=*)
+      _kv="${arg#ai.sig.}"
+      AI_SIGS["${_kv%%=*}"]="${_kv#*=}"
+      ;;
   esac
 done
+# Overrides only take effect when accompanied by a valid signature from the
+# project boot signing certificate; unsigned or invalid overrides fail closed.
+IPV6="0"
+if [[ "$IPV6_RAW" == "1" ]]; then
+  if ai_verify_signed_token "ai.ipv6=1" "${AI_SIGS[ipv6]:-}"; then
+    IPV6="1"
+  else
+    ai_log "WARNING: unsigned or invalid ai.ipv6 override ignored (IPv6 stays disabled)"
+  fi
+fi
+MAC="random"
+case "$MAC_RAW" in
+  stable|permanent)
+    if ai_verify_signed_token "ai.mac=$MAC_RAW" "${AI_SIGS[mac]:-}"; then
+      MAC="$MAC_RAW"
+    else
+      ai_log "WARNING: unsigned or invalid ai.mac override ignored (using random MAC)"
+    fi
+    ;;
+esac
 if [[ -z "$MODE" ]]; then
   if [[ "$cmdline" == *boot=live* ]]; then
     MODE="ephemeral"

@@ -40,6 +40,8 @@ elif [[ "$1" == "pkey" ]]; then
   printf 'dummy\n' > "$out"
 elif [[ "$1" == "smime" ]]; then
   printf 'dummy-p7s\n' > "$out"
+elif [[ "$1" == "dgst" ]]; then
+  printf 'dummy-signature'
 fi
 EOF
 cat > "$BIN/veritysetup" <<'EOF'
@@ -112,6 +114,8 @@ for mode in Ephemeral Persistent Snapshot Rescue Wipe; do
 done
 grep -q 'ai.ipv6=1' "$TEST_LOG.cfg" || fail "boot menu missing IPv6 override"
 grep -q 'ai.mac=stable' "$TEST_LOG.cfg" || fail "boot menu missing stable MAC override"
+grep -q 'ai.sig.ipv6=' "$TEST_LOG.cfg" || fail "signed boot menu missing IPv6 signature"
+grep -q 'ai.sig.mac=' "$TEST_LOG.cfg" || fail "signed boot menu missing MAC signature"
 pass "assemble-iso adds verity sidecars, MOK media, signed boot artifacts, boot menu, and cfg enforcement"
 
 rm -f "$PROJ/secrets/signing/boot-signing.key"
@@ -125,5 +129,7 @@ grep -qx 'live/filesystem.squashfs.roothash.p7s' "$TEST_LOG.files" \
   && fail "unsigned build must not create root-hash signature"
 grep -qx 'live/mok/boot-signing-cert.der' "$TEST_LOG.files" \
   || fail "unsigned build must still include public MOK media"
+grep -q 'ai.sig.' "$TEST_LOG.cfg" \
+  && fail "unsigned build must not include override signatures"
 pass "assemble-iso unsigned path omits signatures and enforcement but keeps MOK media"
 printf 'All assemble-iso tests passed\n'
