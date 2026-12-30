@@ -182,3 +182,8 @@
 - Security design: signed builds sign only per-profile UKIs with project MOK key and leave `/live/vmlinuz` unsigned, so Secure Boot must use the UKI chain and cannot be bypassed by editing `grub.cfg`; signed UKI cmdlines embed verity root hash, enforce PKCS#7 root-hash signature, and sign IPv6/MAC override tokens. Debian kernel required-config manifest now checks `DM_VERITY_VERIFY_ROOTHASH_SIG_SECONDARY_KEYRING`, `SECONDARY_TRUSTED_KEYRING`, and `INTEGRITY_PLATFORM_KEYRING`.
 - Destructive target safety: `partition-usb.sh` requires root + explicit `--yes-destroy-target`, rejects non-block/non-whole-disk/mounted targets and existing partition 2, and only appends GPT partition 2 type 8309; `write-usb.sh` now supports interactive typed confirmation (requires `--yes-destroy-device` when non-interactive), validates persistence size/free space, and checks ISO hash before device writes. No real device/partition writes performed.
 - Release verification now checks signed manifest size and hash for ISO; private keys remain gitignored; no secrets committed. Audit/secrets checks to be re-run before commit.
+
+
+## 2026-12-30T15:56:13+05:30 — Phase 1 CI security-gate verification
+- GitHub Actions run `52727202572` passed on commit `d6f1e66`, including CI syntax/validation/secret audit and offline security test suites for signed UKI assembly, dm-verity root-hash enforcement, boot override fail-closed verification, persistence partitioning safety, and USB write confirmation/target checks.
+- No private signing keys or credentials were committed; local private material remains gitignored. Hosted builds remain unsigned baseline; physical Secure Boot/MOK and real USB writes were not performed.

@@ -315,11 +315,13 @@ journald/logrotate/tmpfiles/<code>ai-storage</code> rules apply. See
 <h2 id="database-data-layer">4. Database / Data Layer</h2>
 <p>No application database. Persistence is LUKS2 + Btrfs
 (<code>@</code>, <code>@home</code>, <code>@state</code>,
-<code>@snapshots</code>; formatter and runtime helper exist, full ISO
-integration pending); encrypted vault for credentials (OpenSSL AES-256,
-session material only under <code>$XDG_RUNTIME_DIR</code>); dm-verity
-sidecars for rootfs when signed locally; VM disks on user-mounted
-storage only; installed USB mode uses normal writable root + apt.</p>
+<code>@snapshots</code>; formatter/runtime helper plus GPT partition
+writer are wired into <code>write-usb.sh</code>, with end-to-end
+ISO/QEMU validation pending); encrypted vault for credentials (OpenSSL
+AES-256, session material only under <code>$XDG_RUNTIME_DIR</code>);
+dm-verity sidecars for rootfs when signed locally; VM disks on
+user-mounted storage only; installed USB mode uses normal writable root
++ apt.</p>
 <h2 id="build-state">5. Build State</h2>
 <ul>
 <li><strong>Phase 1 implementation complete (2026-12-30)</strong>:
@@ -332,7 +334,9 @@ MOK DER/enrollment media in rootfs, <code>partition-usb.sh</code> +
 confirmation, release size+hash verification, and expanded offline
 tests. Hosted build tooling now installs <code>systemd-ukify</code>,
 <code>systemd-boot-efi</code>, and <code>gdisk</code>; core packages
-include <code>mokutil</code>/<code>efibootmgr</code>.</li>
+include <code>mokutil</code>/<code>efibootmgr</code>. Commit
+<code>d6f1e66</code> passed GitHub Actions CI run
+<code>52727202572</code>.</li>
 <li><strong>Latest smoke-validated image
 <code>v0.2.2-desktop-xfce</code></strong>: signed/published release;
 hosted KVM QEMU smoke run <code>52598368171</code> passed direct + UEFI
@@ -340,7 +344,7 @@ on <code>8222032</code> (all direct checks true; 7 nonblank UEFI
 screenshots; OCR detected Debian Live XFCE desktop/chooser). Includes
 boot assurance reporting, Rescue/Wipe behavior, persistence
 boot-state/by-label fixes, and write-usb safety; next cloud build will
-validate the new UKI/partitioning pipeline end-to-end.</li>
+validate the new UKI/verity/partitioning pipeline end-to-end.</li>
 <li><strong>Minimal core 0.1.0</strong> published:
 <code>v0.1.0-core</code> direct ISO (963,864,576 B, SHA256
 <code>282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842</code>),
@@ -465,13 +469,15 @@ passed GitHub Actions CI run <code>52577581693</code>; smoke attempts on
 <code>0.2.2</code> exposed flaky prompt-driven direct-serial command
 delivery, fixed by transferring the guest command block as a base64
 script file (<code>8222032</code>, tests extended) and validated by
-smoke run <code>52598368171</code>.</li>
+smoke run <code>52598368171</code>. Phase 1 commit <code>d6f1e66</code>
+passed CI run <code>52727202572</code>.</li>
 </ul>
 <h2 id="pending-in-progress">7. Pending / In-Progress</h2>
 <ol type="1">
-<li>Trigger next cloud component/assembly build + KVM QEMU smoke to
-validate the new UKI/verity/partitioning pipeline; physical Secure
-Boot/MOK hardware validation remains manual.</li>
+<li>Trigger next cloud component/assembly build + KVM QEMU smoke
+(awaiting explicit build consent) to validate the new
+UKI/verity/partitioning pipeline; physical Secure Boot/MOK hardware
+validation remains manual.</li>
 <li>Validate installed-USB Debian installer entry/launcher and bounded
 logs in cloud/QEMU.</li>
 <li>Continue later Roadmap phases (netns/nftables egress, full
@@ -487,17 +493,19 @@ remains unexercised end-to-end. <code>v0.2.1</code> is historical;
 <code>v0.1.0-core</code>/<code>v0.2.0</code> are superseded pre-fix
 builds.</li>
 <li>Signed UKI/Secure Boot chain is implemented and covered by
-offline/assembly stub tests, but has not yet been built in hosted CI (no
-private key) or booted on physical Secure Boot hardware; MOK enrollment
-is documented as a manual shim/firmware step. Hosted builds produce
-unsigned UKIs with embedded root hashes and report reduced assurance;
-status reporting is not hardware attestation.</li>
+offline/assembly stub tests and structural CI, but the new pipeline has
+not yet been built as a fresh ISO in hosted CI or booted on physical
+Secure Boot hardware; MOK enrollment is documented as a manual
+shim/firmware step. Hosted builds produce unsigned UKIs with embedded
+root hashes and report reduced assurance; status reporting is not
+hardware attestation.</li>
 <li><code>write-usb.sh</code> safety checks are covered offline with
 argument/negative tests; an actual whole-disk write path is
 intentionally never exercised on the build host (requires explicit user
 hardware consent). Commit <code>4661e1c</code> passed CI and is not yet
-included in a rebuilt ISO/smoke artifact; <code>v0.2.1</code> remains
-the latest validated ISO.</li>
+included in a rebuilt ISO/smoke artifact;
+<code>v0.2.2-desktop-xfce</code> on <code>8222032</code> remains the
+latest smoke-validated ISO.</li>
 <li>Installed-USB mode via Debian live-installer is not yet exercised in
 cloud build/QEMU; requires separate target USB/disk (cannot install onto
 running live USB); apt source behavior and installer boot menu need
@@ -530,9 +538,9 @@ direct + UEFI).</li>
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-30T15:22:04+05:30 — build agent (Phase 1 complete: signed UKI
-chain, dm-verity root-hash integration, persistence partitioning,
-verify/write script hardening; offline tests pass; next cloud build
-pending)</p>
+<p>2026-12-30T15:57:00+05:30 — build agent (Phase 1 commit
+<code>d6f1e66</code> CI run <code>52727202572</code> success; logs and
+pending statements reconciled; next cloud build + KVM smoke pending
+explicit consent)</p>
 </body>
 </html>

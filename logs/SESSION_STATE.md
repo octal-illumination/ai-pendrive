@@ -1,50 +1,45 @@
-# Session State — Phase 1 Implementation Complete
+# Session State — Phase 1 implementation CI-verified
 
 ## 1. Timestamp
-2026-12-30T15:30:00+05:30
+2026-12-30T15:56:13+05:30
 
 ## 2. Current Objective
-Commit and push the completed Phase 1 implementation, verify GitHub Actions CI, then trigger cloud build + KVM smoke validation for the new UKI/verity/partitioning pipeline.
+Record the verified GitHub Actions CI result for Phase 1 commit `d6f1e66` and hand off to the next pending step: cloud component/ISO build and KVM QEMU smoke validation of the new signed UKI/verity/persistence pipeline, waiting for explicit build consent.
 
 ## 3. Discovered Facts
-- Phase 1 remaining items were: partitioning LUKS2/Btrfs + dm-verity, signed shim/GRUB/UKI chain + MOK media, boot menu modes, complete build/verify/write scripts under 150 lines.
-- Debian 13 and Ubuntu 24.04 provide `systemd-ukify` and `systemd-boot-efi` (`/usr/lib/systemd/boot/efi/linuxx64.efi.stub`); assemble workflow and build-env Containerfile now install them plus `gdisk`.
-- live-boot contract: `.verity` sidecar, root hash from `dm-verity-root-hash=filesystem.squashfs:<hash>` (basename), `.roothash` fallback, `.roothash.p7s` attached as `verity.roothashsig`, `dm-verity-enforce-roothash-signature` requires p7s.
-- Debian kernel config contains `CONFIG_DM_VERITY_VERIFY_ROOTHASH_SIG=y`, `CONFIG_DM_VERITY_VERIFY_ROOTHASH_SIG_SECONDARY_KEYRING=y`, `CONFIG_SECONDARY_TRUSTED_KEYRING=y`, `CONFIG_INTEGRITY_PLATFORM_KEYRING=y`; Debian comment says secondary keyring includes UEFI db + MOK keys.
-- Signed builds sign only per-profile UKIs and leave `/live/vmlinuz` unsigned so edited `grub.cfg` cannot bypass UKI cmdline under Secure Boot.
-- All scripts stay under 150 lines: assemble-iso 144, inject-boot-menu 131, boot_profiles 103, make-uki 46, partition-usb 66, write-usb 77, verify-release 67, build-image 67.
-- All six offline suites pass; shell/python syntax and secret/path audits pass; docs HTML regenerated and `--check .` clean.
+- Commit `d6f1e66` is pushed to `origin main`.
+- GitHub Actions CI run `52727202572` for `d6f1e66` completed with conclusion `success`.
+- All offline suites passed before commit: `test-assemble-iso.sh`, `test-phase1-helpers.sh`, `test-runtime-helpers.sh`, `test-qemu-checks.py`, `test-selection-and-kernel.sh`, `test-repo-tools.sh`; shell/Python syntax and secret/path audits clean; doc HTML `--check` clean.
+- Latest smoke-validated published image remains `v0.2.2-desktop-xfce` on commit `8222032` (KVM QEMU smoke run `52598368171`); it predates the Phase 1 UKI/verity/partitioning pipeline.
+- Hosted builds are unsigned (no private keys) and produce per-profile UKIs with embedded root hashes plus reduced-assurance reporting; signed local builds use the project MOK key and enforce signed root hashes/overrides.
+- Physical Secure Boot/MOK hardware validation and real USB writes remain manual and require explicit user hardware consent.
 
 ## 4. File Changes
-- Added `scripts/build/make-uki.sh`, `scripts/build/boot_profiles.py`, `scripts/build/partition-usb.sh`.
-- Rewrote `scripts/build/inject-boot-menu.py` (per-profile UKIs + GRUB chainloader entries + boot-menu.json); updated `scripts/build/assemble-iso.sh` (shim/GRUB gate, verity first, signed-only UKIs, root hash/enforce flag/override signatures, MOK media).
-- Updated `scripts/write-usb.sh` (interactive confirmation, `--with-persistence`, `--persistence-key`) and `scripts/verify-release.sh` (ISO size check).
-- Updated `scripts/build/build-rootfs.sh` (rootfs DER cert + MOK enrollment text), `config/package-lists/core.list.chroot` (`mokutil`, `efibootmgr`), `config/includes.chroot/usr/share/ai-pendrive/kernel/required-config.txt` (3 dm-verity keyring options), `config/mok/ENROLL.txt`.
-- Updated `.github/workflows/assemble-release.yml`, `build-env/Containerfile` (ukify/boot-efi/gdisk).
-- Updated tests `testbed/test-assemble-iso.sh`, `testbed/test-phase1-helpers.sh`.
-- Updated docs `ARCHITECTURE.md`, `SPECIFICATION.md`, `HANDBOOK.md`, `ROADMAP.md`, `PROJECT_CONTEXT.md`; regenerated HTML siblings; updated `logs/*` and this file.
+- `logs/commands-log.md`, `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, `logs/Action-History.md`: recorded Phase 1 commit/push, CI verification, and security-gate status.
+- `logs/SESSION_STATE.md`: updated CI facts and next-step handoff.
+- `PROJECT_CONTEXT.md`: reconciled stale pending/known-issues wording, added CI run `52727202572`, and updated `Last Updated`.
+- `PROJECT_CONTEXT.html`: regenerated via sanctioned docs generator if required.
 
 ## 5. Decisions & Rationale
-- Chosen shim -> Debian-signed GRUB -> project-MOK-signed UKI -> embedded kernel/initrd/cmdline -> dm-verity root hash; signing only UKIs makes Secure Boot ignore unsigned legacy kernel entries.
-- Signed UKIs enforce root-hash p7s (`dm-verity-enforce-roothash-signature`) and sign override tokens; hosted unsigned builds include UKIs + root hash but omit signatures/enforcement to stay bootable and honest.
-- MOK enrollment stays a manual one-time user step; public DER/PEM/enrollment text shipped in ISO and rootfs.
-- Persistence uses ISO hybrid GPT partition 1 + appended GPT partition 2 type 8309 via `sgdisk -e`/`sgdisk -n`, formatted LUKS2 hmac-sha256 integrity + Btrfs via `make-persistence.sh`; no automatic device guess/write.
+- Did not trigger cloud builds/releases or any destructive USB operations because workspace Rule 1 requires explicit build/destructive consent; `continue` authorized verification and status reconciliation only.
+- Treated GitHub Actions CI green as validation of syntax, secret audits, and offline/assembly security tests, not as hardware Secure Boot attestation or a fresh ISO smoke.
 
 ## 6. Active Blockers
-- None for commit. Cloud build/signing/publishing and physical USB/Secure Boot hardware validation require explicit build/publish/hardware consent per workspace rules.
+- Next cloud build/smoke requires explicit "build" command from the user (Rule 1b).
 
 ## 7. Pending Work
-1. Commit/push code + docs/logs; wait CI.
-2. Trigger `build-core` for new version (e.g. 0.2.3), then `assemble-release`, then `qemu-smoke` on hosted KVM to validate new UKI/verity pipeline. Note hosted assembly is unsigned (no keys).
-3. Optionally update docs/build state with cloud run results; physical MOK/Secure Boot and installed-USB validation remain manual.
-4. Phases 2-6 remain pending per ROADMAP.
+1. On explicit build approval: dispatch `build-core` for a new version (e.g. `0.2.3`), then `assemble-release`, then hosted KVM `qemu-smoke` to validate the new UKI/verity/partitioning pipeline end-to-end.
+2. Update release/build state docs with cloud run IDs and results; publish signed release only with explicit approval.
+3. Manual follow-ups: physical Secure Boot/MOK enrollment test, installed-USB Debian installer path, real USB write test with explicit per-instance hardware consent.
+4. Phases 2-6 remain pending per `ROADMAP.md`.
 
 ## 8. Full Context Dump
-- Latest published/smoke-validated release: `v0.2.2-desktop-xfce` (smoke run 52598368171 on 8222032).
-- New pipeline adds 8 UKIs: ephemeral, persistent, snapshot, rescue, wipe, ipv6, mac-stable, mac-permanent under `/EFI/Linux/`.
-- UKI cmdlines embed `dm-verity-root-hash=filesystem.squashfs:<sha256>`; signed builds add `dm-verity-enforce-roothash-signature` and `ai.sig.<name>=`.
-- `verify-release.sh` checks signed metadata and ISO hash+size; `write-usb.sh` supports `--with-persistence rest|8G` and `--persistence-key`.
-- Git HEAD before commit: `60ad74b`; branch `main`; remote `https://github.com/octal-illumination/ai-pendrive.git`.
+- Git HEAD: `d6f1e66` (`build: complete Phase 1 signed UKI chain, verity root, and persistence partitioning`).
+- CI run: `52727202572` (workflow `CI`, success, created 2026-12-30T10:05:15Z).
+- Previous CI run for signed overrides: `52712492462` on `0dabaae`.
+- Latest published/smoke-validated release: `v0.2.2-desktop-xfce` (smoke run `52598368171` on `8222032`).
+- New pipeline creates 8 UKIs under `/EFI/Linux/`: ephemeral, persistent, snapshot, rescue, wipe, ipv6, mac-stable, mac-permanent.
+- Persistence partition helper appends GPT partition 2 type 8309 after ISO hybrid partition; formats LUKS2 hmac-sha256 integrity + Btrfs; no real device writes performed.
 
 ## 9. Next Agent Handoff Message
-Run `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git diff --check`, commit all changes with a build message, push to `origin main`, and verify GitHub Actions CI. Then if approved, dispatch build-core/assemble-release/qemu-smoke for the next version and update `PROJECT_CONTEXT.md` with results. Never perform real USB/partition writes or mount external storage without explicit per-instance user approval.
+Ask the user for explicit approval before running any cloud build or release workflow. On approval run: `cd ~/Projects/linux/distros/ai-pendrive && GH_TOKEN=$(cat ~/.keys/github) gh workflow run build-core.yml ...`, wait for success, dispatch `assemble-release.yml` and `qemu-smoke.yml` for the new version, then update `PROJECT_CONTEXT.md`, `logs/CHANGELOG.md`, `logs/Audit-CHANGELOG.md`, and this file. Never mount external storage or perform real USB/partition writes without per-instance user consent.

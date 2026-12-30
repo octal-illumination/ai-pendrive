@@ -662,3 +662,26 @@
 - **Reason:** Syntax-validate all new/modified shell and Python files after implementation.
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash testbed/test-assemble-iso.sh && bash testbed/test-phase1-helpers.sh && bash testbed/test-runtime-helpers.sh && python3 testbed/test-qemu-checks.py && bash testbed/test-selection-and-kernel.sh && bash testbed/test-repo-tools.sh`
 - **Reason:** Run the full offline CI-equivalent test suite for UKI/verity assembly, partitioning/signing helpers, runtime helpers, QEMU checks, selection/kernel, and repo tools; all passed.
+
+
+## 2026-12-30T15:56:13+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && chmod +x scripts/build/make-uki.sh scripts/build/partition-usb.sh scripts/build/boot_profiles.py scripts/build/inject-boot-menu.py && git add -A && git commit -m "build: complete Phase 1 signed UKI chain, verity root, and persistence partitioning"`
+- **Reason:** Mark Phase 1 helper scripts executable and commit the completed implementation, documentation, tests, and logs.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git push origin main`
+- **Reason:** Push commit `d6f1e66` to the public repository so GitHub Actions validates the Phase 1 implementation.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git status --short && git show --stat --oneline --summary HEAD ... && tail logs/CHANGELOG.md && head logs/SESSION_STATE.md`
+- **Reason:** Confirm clean worktree, inspect commit scope, and reconcile session logs.
+- **Command:** `ls -la ~/.keys 2>/dev/null; command -v gh || true; cd ~/Projects/linux/distros/ai-pendrive && git status --short`
+- **Reason:** Locate GitHub API credential file and verify worktree remained clean.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && GH_TOKEN=$(cat ~/.keys/github) gh run list --commit d6f1e66 --limit 10 --json ...`
+- **Reason:** Query GitHub Actions runs for `d6f1e66`; command failed on a transient TLS handshake timeout.
+- **Command:** `curl -fsS ... 'https://api.github.com/repos/octal-illumination/ai-pendrive/actions/runs?head_sha=d6f1e66&per_page=10' ...` and workflow runs list
+- **Reason:** Retry CI verification via GitHub API; confirmed CI run `52727202572` completed success for `d6f1e66`.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && date -Iseconds && tail ... logs/... && grep -n ... PROJECT_CONTEXT.md && grep -n ... ROADMAP.md`
+- **Reason:** Inspect current logs and status sections before recording CI completion and cleaning stale pending notes.
+
+## 2026-12-30T16:00:12+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && bash ~/Projects/scripts/generate-docs-html.sh PROJECT_CONTEXT.md && bash ~/Projects/scripts/generate-docs-html.sh --check . && bash scripts/keys/audit-secrets.sh && bash scripts/keys/audit-secrets.sh --history && git diff --check && git status --short`
+- **Reason:** Regenerate the PROJECT_CONTEXT HTML sibling through the sanctioned generator, verify docs compliance, re-run tracked/history secret audits, and check whitespace/status after status reconciliation.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "logs: record Phase 1 CI success and reconcile pending state" && git push origin main`
+- **Reason:** Commit and push the CI/status reconciliation and log updates for audit continuity.
