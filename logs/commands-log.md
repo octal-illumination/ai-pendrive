@@ -796,3 +796,7 @@
 ## 2027-01-02T00:23:22+05:30
 - **Command:** GitHub Actions API query for CI runs on `bcd3fb9` and `d76c2a8`
 - **Reason:** Confirm CI status of both the implementation commit and its log-sync commit before reporting test coverage.
+
+## 2027-01-02T01:41:15+05:30
+- **Command:** repository_dispatch build-core/build-profiles (version 0.2.4), assemble-release, sign-published-release.sh v0.2.4-desktop-xfce --publish, verify-release --meta-only, qemu-smoke dispatch and log download
+- **Reason:** Rebuild updated Phase 2-5 image, sign/publish the release, and run the hosted KVM QEMU smoke test as explicitly requested.

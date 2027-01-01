@@ -199,3 +199,6 @@
 
 ## 2027-01-01T23:48:06+05:30 — CI verification for runtime helpers
 - Verified GitHub Actions CI run `53156961195` passed for commit `bcd3fb9`, covering syntax, secret/history audits, and all offline test suites.
+
+## 2027-01-02T01:41:15+05:30 — v0.2.4 release and smoke verification
+- Release metadata signature verified locally (`verify-release.sh --meta-only`, RC=0); hosted KVM smoke passed all direct checks including IPv6 default deny, Quad9 DNS, airgap isolation, ephemeral state, and LUKS2/Btrfs persistence.

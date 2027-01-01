@@ -34,7 +34,7 @@ HTML check clean, logs current.
 - [x] Implement boot menu modes: Ephemeral, Persistent, Snapshot, Rescue, Wipe (per-profile UKIs + GRUB chainloader menu; `ai-boot-setup`/`ai-persistence` enforcement and offline tests cover mode/signed-override semantics)
 - [x] Implement signed boot overrides for IPv6 enable and stable MAC (build-time RSA `ai.sig.*` token signing embedded in signed UKI command lines; runtime `ai-boot-setup` verifies against embedded project boot certificate and fails closed on unsigned/mismatched overrides; offline tests cover signed, unsigned, and mismatched cases)
 - [x] Release-pipeline scaffold: workflows, chunked components/releases, local-only key generation/backup, streaming verified fetch, gdrive-crypt mirror scripts
-- [x] Cloud build/assemble/sign/publish `v0.2.1`/`v0.2.2`/`v0.2.3-desktop-xfce` + KVM QEMU smoke pass (direct checks + UEFI XFCE desktop OCR; v0.2.3 validates the Phase 1 UKI/verity/partitioning pipeline)
+- [x] Cloud build/assemble/sign/publish `v0.2.1`/`v0.2.2`/`v0.2.3`/`v0.2.4-desktop-xfce` + KVM QEMU smoke pass (direct checks + UEFI XFCE desktop OCR; v0.2.3 validates the Phase 1 UKI/verity/partitioning pipeline)
 - [x] Public repo hygiene: secret audit + personal-path/username scrub before public visibility
 - [x] Complete live-build image implementation and working `build-image.sh`/`verify-release.sh`/`write-usb.sh` end-to-end under 150 lines each (all remain <=150 lines; release metadata/ISO hash/size verification and interactive/flags device confirmation covered by offline tests; v0.2.3 fresh cloud build + KVM smoke validated the new pipeline ISO)
 - [x] Implement `scripts/write-usb.sh` with explicit device confirmation and no auto-guess
@@ -43,7 +43,7 @@ Completion: implementation complete — reproducible image assembly builds signe
 UKIs/verity/persistence layout, release metadata/ISO verification and write
 safety are test-covered, and boot modes/signed overrides fail closed. Offline
 and assembly tests cover the security gates; fresh cloud build + KVM smoke
-completed for `v0.2.3-desktop-xfce` (hosted unsigned baseline). Physical
+completed for `v0.2.4-desktop-xfce` (hosted unsigned baseline). Physical
 MOK/Secure Boot signed-hardware validation remains a manual follow-up.
 
 ## Phase 2 — Vault, Storage, and Shells

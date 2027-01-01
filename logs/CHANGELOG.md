@@ -349,3 +349,10 @@
 
 ## 2027-01-02T00:23:22+05:30 — CI verified for log-sync commit
 - CI run `53179386378` on `d76c2a8` completed `success`.
+
+
+## 2027-01-02T01:41:15+05:30 — v0.2.4-desktop-xfce cloud build, signed release, and KVM smoke success
+- Dispatched `build-core` run `53184183893` (success) and `build-profiles` desktop-xfce run `53184185969` (success) for version `0.2.4` on HEAD `47818c3`.
+- Assembled ISO via `assemble-release` run `53189346076` (success); signed `SHA256SUMS` with project Ed25519 key, verified metadata locally, published release `v0.2.4-desktop-xfce` (ISO 6,122,303,488 B, SHA256 `21296a799f20698531bba3ffa647fcad0385554f0b52b69761bd5d32b769d747`, 4 chunks).
+- Hosted KVM QEMU smoke run `53191042268` completed success: KVM host acceleration; all 11 direct checks true; UEFI alive with 7 nonblank screenshots; OCR detected Debian Live XFCE desktop/chooser and AI Pendrive markers. Log saved to `logs/run/qemu-smoke-53191042268.log` (gitignored).
+- Updated `PROJECT_CONTEXT.md`, `ROADMAP.md`, `HANDBOOK.md` and HTML siblings.

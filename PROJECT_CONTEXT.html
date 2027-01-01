@@ -339,18 +339,17 @@ include <code>mokutil</code>/<code>efibootmgr</code>. Commit
 <code>d6f1e66</code> passed GitHub Actions CI run
 <code>52727202572</code>.</li>
 <li><strong>Latest smoke-validated image
-<code>v0.2.3-desktop-xfce</code></strong>: built from HEAD
-<code>3fd4858</code>, hosted component runs <code>52732534671</code>
-(core) and <code>52732538602</code> (desktop-xfce), ISO assembly run
-<code>52740162168</code>, signed metadata published public; hosted KVM
-QEMU smoke run <code>52742146236</code> passed direct + UEFI (all 11
-direct checks true; 7 nonblank UEFI screenshots; OCR detected Debian
-Live XFCE desktop/chooser and AI Pendrive markers). ISO is 5,951,598,592
-B, SHA256
-<code>8883bad59f72de44411a3e9e8e0090aa28e8f839d7e7b7990c9e7000818e88a4</code>
-(3 chunks, 1900 MiB each). This is the first fresh ISO validating the
-Phase 1 UKI/verity/partitioning pipeline; hosted builds remain unsigned
-baseline (reduced assurance).</li>
+<code>v0.2.4-desktop-xfce</code></strong>: built from HEAD
+<code>47818c3</code> (Phase 2-5 runtime/chooser helpers); component runs
+<code>53184183893</code> (core) and <code>53184185969</code>
+(desktop-xfce) success, ISO assembly run <code>53189346076</code>
+success, signed metadata published public 2027-01-01T19:53:23Z; hosted
+KVM QEMU smoke run <code>53191042268</code> success (KVM host, all 11
+direct checks true, 7 nonblank UEFI screenshots, OCR detected Debian
+Live XFCE desktop/chooser/AI Pendrive). ISO 6,122,303,488 B, SHA256
+<code>21296a799f20698531bba3ffa647fcad0385554f0b52b69761bd5d32b769d747</code>
+(4 chunks). Hosted builds remain unsigned baseline (reduced
+assurance).</li>
 <li><strong>Minimal core 0.1.0</strong> published:
 <code>v0.1.0-core</code> direct ISO (963,864,576 B, SHA256
 <code>282bdf002b0f7834baf30c943a2d9ee930669ed44422f09381d00f8e75074842</code>),
@@ -382,7 +381,11 @@ components built from <code>3fd4858</code> (runs
 <code>52732534671</code>, <code>52732538602</code>); assemble run
 <code>52740162168</code> completed success; release
 <code>v0.2.3-desktop-xfce</code> was signed with project Ed25519 key,
-metadata-verified locally, and published public (latest).</li>
+metadata-verified locally, and published public (historical).
+<code>v0.2.4-desktop-xfce</code> components built from
+<code>47818c3</code> (runs <code>53184183893</code>,
+<code>53184185969</code>); assemble <code>53189346076</code>; release
+signed/verified/published (latest).</li>
 <li><code>v0.2.2-core</code> and <code>v0.2.2-desktop-xfce</code>
 components built from <code>06e9448</code> (runs
 <code>52580206674</code>, <code>52580208576</code>); assemble run
@@ -394,9 +397,15 @@ components built from fixed <code>9f6efe5</code>; assemble run
 <code>52557149105</code> completed success;
 <code>v0.2.1-desktop-xfce</code> retained as historical validated
 release.</li>
-<li>QEMU smoke run <code>52742146236</code> completed success on
-<code>3fd4858</code> (version 0.2.3, desktop-xfce, mode
+<li>QEMU smoke run <code>53191042268</code> completed success on
+<code>47818c3</code> (version 0.2.4, desktop-xfce, mode
 <code>all</code>, host KVM): direct checks all true (Debian trixie, live
+cmdline/rootfs, core tools, ephemeral boot state, IPv6 denied by
+default, Quad9 DNS, airgap isolated, LUKS2/Btrfs persistence, profile
+packages, lightdm enabled); UEFI boot alive with 7 nonblank screenshots;
+OCR detected Debian Live XFCE desktop/chooser/AI Pendrive. Prior smoke
+run <code>52742146236</code> completed success on <code>3fd4858</code>
+(version 0.2.3): direct checks all true (Debian trixie, live
 cmdline/rootfs, core tools, ephemeral boot state, IPv6 denied by
 default, Quad9 DNS, airgap isolated, LUKS2/Btrfs persistence, profile
 packages, lightdm enabled); UEFI boot alive with 7 nonblank screenshots;
@@ -496,16 +505,17 @@ logs in cloud/QEMU.</li>
 (Chrome/Brave/Tor Browser/Signal/VSCodium/Cursor/Zed/JetBrains) remain
 documented chooser/manual installs; external provider clients
 (Riseup/WARP) require user config/media.</li>
-<li>End-to-end cloud build + KVM smoke for the new Phase 2-5
-runtime/chooser changes (next version) has not yet been dispatched.</li>
+<li><code>v0.2.4-desktop-xfce</code> cloud build + KVM smoke is complete
+and green; only manual physical/installed-USB validation remains.</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
-<li><code>v0.2.3-desktop-xfce</code> ISO passed automated cloud KVM
-direct + UEFI smoke on <code>3fd4858</code> (signed metadata published),
-including the Phase 1 UKI/verity/partitioning pipeline, but is
-hosted-unsigned and not physical-hardware/Secure-Boot-MOK validated;
-installed-USB installer path remains unexercised end-to-end.
+<li><code>v0.2.4-desktop-xfce</code> ISO passed automated cloud KVM
+direct + UEFI smoke on <code>47818c3</code> (signed metadata published),
+including the Phase 1 UKI/verity/partitioning pipeline and Phase 2-5
+runtime/chooser changes, but is hosted-unsigned and not
+physical-hardware/Secure-Boot-MOK validated; installed-USB installer
+path remains unexercised end-to-end.
 <code>v0.2.2</code>/<code>v0.2.1</code> are historical;
 <code>v0.1.0-core</code>/<code>v0.2.0</code> are superseded pre-fix
 builds.</li>
@@ -519,7 +529,7 @@ assurance; status reporting is not hardware attestation.</li>
 <li><code>write-usb.sh</code> safety checks are covered offline with
 argument/negative tests; an actual whole-disk write path is
 intentionally never exercised on the build host (requires explicit user
-hardware consent). <code>v0.2.3-desktop-xfce</code> includes the current
+hardware consent). <code>v0.2.4-desktop-xfce</code> includes the current
 write/persistence pipeline and passed cloud QEMU smoke; physical device
 writes remain untested.</li>
 <li>Installed-USB mode via Debian live-installer is not yet exercised in
@@ -549,9 +559,10 @@ Fedora 42 Qubes AppVM, 4 vCPU, 9 GiB RAM, no <code>/dev/kvm</code>,
 rootful podman, no <code>swtpm</code>.</li>
 <li>Emulator/test: host qemu-system-x86_64 present (TCG only); hosted
 QEMU smoke on <code>ubuntu-24.04</code> runners with KVM passed run
-<code>52742146236</code> on <code>3fd4858</code> (v0.2.3 desktop-xfce,
-direct + UEFI). Prior passed runs: <code>52598368171</code> (v0.2.2) and
-<code>52561186261</code> (v0.2.1).</li>
+<code>53191042268</code> on <code>47818c3</code> (v0.2.4 desktop-xfce,
+direct + UEFI). Prior passed runs: <code>52742146236</code> (v0.2.3),
+<code>52598368171</code> (v0.2.2) and <code>52561186261</code>
+(v0.2.1).</li>
 <li>Physical USB/device: none attached or written. Remote Mac: none
 configured.</li>
 </ul>

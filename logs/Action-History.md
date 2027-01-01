@@ -534,3 +534,10 @@ continue
 
 #### Verbatim Output Response
 Confirmed CI green on both bcd3fb9 (run 53156961195) and d76c2a8 (run 53179386378). Reported distinction: all offline helper/assembly/CI suites pass, but latest Phase 2-5 changes have not yet had a new cloud ISO build + KVM smoke; physical USB/Secure Boot/MOK/installed-USB and external provider/manual package validation remain untested.
+
+## 2027-01-02T01:41:15+05:30
+#### User Request
+rebuild the newly updated image and KVM smoke test
+
+#### Verbatim Output Response
+Built v0.2.4-desktop-xfce on HEAD 47818c3: core run 53184183893 success, desktop-xfce run 53184185969 success, assemble run 53189346076 success. Signed and published v0.2.4-desktop-xfce (ISO 6,122,303,488 B, SHA256 21296a79..., 4 chunks), verified metadata signature locally. Hosted KVM QEMU smoke run 53191042268 success: all 11 direct checks true, UEFI alive with 7 nonblank screenshots, OCR detected Debian Live XFCE desktop/chooser and AI Pendrive markers. Updated PROJECT_CONTEXT/ROADMAP/HANDBOOK and logs; physical hardware/Secure Boot/installed-USB validation remains manual.
