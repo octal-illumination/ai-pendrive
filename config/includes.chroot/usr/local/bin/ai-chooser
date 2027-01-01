@@ -9,9 +9,19 @@ COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 CATALOG="${AI_CHOOSER_DIR:-/usr/share/ai-pendrive/chooser}"
 ACTION="${1:-open}"
 shift || true
+
+custom_path() {
+  local name="$1" safe
+  local name_re='^[A-Za-z0-9 ._-]{1,64}$'
+  [[ "$name" =~ $name_re ]] || ai_die "invalid application name (use letters, digits, space, dot, underscore, dash)"
+  safe="$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^-\+//;s/-\+$//')"
+  [[ -n "$safe" ]] || safe="app"
+  printf '%s/ai-custom-%s.desktop' "$HOME/.local/share/applications" "$safe"
+}
+
 case "$ACTION" in
   open)
-    if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v xdg-open >/dev/null 2>&1; then
+    if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && ai_have xdg-open; then
       exec xdg-open "$CATALOG/applications.html"
     fi
     cat "$CATALOG/applications.csv" 2>/dev/null || echo "chooser catalog missing"
@@ -21,20 +31,30 @@ case "$ACTION" in
     ;;
   add)
     name="${1:?usage: ai-chooser add <name> <url>}"; url="${2:?usage: ai-chooser add <name> <url>}"
-    [[ "$url" =~ ^https?:// ]] || { echo "only http(s) URLs are allowed" >&2; exit 2; }
-    safe="$(printf '%s' "$name" | tr -c 'A-Za-z0-9._-' '-')"
-    apps="$HOME/.local/share/applications"
-    mkdir -p "$apps"
-    cat > "$apps/ai-custom-${safe}.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=$name
-Exec=xdg-open "$url"
-Icon=web-browser
-Terminal=false
-Categories=Network;WebBrowser;
-EOF
+    url_re='^https?://[A-Za-z0-9._~:/?#@!$&()*+,;=%-]+$'
+    [[ "$url" =~ $url_re ]] || ai_die "only clean http(s) URLs are allowed"
+    path="$(custom_path "$name")"
+    mkdir -p "$(dirname "$path")"
+    {
+      echo "[Desktop Entry]"
+      echo "Type=Application"
+      printf 'Name=%s\n' "$name"
+      printf 'Exec=xdg-open "%s"\n' "$url"
+      echo "Icon=web-browser"
+      echo "Terminal=false"
+      echo "Categories=Network;WebBrowser;"
+    } > "$path"
     ai_log "custom app entry added: $name"
     ;;
-  *) echo "usage: ai-chooser {open|list|add <name> <url>}" >&2; exit 2 ;;
+  remove|rm)
+    name="${1:?usage: ai-chooser remove <name>}"
+    path="$(custom_path "$name")"
+    [[ -f "$path" ]] || ai_die "custom app entry not found: $name"
+    rm -f -- "$path"
+    ai_log "custom app entry removed: $name"
+    ;;
+  list-custom)
+    find "$HOME/.local/share/applications" -maxdepth 1 -name 'ai-custom-*.desktop' -print 2>/dev/null | sort
+    ;;
+  *) ai_die "usage: ai-chooser {open|list|add <name> <url>|remove <name>|list-custom}" ;;
 esac

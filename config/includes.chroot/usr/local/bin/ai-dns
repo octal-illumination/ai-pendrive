@@ -18,9 +18,9 @@ dns_for() {
     cloudflare) echo "1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com" ;;
     google) echo "8.8.8.8#dns.google 8.8.4.4#dns.google" ;;
     mullvad) echo "194.242.2.2#dns.mullvad.net" ;;
-    nextdns) echo "${2:-}" ;;
-    custom) echo "${2:-}" ;;
-    isp) echo "${2:-}" ;;
+    nextdns) [[ -n "${2:-}" ]] && echo "${2}" || return 1 ;;
+    custom) [[ -n "${2:-}" ]] && echo "${2}" || return 1 ;;
+    isp) [[ -n "${2:-}" ]] && echo "${2}" || return 1 ;;
     *) return 1 ;;
   esac
 }
@@ -40,8 +40,8 @@ DNSSEC=allow-downgrade
 DNSStubListener=yes
 EOF
   mkdir -p "$AI_ETC_DIR"
-  printf 'profile=%s\nservers=%s\n' "$profile" "$servers" > "$AI_ETC_DIR/dns.env" 2>/dev/null || true
-  if ai_have systemctl; then
+  printf 'profile=%s\nservers=%s\nexplicit=1\n' "$profile" "$servers" > "$AI_ETC_DIR/dns.env" 2>/dev/null || true
+  if [[ -z "${AI_DNS_CONF_DIR:-}" ]] && ai_have systemctl; then
     systemctl restart systemd-resolved.service >/dev/null 2>&1 || true
   fi
   if ai_have resolvectl; then
@@ -57,7 +57,9 @@ case "$ACTION" in
     else
       echo "profile=quad9"
     fi
-    [[ -r "$CONF_FILE" ]] && grep -E '^(DNS=|DNSOverTLS=|FallbackDNS=)' "$CONF_FILE" || true
+    if [[ -r "$CONF_FILE" ]]; then
+      grep -E '^(DNS=|DNSOverTLS=|FallbackDNS=)' "$CONF_FILE" || true
+    fi
     if ai_have resolvectl; then
       resolvectl status 2>/dev/null | head -40 || true
     fi
@@ -66,10 +68,10 @@ case "$ACTION" in
     profile="${1:-quad9}"; servers="$(dns_for "$profile" "${2:-}")" || ai_die "unknown profile: $profile"
     echo "DNS=$servers"
     ;;
-  set)
+  set|override)
     [[ $# -ge 1 ]] || ai_die "usage: ai-dns set <quad9|cloudflare|google|mullvad|nextdns|custom|isp> [address]"
     profile="$1"; shift
-    if [[ "$(id -u)" -ne 0 ]]; then
+    if [[ "$(id -u)" -ne 0 && -z "${AI_DNS_CONF_DIR:-}" ]]; then
       exec sudo -E "$0" set "$profile" "$@"
     fi
     servers="$(dns_for "$profile" "${1:-}")" || ai_die "unknown profile: $profile"
@@ -80,12 +82,17 @@ case "$ACTION" in
     ;;
   test)
     if ai_have resolvectl; then
-      resolvectl query example.com >/dev/null 2>&1 \
-        && ai_log "DNS resolution OK (configured policy only)" \
-        || ai_die "DNS resolution failed; policy is fail-closed"
+      if resolvectl query example.com >/dev/null 2>&1; then
+        ai_log "DNS resolution OK (configured policy only)"
+      else
+        ai_die "DNS resolution failed; policy is fail-closed"
+      fi
     else
       getent hosts example.com >/dev/null 2>&1 || ai_die "DNS resolution failed"
     fi
     ;;
-  *) ai_die "usage: ai-dns {status|set <profile> [address]|print <profile>|test}" ;;
+  list)
+    printf '%s\n' quad9 cloudflare google mullvad nextdns custom isp
+    ;;
+  *) ai_die "usage: ai-dns {status|set|override <profile> [address]|list|print <profile>|test}" ;;
 esac

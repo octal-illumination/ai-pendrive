@@ -1,19 +1,58 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Managed Windows compatibility prefix launcher.
+# Managed Windows compatibility prefixes, launchers, and rollback snapshots.
 
 set -euo pipefail
 COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 # shellcheck source=/dev/null
 . "$COMMON"
-export WINEPREFIX="${WINEPREFIX:-$HOME/.local/share/ai-compat/wineprefix}"
+COMPAT_ROOT="${AI_COMPAT_ROOT:-$HOME/.local/share/ai-compat}"
+export WINEPREFIX="${WINEPREFIX:-$COMPAT_ROOT/wineprefix}"
+SNAPSHOTS="$COMPAT_ROOT/snapshots"
 ACTION="${1:-status}"
 shift || true
+
+tool_state() {
+  if ai_have "$1"; then echo "$1=available"; else echo "$1=missing"; fi
+}
+
+prefix_usage() { du -sh "$WINEPREFIX" 2>/dev/null || echo "prefix missing"; }
+
+backup_prefix() {
+  local name="${1:?usage: ai-compat backup <name>}"
+  [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || ai_die "invalid snapshot name"
+  [[ -d "$WINEPREFIX" ]] || ai_die "no Wine prefix to back up: $WINEPREFIX"
+  mkdir -p "$SNAPSHOTS"
+  local archive="$SNAPSHOTS/$name.tar.gz"
+  [[ ! -e "$archive" ]] || ai_die "snapshot already exists: $archive"
+  tar -C "$(dirname "$WINEPREFIX")" -czf "$archive" "$(basename "$WINEPREFIX")"
+  chmod 600 "$archive"
+  ai_log "compat prefix backup created: $archive"
+}
+
+rollback_prefix() {
+  local name="${1:?usage: ai-compat rollback <name> --confirm}" confirm="${2:-}"
+  [[ "$confirm" == "--confirm" ]] || ai_die "rollback is destructive; pass --confirm to replace $WINEPREFIX"
+  [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || ai_die "invalid snapshot name"
+  local archive="$SNAPSHOTS/$name.tar.gz"
+  [[ -r "$archive" ]] || ai_die "snapshot not found: $archive"
+  if [[ -d "$WINEPREFIX" ]]; then
+    local old
+    old="$WINEPREFIX.pre-rollback.$(date +%Y%m%dT%H%M%S)"
+    mv -- "$WINEPREFIX" "$old"
+    ai_log "previous prefix kept at $old"
+  fi
+  mkdir -p "$(dirname "$WINEPREFIX")"
+  tar -C "$(dirname "$WINEPREFIX")" -xzf "$archive"
+  ai_log "compat prefix rolled back from $archive"
+}
+
 case "$ACTION" in
   status)
-    ai_have wine || ai_die "wine is not installed"
     echo "WINEPREFIX=$WINEPREFIX"
-    wine --version
+    echo "prefix_usage=$(prefix_usage)"
+    for cmd in wine wine64 winetricks bottles lutris steam; do tool_state "$cmd"; done
+    if ai_have wine; then wine --version || true; fi
     ;;
   run)
     [[ $# -gt 0 ]] || ai_die "usage: ai-compat run <exe> [args]"
@@ -26,5 +65,17 @@ case "$ACTION" in
     mkdir -p "$WINEPREFIX"
     exec winecfg
     ;;
-  *) ai_die "usage: ai-compat {status|run <exe> [args]|prefix}" ;;
+  backup) backup_prefix "$@" ;;
+  rollback) rollback_prefix "$@" ;;
+  snapshots)
+    mkdir -p "$SNAPSHOTS"
+    find "$SNAPSHOTS" -maxdepth 1 -type f -name '*.tar.gz' -printf '%f\n' 2>/dev/null | sort || true
+    ;;
+  launch)
+    tool="${1:?usage: ai-compat launch <bottles|lutris|steam|winetricks> [args...]}"; shift
+    ai_have "$tool" || ai_die "$tool is not installed"
+    egress="${AI_COMPAT_EGRESS:-direct}"
+    exec ai-run --egress "$egress" -- "$tool" "$@"
+    ;;
+  *) ai_die "usage: ai-compat {status|run <exe> [args]|prefix|backup <name>|rollback <name> --confirm|snapshots|launch <tool> [args...]}" ;;
 esac

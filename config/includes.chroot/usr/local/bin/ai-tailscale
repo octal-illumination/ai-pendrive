@@ -1,0 +1,50 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Manual-only Tailscale helper; systemd service is disabled at boot by default.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+ACTION="${1:-status}"
+shift || true
+
+unit_enabled() {
+  if ai_have systemctl; then systemctl is-enabled tailscaled.service 2>/dev/null || true; else echo "unknown"; fi
+}
+unit_active() {
+  if ai_have systemctl; then systemctl is-active tailscaled.service 2>/dev/null || true; else echo "unknown"; fi
+}
+
+case "$ACTION" in
+  status)
+    ai_have tailscale && echo "tailscale=available" || echo "tailscale=missing"
+    echo "service_enabled=$(unit_enabled)"
+    echo "service_active=$(unit_active)"
+    if ai_have tailscale; then tailscale status 2>/dev/null | head -20 || true; fi
+    ;;
+  up|start)
+    ai_have tailscale || ai_die "tailscale is not installed; see HANDBOOK Tailscale manual-install notes"
+    ai_have systemctl || ai_die "systemctl is required"
+    sudo systemctl start tailscaled.service
+    tailscale up "$@"
+    ai_log "Tailscale started on explicit user action"
+    ;;
+  down|stop)
+    ai_have tailscale || ai_die "tailscale is not installed"
+    tailscale down || true
+    if ai_have systemctl; then sudo systemctl stop tailscaled.service || true; fi
+    ai_log "Tailscale stopped on explicit user action"
+    ;;
+  enable-persistent)
+    ai_have systemctl || ai_die "systemctl is required"
+    sudo systemctl enable tailscaled.service
+    ai_log "Tailscale persistent startup enabled (explicit user action)"
+    ;;
+  disable-persistent)
+    ai_have systemctl || ai_die "systemctl is required"
+    sudo systemctl disable tailscaled.service
+    ai_log "Tailscale persistent startup disabled"
+    ;;
+  *) ai_die "usage: ai-tailscale {status|up [args]|down|enable-persistent|disable-persistent}" ;;
+esac

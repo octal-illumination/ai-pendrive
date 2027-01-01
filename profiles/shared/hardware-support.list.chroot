@@ -19,6 +19,8 @@ cryptsetup-initramfs
 ntfs-3g
 exfatprogs
 fuse3
+udisks2
+udisks2-btrfs
 lvm2
 mdadm
 wireguard-tools

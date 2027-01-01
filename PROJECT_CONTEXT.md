@@ -32,7 +32,7 @@ Portable AI workstation on a signed, encrypted Debian 13 live USB: secure-by-def
 | `config/signing/`, `config/mok/`, `secrets/` | Public MOK cert/der, Ed25519 release pubkey, manifest/enrollment text; gitignored local private keys/passphrases | public / local only |
 | `config/chooser/applications.{html,csv,xlsx}` | Interactive app catalog and machine/spreadsheet chooser assets | generated |
 | `.github/workflows/` | CI validate; tag/dispatch/repository_dispatch builds for core/profiles/assemble/QEMU smoke | 5 workflows |
-| `testbed/test-{phase1-helpers,assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh`, `test-qemu-checks.py` | Offline tests wired into CI (UKI/signed assembly, verity/partition/signing, runtime, repo, selection, QEMU socket checks) | 190 / 175 / 129 / 144 / 83 / 33 |
+| `testbed/test-{phase1,phase2,phase3,phase4,phase5}-helpers.sh`, `test-{assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh`, `test-qemu-checks.py` | Offline tests wired into CI (UKI/verity/signing, vault/storage, DNS/egress, desktop/control, chooser/compat/sharing/VM, repo, selection, QEMU checks) | CI-wired |
 | `scripts/fetch-image.sh`, `scripts/fetch-stream-repo.sh`, `scripts/verify-release.sh`, `scripts/write-usb.sh` | Fetch/verify/reassemble or stream-verify release assets; metadata signature/hash/size verification; safe USB write (+optional persistence partition) | 220 / 65 / 67 / 77 |
 | `assets/wallpapers/default.svg`, `README.md` | Shared wallpaper folder consumed by all desktop/WM profiles | live |
 | `runtime/`, `providers/`, `auto/`, `docs/research/` | Target-layout scaffolds (current helpers live under `config/includes.chroot/`) | scaffold |
@@ -77,7 +77,8 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 
 1. Physical Secure Boot/MOK hardware validation of a locally signed UKI build and real hardware boot testing remain manual; hosted builds are unsigned baseline.
 2. Validate installed-USB Debian installer entry/launcher and bounded logs in cloud/QEMU.
-3. Continue later Roadmap phases (netns/nftables egress, full GUI/tray/apps, Android/container end-to-end builds, physical hardware validation).
+3. Optional package presets not present in pinned Debian repos (Chrome/Brave/Tor Browser/Signal/VSCodium/Cursor/Zed/JetBrains) remain documented chooser/manual installs; external provider clients (Riseup/WARP) require user config/media.
+4. End-to-end cloud build + KVM smoke for the new Phase 2-5 runtime/chooser changes (next version) has not yet been dispatched.
 
 ## 8. Known Issues
 
@@ -86,8 +87,8 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 - `write-usb.sh` safety checks are covered offline with argument/negative tests; an actual whole-disk write path is intentionally never exercised on the build host (requires explicit user hardware consent). `v0.2.3-desktop-xfce` includes the current write/persistence pipeline and passed cloud QEMU smoke; physical device writes remain untested.
 - Installed-USB mode via Debian live-installer is not yet exercised in cloud build/QEMU; requires separate target USB/disk (cannot install onto running live USB); apt source behavior and installer boot menu need verification after build.
 - Mock/Catalyst containers rootless `--privileged` loop/mount behavior not validated in real VM; Qubes domU requires Xen/Qubes host; Google cmdline-tools selection downloads proprietary software and still needs runtime license acceptance; Waydroid/binderfs not covered by stock Debian kernel.
-- Runtime helpers remain partial: `ai-net` lacks nftables/kill-switch and full providers; `ai-vault` lacks auto-lock; `ai-control` not full page set/tray/context menus; `ai-chooser add` creates desktop entry not package install; `ai-vm create` uses qemu:///session user ISO (no GPU passthrough).
-- Fish suggestions (conditional Node heap, vault key hook) not implemented; UEFI smoke OCR validates rendered text (login/desktop markers) rather than a cryptographic boot attestation.
+- Runtime helper coverage is implemented in offline tests, but `ai-net` profiles rely on user/system WireGuard configs and a TCP-capable transport for `vpn+tor` (fails closed otherwise); airgap uses `unshare -n`; no nftables kill-switch is installed yet. `ai-vm create` uses qemu:///session user ISO (no GPU passthrough). `ai-chooser add` records a chooser/desktop entry, not an immediate package install.
+- Node conditional heap/vault key loading exists via `ai-env`/shell hooks and is offline-tested; UEFI smoke OCR validates rendered text rather than cryptographic boot attestation.
 
 ## 9. Connected Targets
 
@@ -97,4 +98,4 @@ No application database. Persistence is LUKS2 + Btrfs (`@`, `@home`, `@state`, `
 
 ## 10. Last Updated
 
-2026-12-30T17:22:00+05:30 — build agent (v0.2.3 cloud build 52732534671/52732538602, assembly 52740162168, signed release, KVM QEMU smoke 52742146236 success; docs/logs updated)
+2027-01-01T20:41:50+05:30 — build agent (Phase 2-5 runtime/chooser helpers, desktop/vault/egress/storage/VM tests, docs/log sync; all offline suites green)

@@ -9,6 +9,10 @@ fi
 mkdir -p /etc/skel/.config/fish
 cat > /etc/skel/.config/fish/config.fish <<'FISH'
 set -g fish_greeting "AI Pendrive ready - fish shell"
+if status is-interactive
+    /usr/local/bin/ai-env node fish 2>/dev/null | source
+    /usr/local/bin/ai-vault env fish 2>/dev/null | source
+end
 FISH
 if id user >/dev/null 2>&1; then
   chsh -s /bin/fish user >/dev/null 2>&1 || true
@@ -42,7 +46,8 @@ if unit_exists lightdm.service; then
 fi
 # Optional daemons must never auto-start; ai-vm starts libvirtd on user action.
 for unit in libvirtd.service libvirtd.socket virtlogd.service virtlogd.socket \
-    virtlockd.service virtlockd.socket; do
+    virtlockd.service virtlockd.socket tailscaled.service tailscaled.socket \
+    tor.service bluetooth.service; do
   if unit_exists "$unit"; then
     systemctl disable --no-reload "$unit" || true
   fi

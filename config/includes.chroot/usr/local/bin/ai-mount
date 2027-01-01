@@ -1,11 +1,14 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Explicit storage mount UX: list detected devices, mount/unmount only on request.
+# Explicit storage mount UX: list all detected devices; mount only on request.
 
 set -euo pipefail
 COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 # shellcheck source=/dev/null
 . "$COMMON"
+LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../lib/ai-pendrive" && pwd)"
+# shellcheck source=/dev/null
+. "$LIB_DIR/storage-policy.sh"
 
 ACTION="${1:-list}"
 shift || true
@@ -18,43 +21,62 @@ list_devices() {
     name="${BASH_REMATCH[1]}"; fstype="${BASH_REMATCH[2]}"; label="${BASH_REMATCH[3]}"
     size="${BASH_REMATCH[4]}"; mountpoint="${BASH_REMATCH[5]}"
     [[ "$name" == /* ]] || continue
-    [[ "$fstype" == "" || "$fstype" == "swap" ]] && continue
+    [[ "$fstype" == "swap" ]] && continue
+    [[ "$name" =~ /(loop|ram|zram)[0-9] ]] && continue
     printf '%-24s %-8s %-18s %-8s %s\n' "$name" "${fstype:--}" "${label:--}" "$size" "${mountpoint:--}"
   done < <(lsblk -Ppo NAME,FSTYPE,LABEL,SIZE,MOUNTPOINT)
 }
 
-use_udisks() {
-  local action="$1" dev="$2"
-  shift 2
-  if ai_have udisksctl; then
-    udisksctl "$action" -b "$dev" "$@"
+mount_device() {
+  local dev="" ro=0 mountpoint=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --ro) ro=1; shift ;;
+      --rw) ro=0; shift ;;
+      --mountpoint) mountpoint="${2:?}"; shift 2 ;;
+      -*) ai_die "unknown mount option: $1" ;;
+      *) dev="$1"; shift ;;
+    esac
+  done
+  [[ -n "$dev" ]] || ai_die "usage: ai-mount mount <device> [--ro|--rw] [--mountpoint DIR]"
+  [[ "$dev" =~ ^/dev/[A-Za-z0-9._/-]+$ ]] || ai_die "invalid device path: $dev"
+  [[ -b "$dev" ]] || ai_die "not a block device: $dev"
+  [[ -z "$(ai_mounted_source "$dev")" ]] || ai_die "already mounted: $dev"
+  if [[ -n "$mountpoint" ]]; then
+    mkdir -p "$mountpoint"
+    if [[ "$ro" -eq 1 ]]; then
+      mount -o ro "$dev" "$mountpoint"
+    else
+      mount "$dev" "$mountpoint"
+    fi
+  elif ai_have udisksctl; then
+    if [[ "$ro" -eq 1 ]]; then
+      udisksctl mount -b "$dev" --options ro
+    else
+      udisksctl mount -b "$dev"
+    fi
   else
-    ai_have "$action" || ai_die "neither udisksctl nor $action available"
-    "$action" "$dev" "$@"
+    ai_die "udisksctl or explicit --mountpoint is required"
   fi
+  ai_log "mounted $dev (explicit user action, ro=$ro)"
+}
+
+unmount_device() {
+  local dev="${1:?usage: ai-mount unmount <device>}"
+  [[ "$dev" =~ ^/dev/[A-Za-z0-9._/-]+$ ]] || ai_die "invalid device path: $dev"
+  if ai_have udisksctl; then
+    udisksctl unmount -b "$dev"
+  else
+    umount "$dev"
+  fi
+  ai_log "unmounted $dev (explicit user action)"
 }
 
 case "$ACTION" in
-  list)
-    list_devices
-    ;;
-  mount)
-    dev="${1:?usage: ai-mount mount <device> [--ro]}"
-    [[ "$dev" =~ ^/dev/[A-Za-z0-9._/-]+$ ]] || ai_die "invalid device path: $dev"
-    [[ -b "$dev" ]] || ai_die "not a block device: $dev"
-    [[ -n "$(findmnt -nr -o TARGET --source "$dev" 2>/dev/null || true)" ]] && ai_die "already mounted: $dev"
-    if [[ "${2:-}" == "--ro" ]]; then
-      use_udisks mount "$dev" -o ro
-    else
-      use_udisks mount "$dev"
-    fi
-    ai_log "mounted $dev (explicit user action)"
-    ;;
-  unmount)
-    dev="${1:?usage: ai-mount unmount <device>}"
-    [[ "$dev" =~ ^/dev/[A-Za-z0-9._/-]+$ ]] || ai_die "invalid device path: $dev"
-    use_udisks unmount "$dev"
-    ai_log "unmounted $dev"
-    ;;
-  *) ai_die "usage: ai-mount {list|mount <device> [--ro]|unmount <device>}" ;;
+  list|status) list_devices ;;
+  paths|policy) ai_storage_paths ;;
+  ensure-paths) ai_ensure_storage_paths; ai_storage_paths ;;
+  mount) mount_device "$@" ;;
+  unmount) unmount_device "$@" ;;
+  *) ai_die "usage: ai-mount {list|paths|mount <device> [--ro|--rw] [--mountpoint DIR]|unmount <device>}" ;;
 esac

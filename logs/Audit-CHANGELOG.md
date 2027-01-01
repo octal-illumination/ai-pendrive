@@ -193,3 +193,6 @@
 - Hosted KVM QEMU smoke `52742146236` passed on commit `3fd4858`: direct security checks all true (IPv6 denied by default, Quad9 DNS default, airgap namespace isolation, ephemeral boot state, LUKS2 authenticated integrity + Btrfs persistence, core tools/profile packages, lightdm enabled).
 - Release `v0.2.3-desktop-xfce` metadata `SHA256SUMS` was signed with the project Ed25519 key and verified locally; streaming fetch validated signed metadata and full ISO hash/size before smoke. Release is published public; private keys remain local/gitignored.
 - Hosted ISO is unsigned Secure Boot baseline (no private signing keys in CI) and reports reduced assurance; physical Secure Boot/MOK enrollment and real USB device writes were not performed.
+
+## 2027-01-01T20:41:50+05:30 — Offline security verification of runtime helpers
+- Verified fail-closed vault auto-lock/session material cleanup, explicit storage mount/backup and no-auto-mount policy, signed boot override enforcement, DNS/egress policy checks (IPv6/airgap/ISP explicit) and VM user-media/negative validation through the offline CI suites; no secrets or personal paths found by repository audits.

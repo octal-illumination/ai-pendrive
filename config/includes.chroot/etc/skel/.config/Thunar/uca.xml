@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Note: This code is purely AI-generated. -->
+<actions>
+  <action>
+    <icon>drive-harddisk</icon>
+    <name>Mount device read-write</name>
+    <unique-id>ai-mount-rw</unique-id>
+    <command>ai-mount mount --rw %f</command>
+    <description>Explicitly mount the selected unmounted block device read-write</description>
+    <patterns>*</patterns>
+    <directories/>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+  <action>
+    <icon>media-optical</icon>
+    <name>Mount device read-only</name>
+    <unique-id>ai-mount-ro</unique-id>
+    <command>ai-mount mount --ro %f</command>
+    <description>Explicitly mount the selected unmounted block device read-only</description>
+    <patterns>*</patterns>
+    <directories/>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+  <action>
+    <icon>media-eject</icon>
+    <name>Unmount device</name>
+    <unique-id>ai-unmount</unique-id>
+    <command>ai-mount unmount %f</command>
+    <description>Explicitly unmount the selected block device</description>
+    <patterns>*</patterns>
+    <directories/>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+  <action>
+    <icon>preferences-desktop-wallpaper</icon>
+    <name>Cycle AI Pendrive wallpaper</name>
+    <unique-id>ai-wallpaper-cycle</unique-id>
+    <command>ai-wallpaper cycle</command>
+    <description>Advance to the next shared wallpaper</description>
+    <patterns>*</patterns>
+    <directories/>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+  <action>
+    <icon>preferences-system-windows</icon>
+    <name>Switch AI window mode</name>
+    <unique-id>ai-window-mode-toggle</unique-id>
+    <command>ai-window-mode toggle</command>
+    <description>Cycle Free, Floating, and Tiled window modes</description>
+    <patterns>*</patterns>
+    <directories/>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+  <action>
+    <icon>applications-system</icon>
+    <name>Open AI Control Center</name>
+    <unique-id>ai-control-open</unique-id>
+    <command>ai-control</command>
+    <description>Open the graphical AI Pendrive control center</description>
+    <patterns>*</patterns>
+    <directories/>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+</actions>

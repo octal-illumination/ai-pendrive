@@ -1,0 +1,124 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Cross-desktop window mode switcher: free (default), floating, tiled, wm.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+
+STATE_FILE="${AI_WINDOW_MODE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/ai-pendrive/window-mode}"
+ACTION="${1:-status}"
+shift || true
+
+detect_desktop() {
+  if [[ -n "${AI_DESKTOP:-}" ]]; then printf '%s' "$AI_DESKTOP"; return; fi
+  if [[ -n "${SWAYSOCK:-}" || "${XDG_CURRENT_DESKTOP:-}" == *Sway* ]]; then echo sway
+  elif [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" || "${XDG_CURRENT_DESKTOP:-}" == *Hyprland* ]]; then echo hyprland
+  elif [[ "${XDG_CURRENT_DESKTOP:-}" == *KDE* ]]; then echo kde
+  elif [[ "${XDG_CURRENT_DESKTOP:-}" == *XFCE* ]]; then echo xfce
+  elif ai_have swaymsg; then echo sway
+  elif ai_have hyprctl; then echo hyprland
+  elif ai_have kwriteconfig6 || ai_have kwriteconfig5; then echo kde
+  elif ai_have xfconf-query; then echo xfce
+  else echo unknown
+  fi
+}
+
+valid_mode() {
+  case "$1" in free|floating|tiled|wm) return 0 ;; *) return 1 ;; esac
+}
+
+apply_xfce() {
+  local mode="$1"
+  ai_have xfconf-query || return 0
+  case "$mode" in
+    floating)
+      xfconf-query -c xfwm4 -p /general/tile_on_move -s false >/dev/null 2>&1 || true
+      xfconf-query -c xfwm4 -p /general/snap_to_border -s false >/dev/null 2>&1 || true
+      ;;
+    tiled|free|wm)
+      xfconf-query -c xfwm4 -p /general/tile_on_move -s true >/dev/null 2>&1 || true
+      xfconf-query -c xfwm4 -p /general/snap_to_border -s true >/dev/null 2>&1 || true
+      ;;
+  esac
+}
+
+apply_sway() {
+  local mode="$1"
+  ai_have swaymsg || return 0
+  case "$mode" in
+    floating) swaymsg '[app_id=".*"] floating enable' >/dev/null 2>&1 || true ;;
+    tiled|wm) swaymsg '[app_id=".*"] floating disable' >/dev/null 2>&1 || true ;;
+    free) swaymsg '[app_id=".*"] floating disable' >/dev/null 2>&1 || true ;;
+  esac
+}
+
+apply_kde() {
+  local writer mode="$1"
+  if ai_have kwriteconfig6; then writer=kwriteconfig6
+  elif ai_have kwriteconfig5; then writer=kwriteconfig5
+  else return 0; fi
+  case "$mode" in
+    floating) "$writer" --file kwinrc --group Windows --key Placement Smart >/dev/null 2>&1 || true ;;
+    tiled|wm|free) "$writer" --file kwinrc --group Windows --key Placement Maximizing >/dev/null 2>&1 || true ;;
+  esac
+}
+
+apply_hyprland() {
+  local mode="$1"
+  ai_have hyprctl || return 0
+  case "$mode" in
+    floating|tiled|wm|free)
+      hyprctl reload >/dev/null 2>&1 || true
+      ;;
+  esac
+}
+
+apply_mode() {
+  local mode="$1" desktop="$2"
+  case "$desktop" in
+    xfce) apply_xfce "$mode" ;;
+    sway) apply_sway "$mode" ;;
+    kde) apply_kde "$mode" ;;
+    hyprland) apply_hyprland "$mode" ;;
+    *) ;;
+  esac
+}
+
+current_mode() {
+  if [[ -r "$STATE_FILE" ]]; then
+    local saved
+    saved="$(<"$STATE_FILE")"
+    if valid_mode "$saved"; then printf '%s' "$saved"; return; fi
+  fi
+  printf 'free'
+}
+
+case "$ACTION" in
+  status)
+    desktop="$(detect_desktop)"
+    echo "mode=$(current_mode) desktop=$desktop"
+    ;;
+  set|toggle)
+    if [[ "$ACTION" == "toggle" ]]; then mode="${1:-}"
+      if [[ -z "$mode" ]]; then
+        case "$(current_mode)" in
+          free) mode=floating ;;
+          floating) mode=tiled ;;
+          tiled) mode=free ;;
+          *) mode=free ;;
+        esac
+      fi
+    else
+      mode="${1:?usage: ai-window-mode set <free|floating|tiled|wm>}"
+    fi
+    valid_mode "$mode" || ai_die "invalid window mode: $mode"
+    desktop="$(detect_desktop)"
+    mkdir -p "$(dirname "$STATE_FILE")"
+    printf '%s\n' "$mode" > "$STATE_FILE"
+    apply_mode "$mode" "$desktop"
+    ai_log "window mode set to $mode ($desktop)"
+    ;;
+  *) ai_die "usage: ai-window-mode {status|set <free|floating|tiled|wm>|toggle [mode]}" ;;
+esac

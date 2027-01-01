@@ -1,127 +1,68 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# GUI-first control center with complete TUI fallback for ai-pendrive actions.
+# GUI-first control center with TUI and CLI fallback for all runtime operations.
 
 set -euo pipefail
 COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 # shellcheck source=/dev/null
 . "$COMMON"
+LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../lib/ai-pendrive" && pwd)"
+# shellcheck source=/dev/null
+. "$LIB_DIR/control-actions.sh"
 
-browser() { ai-browser --egress direct; }
-tor_browser() { ai-browser --egress tor firefox; }
-dns_menu() {
-  local profile
-  profile="$(zenity --list --title="DNS profile" --column="Profile" \
-    quad9 cloudflare google mullvad nextdns custom isp 2>/dev/null)" || return 0
-  if [[ "$profile" == "nextdns" || "$profile" == "custom" || "$profile" == "isp" ]]; then
-    local addr
-    addr="$(zenity --entry --title="Resolver address" --text="Enter IP[#hostname]" 2>/dev/null)" || return 0
-    sudo ai-dns set "$profile" "$addr"
-  else
-    sudo ai-dns set "$profile"
-  fi
-  zenity --info --text="DNS profile set to $profile" 2>/dev/null || true
-}
-vault_menu() {
-  local action pass
-  action="$(zenity --list --title="AI Vault" --column="Action" init unlock lock status 2>/dev/null)" || return 0
-  if [[ "$action" == "init" || "$action" == "unlock" ]]; then
-    pass="$(zenity --password --title="Vault passphrase" 2>/dev/null)" || return 0
-    AI_VAULT_PASSPHRASE="$pass" ai-vault "$action"
-  else
-    ai-vault "$action"
-  fi
-  unset pass
-  zenity --info --text="Vault action: $action" 2>/dev/null || true
-}
-persistence_menu() {
-  local action pass
-  action="$(zenity --list --title="Persistence" --column="Action" status unlock lock 2>/dev/null)" || return 0
-  if [[ "$action" == "unlock" ]]; then
-    pass="$(zenity --password --title="Persistence passphrase" 2>/dev/null)" || return 0
-    printf '%s' "$pass" | sudo ai-persistence unlock
-    unset pass
-  else
-    sudo ai-persistence "$action"
-  fi
-  zenity --info --text="Persistence action: $action" 2>/dev/null || true
-}
-repos_menu() {
-  local id action
-  ai-repo list | zenity --text-info --title="Software repositories" --width=900 --height=420 2>/dev/null || return 0
-  id="$(zenity --entry --title="Software repositories" --text="Repository ID (see list)" 2>/dev/null)" || return 0
-  [[ -n "$id" ]] || return 0
-  ai-repo show "$id" | zenity --text-info --title="$id" --width=850 --height=520 2>/dev/null || return 0
-  action="$(zenity --list --title="Repository action: $id" --column="Action" enable disable status 2>/dev/null)" || return 0
-  case "$action" in
-    enable)
-      zenity --question --title="Enable $id" --text="Review the source and risks above. Enabling may download software or build an image/container. Continue?" 2>/dev/null || return 0
-      sudo ai-repo enable "$id" --yes || zenity --error --text="Enable failed for $id" 2>/dev/null || true
-      ;;
-    disable)
-      sudo ai-repo disable "$id" || zenity --error --text="Disable failed for $id" 2>/dev/null || true
-      ;;
-    status) ai-repo show "$id" | zenity --text-info --title="$id" --width=850 --height=520 2>/dev/null || true ;;
+PICK=""
+ARGS=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --list-actions) ai_control_actions; exit 0 ;;
+    --action) PICK="${2:?}"; shift 2; ARGS=("$@"); break ;;
+    --status) PICK=status; shift; break ;;
+    -h|--help) echo "usage: ai-control [--list-actions|--action <name> [args...]|--status]"; exit 0 ;;
+    *) ARGS+=("$1"); shift ;;
   esac
-}
-storage_menu() {
-  local action
-  action="$(zenity --list --title="Storage & logs" --column="Action" status check prune 2>/dev/null)" || return 0
-  case "$action" in
-    status) ai-storage status | zenity --text-info --title="Storage status" --width=800 --height=450 2>/dev/null || true ;;
-    check) ai-storage check | zenity --text-info --title="Storage check" --width=700 --height=250 2>/dev/null || true ;;
-    prune) ai-storage prune | zenity --text-info --title="Storage prune" --width=700 --height=300 2>/dev/null || true ;;
-  esac
-}
-repos_tui() {
-  local id action
-  ai-repo list
-  read -rp "Repository ID to manage (empty to return): " id
-  [[ -n "$id" ]] || return 0
-  ai-repo show "$id" || return 1
-  read -rp "Action (enable/disable/status): " action
-  case "$action" in
-    enable) sudo ai-repo enable "$id" ;;
-    disable) sudo ai-repo disable "$id" ;;
-    status) ai-repo show "$id" ;;
-    *) echo "invalid repository action" >&2; return 2 ;;
-  esac
-}
-gui_menu() {
-  local action
-  action="$(zenity --list --title="AI Pendrive Control Center" --column="Action" \
-    "Browser (Firefox)" "Browser over Tor" "DNS settings" "AI Vault" "Persistence" \
-    "Software repositories" "Storage & logs" "Install to USB" "Mount devices" "App chooser" "Cycle wallpaper" "System status" 2>/dev/null)" || exit 0
-  case "$action" in
-    "Browser (Firefox)") browser ;;
-    "Browser over Tor") tor_browser ;;
-    "DNS settings") dns_menu ;;
-    "AI Vault") vault_menu ;;
-    "Persistence") persistence_menu ;;
-    "Software repositories") repos_menu ;;
-    "Storage & logs") storage_menu ;;
-    "Install to USB") ai-stick install-usb ;;
-    "Mount devices") ai-mount list | zenity --text-info --title="Detected devices" 2>/dev/null || true ;;
-    "App chooser") ai-chooser open ;;
-    "Cycle wallpaper") ai-wallpaper cycle ;;
-    "System status") { ai-net status; ai-dns status; } | zenity --text-info --title="Status" 2>/dev/null || true ;;
+done
+if [[ -n "$PICK" ]]; then ai_control_action "$PICK" "${ARGS[@]}"; exit 0; fi
+
+action_needs_arg() {
+  case "$1" in
+    browser|mount|unmount|net-up|dns-set|window-mode|wallpaper-set|wallpaper-auto) return 0 ;;
+    *) return 1 ;;
   esac
 }
 
 if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && ai_have zenity; then
-  gui_menu
+  mapfile -t ACTIONS < <(ai_control_actions)
+  pick="$(zenity --list --title="AI Pendrive Control Center" --column="Action" \
+    "${ACTIONS[@]}" 2>/dev/null)" || exit 0
+  [[ -n "$pick" ]] || exit 0
+  if action_needs_arg "$pick"; then
+    extra="$(zenity --entry --title="$pick" --text="Arguments (device/profile/mode)" 2>/dev/null)" || exit 0
+    # shellcheck disable=SC2206
+    extra_args=($extra)
+    ai_control_action "$pick" "${extra_args[@]}" | zenity --text-info --title="$pick" \
+      --width=850 --height=500 2>/dev/null || true
+  else
+    ai_control_action "$pick" | zenity --text-info --title="$pick" \
+      --width=850 --height=500 2>/dev/null || true
+  fi
+  exit 0
+fi
+
+mapfile -t ACTIONS < <(ai_control_actions)
+echo "AI Pendrive Control Center (TUI)"
+for i in "${!ACTIONS[@]}"; do printf '%2d) %s\n' "$((i + 1))" "${ACTIONS[$i]}"; done
+echo " q) Quit"
+read -rp "Choose: " opt
+[[ "$opt" == "q" ]] && exit 0
+[[ "$opt" =~ ^[0-9]+$ ]] || { echo "invalid choice" >&2; exit 2; }
+idx=$((opt - 1))
+[[ "$idx" -ge 0 && "$idx" -lt "${#ACTIONS[@]}" ]] || { echo "invalid choice" >&2; exit 2; }
+pick="${ACTIONS[$idx]}"
+if action_needs_arg "$pick"; then
+  read -rp "Arguments for $pick: " extra
+  # shellcheck disable=SC2206
+  extra_args=($extra)
+  ai_control_action "$pick" "${extra_args[@]}"
 else
-  echo "AI Pendrive Control Center (TUI)"
-  echo "1) Browser  2) Browser over Tor  3) DNS  4) Vault  5) Persistence"
-  echo "6) Mount devices  7) Chooser  8) Cycle wallpaper  9) Status"
-  echo "10) Software repositories  11) Storage & logs  12) Install to USB  q) Quit"
-  read -rp "Choose: " opt
-  case "$opt" in
-    1) browser ;; 2) tor_browser ;; 3) ai-dns status ;; 4) ai-vault status ;;
-    5) ai-persistence status ;; 6) ai-mount list ;; 7) ai-chooser list ;;
-    8) ai-wallpaper cycle ;; 9) { ai-net status; ai-dns status; } ;;
-    10) repos_tui ;; 11) ai-storage status ;; 12) ai-stick install-usb ;;
-    q) exit 0 ;;
-    *) echo "invalid choice" >&2; exit 2 ;;
-  esac
+  ai_control_action "$pick"
 fi

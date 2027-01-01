@@ -245,12 +245,13 @@ core/profiles/assemble/QEMU smoke</td>
 <td style="text-align: right;">5 workflows</td>
 </tr>
 <tr class="even">
-<td><code>testbed/test-{phase1-helpers,assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh</code>,
+<td><code>testbed/test-{phase1,phase2,phase3,phase4,phase5}-helpers.sh</code>,
+<code>test-{assemble-iso,runtime-helpers,repo-tools,selection-and-kernel}.sh</code>,
 <code>test-qemu-checks.py</code></td>
-<td>Offline tests wired into CI (UKI/signed assembly,
-verity/partition/signing, runtime, repo, selection, QEMU socket
-checks)</td>
-<td style="text-align: right;">190 / 175 / 129 / 144 / 83 / 33</td>
+<td>Offline tests wired into CI (UKI/verity/signing, vault/storage,
+DNS/egress, desktop/control, chooser/compat/sharing/VM, repo, selection,
+QEMU checks)</td>
+<td style="text-align: right;">CI-wired</td>
 </tr>
 <tr class="odd">
 <td><code>scripts/fetch-image.sh</code>,
@@ -491,9 +492,12 @@ build and real hardware boot testing remain manual; hosted builds are
 unsigned baseline.</li>
 <li>Validate installed-USB Debian installer entry/launcher and bounded
 logs in cloud/QEMU.</li>
-<li>Continue later Roadmap phases (netns/nftables egress, full
-GUI/tray/apps, Android/container end-to-end builds, physical hardware
-validation).</li>
+<li>Optional package presets not present in pinned Debian repos
+(Chrome/Brave/Tor Browser/Signal/VSCodium/Cursor/Zed/JetBrains) remain
+documented chooser/manual installs; external provider clients
+(Riseup/WARP) require user config/media.</li>
+<li>End-to-end cloud build + KVM smoke for the new Phase 2-5
+runtime/chooser changes (next version) has not yet been dispatched.</li>
 </ol>
 <h2 id="known-issues">8. Known Issues</h2>
 <ul>
@@ -527,15 +531,16 @@ loop/mount behavior not validated in real VM; Qubes domU requires
 Xen/Qubes host; Google cmdline-tools selection downloads proprietary
 software and still needs runtime license acceptance; Waydroid/binderfs
 not covered by stock Debian kernel.</li>
-<li>Runtime helpers remain partial: <code>ai-net</code> lacks
-nftables/kill-switch and full providers; <code>ai-vault</code> lacks
-auto-lock; <code>ai-control</code> not full page set/tray/context menus;
-<code>ai-chooser add</code> creates desktop entry not package install;
-<code>ai-vm create</code> uses qemu:///session user ISO (no GPU
-passthrough).</li>
-<li>Fish suggestions (conditional Node heap, vault key hook) not
-implemented; UEFI smoke OCR validates rendered text (login/desktop
-markers) rather than a cryptographic boot attestation.</li>
+<li>Runtime helper coverage is implemented in offline tests, but
+<code>ai-net</code> profiles rely on user/system WireGuard configs and a
+TCP-capable transport for <code>vpn+tor</code> (fails closed otherwise);
+airgap uses <code>unshare -n</code>; no nftables kill-switch is
+installed yet. <code>ai-vm create</code> uses qemu:///session user ISO
+(no GPU passthrough). <code>ai-chooser add</code> records a
+chooser/desktop entry, not an immediate package install.</li>
+<li>Node conditional heap/vault key loading exists via
+<code>ai-env</code>/shell hooks and is offline-tested; UEFI smoke OCR
+validates rendered text rather than cryptographic boot attestation.</li>
 </ul>
 <h2 id="connected-targets">9. Connected Targets</h2>
 <ul>
@@ -551,8 +556,8 @@ direct + UEFI). Prior passed runs: <code>52598368171</code> (v0.2.2) and
 configured.</li>
 </ul>
 <h2 id="last-updated">10. Last Updated</h2>
-<p>2026-12-30T17:22:00+05:30 — build agent (v0.2.3 cloud build
-52732534671/52732538602, assembly 52740162168, signed release, KVM QEMU
-smoke 52742146236 success; docs/logs updated)</p>
+<p>2027-01-01T20:41:50+05:30 — build agent (Phase 2-5 runtime/chooser
+helpers, desktop/vault/egress/storage/VM tests, docs/log sync; all
+offline suites green)</p>
 </body>
 </html>

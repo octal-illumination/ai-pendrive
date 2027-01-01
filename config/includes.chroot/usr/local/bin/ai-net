@@ -1,113 +1,99 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Egress launcher: direct, airgap, Tor, and WireGuard VPN profiles (fail-closed helpers).
+# Egress launcher: direct, airgap, Tor, WireGuard/WARP/Riseup, and chained profiles.
 
 set -euo pipefail
 COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 # shellcheck source=/dev/null
 . "$COMMON"
+LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../lib/ai-pendrive" && pwd)"
+# shellcheck source=/dev/null
+. "$LIB_DIR/net-common.sh"
 
 ACTION="${1:-status}"
 shift || true
-STATE="$AI_STATE_DIR/egress.env"
+# shellcheck source=/dev/null
+. "$LIB_DIR/net-profiles.sh"
 
-save_state() {
-  mkdir -p "$AI_STATE_DIR"
-  printf 'EGRESS=%s\nVPN_PROVIDER=%s\n' "$1" "${2:-}" > "$STATE"
-}
-
-run_airgap() { unshare -n -- "$@"; }
-
-run_tor() {
-  if ai_have systemctl; then systemctl is-active --quiet tor || sudo systemctl start tor; fi
-  if ai_have torsocks; then torsocks "$@"; else
-    env ALL_PROXY=socks5h://127.0.0.1:9050 \
-      http_proxy=socks5h://127.0.0.1:9050 https_proxy=socks5h://127.0.0.1:9050 "$@"
-  fi
-}
-
-vpn_iface() { echo "ai-${1//[^A-Za-z0-9]/_}"; }
-
-run_vpn() {
-  local provider="$1"; shift
-  [[ "$provider" =~ ^[A-Za-z0-9_-]+$ ]] || ai_die "invalid VPN provider name"
-  wg-quick show "$(vpn_iface "$provider")" >/dev/null 2>&1 || \
-    sudo wg-quick up "$(vpn_iface "$provider")"
-  trap 'sudo wg-quick down "$(vpn_iface "$provider")" >/dev/null 2>&1 || true' EXIT
-  "$@"
-}
+trap cleanup_net EXIT
 
 case "$ACTION" in
   up)
-    [[ $# -ge 1 ]] || ai_die "usage: ai-net up <direct|airgap|tor|vpn:provider> [-- app...]"
-    PROFILE="$1"; shift
+    [[ $# -ge 1 ]] || ai_die "usage: ai-net up <direct|airgap|tor|warp|vpn:<provider>|tor+vpn:<provider>|vpn+tor:<provider>> [-- cmd...]"
+    profile="$1"; shift
     [[ "${1:-}" == "--" ]] && shift
-    CMD=("$@")
-    case "$PROFILE" in
-      direct)
-        save_state direct
-        [[ ${#CMD[@]} -eq 0 ]] || exec "${CMD[@]}"
-        ;;
-      airgap)
-        save_state airgap
-        [[ ${#CMD[@]} -eq 0 ]] || exec unshare -n -- "${CMD[@]}"
-        ;;
-      tor)
-        save_state tor
-        [[ ${#CMD[@]} -eq 0 ]] || run_tor "${CMD[@]}"
-        ;;
-      vpn:*)
-        provider="${PROFILE#vpn:}"
-        save_state "vpn:$provider" "$provider"
-        [[ ${#CMD[@]} -eq 0 ]] || run_vpn "$provider" "${CMD[@]}"
-        ;;
-      *) ai_die "unknown egress profile: $PROFILE" ;;
-    esac
+    run_profile "$profile" "$@"
     ;;
   import-vpn)
     provider="${1:?usage: ai-net import-vpn <provider> <wg-config>}"
     src="${2:?usage: ai-net import-vpn <provider> <wg-config>}"
-    [[ -r "$src" ]] || ai_die "config not readable: $src"
-    [[ "$provider" =~ ^[A-Za-z0-9_-]+$ ]] || ai_die "invalid provider name"
-    sudo install -d -m 700 /etc/wireguard
-    sudo install -m 600 "$src" "/etc/wireguard/$(vpn_iface "$provider").conf"
-    ai_log "imported WireGuard config for $provider"
+    ai_net_valid_provider "$provider" || ai_die "invalid provider name"
+    ai_net_validate_wg "$src" || ai_die "invalid WireGuard config: $src"
+    wg_dir="${AI_NET_WG_DIR:-/etc/wireguard}"
+    dst="$(ai_net_wg_config "$provider")"
+    if [[ -n "${AI_NET_WG_DIR:-}" ]]; then
+      mkdir -p "$wg_dir"; chmod 700 "$wg_dir"
+      install -m 600 "$src" "$dst"
+    else
+      sudo install -d -m 700 "$wg_dir"
+      sudo install -m 600 "$src" "$dst"
+    fi
+    ai_log "imported validated WireGuard config for $provider: $dst"
+    ;;
+  list-profiles)
+    printf '%s\n' direct airgap tor warp "vpn:<provider>" "tor+vpn:<provider>" "vpn+tor:<provider>"
     ;;
   down)
-    if [[ -r "$STATE" ]]; then
+    if [[ -r "$(ai_net_state_file)" ]]; then
       # shellcheck disable=SC1090
-      . "$STATE"
-      if [[ "${EGRESS:-}" == vpn:* && -n "${VPN_PROVIDER:-}" ]]; then
-        sudo wg-quick down "$(vpn_iface "$VPN_PROVIDER")" >/dev/null 2>&1 || true
+      . "$(ai_net_state_file)"
+      if [[ "${EGRESS:-}" == *vpn* || "${EGRESS:-}" == warp ]] && [[ -n "${VPN_PROVIDER:-}" ]]; then
+        sudo wg-quick down "$(ai_net_vpn_iface "$VPN_PROVIDER")" >/dev/null 2>&1 || true
       fi
     fi
-    rm -f -- "$STATE"
+    ai_net_clear_state
     ai_log "egress state cleared"
     ;;
   status)
     ai_load_state
     echo "boot_mode=$AI_MODE ipv6_enabled=$AI_IPV6 mac=$AI_MAC"
-    [[ -r "$STATE" ]] && cat "$STATE" || echo "EGRESS=direct"
-    command -v ip >/dev/null && ip -br addr 2>/dev/null | head -20 || true
-    command -v nmcli >/dev/null && nmcli -t -f DEVICE,STATE,CONNECTION device status 2>/dev/null || true
+    [[ -r "$(ai_net_state_file)" ]] && cat "$(ai_net_state_file)" || echo "EGRESS=direct"
+    if ai_have ip; then ip -br addr 2>/dev/null | head -20 || true; fi
+    if ai_have nmcli; then nmcli -t -f DEVICE,STATE,CONNECTION device status 2>/dev/null || true; fi
     ;;
-  test-dns)
-    exec ai-dns test
-    ;;
+  test-dns) exec ai-dns test ;;
   test-leak)
     ai_load_state
     fail=0
+    sys_prefix="${AI_NET_SYS_PREFIX:-/proc/sys}"
     if [[ "$AI_IPV6" != "1" ]]; then
-      for p in /proc/sys/net/ipv6/conf/all/disable_ipv6 /proc/sys/net/ipv6/conf/default/disable_ipv6; do
+      for p in "$sys_prefix/net/ipv6/conf/all/disable_ipv6" "$sys_prefix/net/ipv6/conf/default/disable_ipv6"; do
         if [[ -r "$p" && "$(cat "$p")" != "1" ]]; then
-          echo "FAIL: IPv6 is enabled without signed override ($p)"; fail=1
+          echo "FAIL: IPv6 enabled without signed override ($p)"; fail=1
         fi
       done
     fi
-    if ai_have resolvectl; then
-      resolvectl query example.com >/dev/null 2>&1 || { echo "FAIL: DNS resolution"; fail=1; }
+    if [[ -r "$AI_ETC_DIR/dns.env" ]]; then
+      grep -q '^profile=' "$AI_ETC_DIR/dns.env" || { echo "FAIL: DNS profile not recorded"; fail=1; }
+      if grep -Eq '^profile=isp$' "$AI_ETC_DIR/dns.env" && ! grep -q '^explicit=1$' "$AI_ETC_DIR/dns.env"; then
+        echo "FAIL: ISP DNS selected without explicit override marker"; fail=1
+      fi
+    else
+      echo "FAIL: DNS policy not configured"; fail=1
     fi
-    [[ "$fail" -eq 0 ]] && echo "LEAK CHECK OK (IPv6/DNS policy)" || exit 1
+    if [[ -r "$(ai_net_state_file)" ]]; then
+      # shellcheck disable=SC1090
+      . "$(ai_net_state_file)"
+      if [[ "${EGRESS:-}" == tor && -z "${AI_NET_TEST_SKIP_DNS_QUERY:-}" ]] && ai_have getent; then
+        getent hosts example.com >/dev/null 2>&1 || { echo "FAIL: Tor DNS resolution"; fail=1; }
+      fi
+      if [[ "${EGRESS:-}" == airgap ]] && ai_have ip; then
+        if ip route show default 2>/dev/null | grep -q '^default'; then
+          echo "FAIL: airgap profile has a default route"; fail=1
+        fi
+      fi
+    fi
+    [[ "$fail" -eq 0 ]] && echo "LEAK CHECK OK (IPv6/DNS/egress policy)" || exit 1
     ;;
-  *) ai_die "usage: ai-net {up|down|status|import-vpn|test-dns|test-leak}" ;;
+  *) ai_die "usage: ai-net {up|down|status|import-vpn|list-profiles|test-dns|test-leak}" ;;
 esac

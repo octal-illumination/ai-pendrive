@@ -4,14 +4,29 @@
 
 set -euo pipefail
 BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [[ "${1:-}" == "--status" ]]; then
-  COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
-  # shellcheck source=/dev/null
-  . "$COMMON"
-  ai_load_state
-  assurance="$(ai_assurance_state)"
-  echo "AI Pendrive: mode=$AI_MODE IPv6=$AI_IPV6 MAC=$AI_MAC secure_boot=$AI_SECURE_BOOT root_integrity=$AI_ROOT_INTEGRITY assurance=$assurance"
-  [[ "$assurance" == "full" ]] || echo "WARNING: reduced assurance - Secure Boot and signed dm-verity are not both active" >&2
-  exit 0
-fi
-exec "$BIN_DIR/ai-control"
+case "${1:-}" in
+  --status)
+    COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+    # shellcheck source=/dev/null
+    . "$COMMON"
+    ai_load_state
+    assurance="$(ai_assurance_state)"
+    echo "AI Pendrive: mode=$AI_MODE IPv6=$AI_IPV6 MAC=$AI_MAC secure_boot=$AI_SECURE_BOOT root_integrity=$AI_ROOT_INTEGRITY assurance=$assurance"
+    [[ "$assurance" == "full" ]] || echo "WARNING: reduced assurance - Secure Boot and signed dm-verity are not both active" >&2
+    exit 0
+    ;;
+  --json)
+    COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+    # shellcheck source=/dev/null
+    . "$COMMON"
+    ai_load_state
+    assurance="$(ai_assurance_state)"
+    printf '{"text":"AI","alt":"ai-pendrive","class":"%s","tooltip":"mode=%s IPv6=%s MAC=%s secure_boot=%s root_integrity=%s assurance=%s"}\n' \
+      "$assurance" "$AI_MODE" "$AI_IPV6" "$AI_MAC" "$AI_SECURE_BOOT" "$AI_ROOT_INTEGRITY" "$assurance"
+    exit 0
+    ;;
+  --list-actions) exec "$BIN_DIR/ai-control" --list-actions ;;
+  --action) shift; exec "$BIN_DIR/ai-control" --action "$@" ;;
+  --menu) exec "$BIN_DIR/ai-control" ;;
+esac
+exec "$BIN_DIR/ai-control" "$@"

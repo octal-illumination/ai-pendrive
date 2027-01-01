@@ -512,3 +512,10 @@ continue
 
 #### Verbatim Output Response
 Summarized remaining pending work by roadmap phase: Phase 1 manual follow-ups (physical Secure Boot/MOK signed hardware test, installed-USB installer path, real USB write/persistence validation), Phase 2 vault/storage/Tailscale, Phase 3 egress/DNS/providers/leak gates, Phase 4 desktop/GUI/tray/apps/sharing/agent integration, Phase 5 VMs/Windows compatibility/dev toolchains, Phase 6 final gates/release/hardware validation, plus open decisions and partial-helper known issues.
+
+## 2027-01-01T20:41:50+05:30
+#### User Request
+continue
+
+#### Verbatim Output Response
+Completed the in-progress Phase 2-5 runtime and chooser work: added default DNS policy env file, reconciled ROADMAP checkboxes and PROJECT_CONTEXT pending/known issues, regenerated HTML docs via the sanctioned generator, logged the change, and ran the complete CI offline validation suite plus shellcheck — all green. Proceeding to commit/push.

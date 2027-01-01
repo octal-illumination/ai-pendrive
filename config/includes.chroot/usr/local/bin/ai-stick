@@ -1,6 +1,6 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Persistence and removable-media helper status.
+# Persistence and removable-media helper: explicit status/verify/backup, never auto-mount.
 
 set -euo pipefail
 BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,13 +9,48 @@ COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 . "$COMMON"
 ACTION="${1:-status}"
 shift || true
+
 case "$ACTION" in
   status)
     ai_load_state
     assurance="$(ai_assurance_state)"
     echo "boot_mode=$AI_MODE ipv6=$AI_IPV6 mac=$AI_MAC secure_boot=$AI_SECURE_BOOT root_integrity=$AI_ROOT_INTEGRITY assurance=$assurance"
     "$BIN_DIR/ai-persistence" status
-    lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT 2>/dev/null || true
+    "$BIN_DIR/ai-mount" list
+    ;;
+  mount)
+    "$BIN_DIR/ai-mount" mount "$@"
+    ;;
+  unmount|umount)
+    "$BIN_DIR/ai-mount" unmount "$@"
+    ;;
+  verify)
+    target="${1:?usage: ai-stick verify <file>}"
+    [[ -f "$target" ]] || ai_die "regular file required: $target"
+    sum="$(sha256sum -- "$target" | awk '{print $1}')"
+    echo "$sum  $target"
+    if [[ -f "$target.sha256" ]]; then
+      expected="$(awk '{print $1}' "$target.sha256" | head -n 1)"
+      [[ "$expected" == "$sum" ]] || ai_die "checksum mismatch for $target"
+      echo "checksum verified"
+    else
+      echo "no sidecar checksum present; computed sha256 only"
+    fi
+    ;;
+  backup)
+    src="${1:?usage: ai-stick backup <source-dir> <mounted-destination-dir>}"
+    dest="${2:?usage: ai-stick backup <source-dir> <mounted-destination-dir>}"
+    [[ -d "$src" && -d "$dest" ]] || ai_die "source and destination must be existing directories (never auto-mounted)"
+    src_real="$(readlink -f -- "$src")"; dest_real="$(readlink -f -- "$dest")"
+    [[ "$src_real" != "$dest_real" ]] || ai_die "source and destination are the same directory"
+    [[ "$dest" != /media/* || -n "$(findmnt -nr -o TARGET --mountpoint "$dest" 2>/dev/null || true)" ]] \
+      || ai_die "destination under /media must already be mounted; not mounting automatically"
+    if ai_have rsync; then
+      rsync -aH --info=progress2 -- "$src_real/" "$dest_real/"
+    else
+      cp -a -- "$src_real/." "$dest_real/"
+    fi
+    ai_log "backup copied from $src_real to $dest_real"
     ;;
   install-usb)
     ai_load_state
@@ -30,5 +65,5 @@ case "$ACTION" in
   unlock|lock|wipe)
     exec "$BIN_DIR/ai-persistence" "$ACTION" "$@"
     ;;
-  *) ai_die "usage: ai-stick {status|install-usb|format-persistence|unlock|lock|wipe} [ai-persistence options]" ;;
+  *) ai_die "usage: ai-stick {status|mount <device> [--ro]|unmount <device>|verify <file>|backup <src> <mounted-dest>|install-usb|format-persistence|unlock|lock|wipe}" ;;
 esac

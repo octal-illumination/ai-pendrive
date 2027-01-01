@@ -1,0 +1,69 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Shell/Node/AI credential environment helper with vault-aware loading.
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+
+ACTION="${1:-show}"
+shift || true
+
+memory_mb() {
+  if [[ -n "${AI_MEM_MB:-}" && "${AI_MEM_MB}" =~ ^[0-9]+$ ]]; then
+    printf '%s' "$AI_MEM_MB"; return
+  fi
+  awk '/^MemTotal:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || printf '2048'
+}
+
+node_options() {
+  local mem heap
+  mem="$(memory_mb)"
+  (( mem > 0 )) || mem=2048
+  heap=$(( mem / 4 ))
+  (( heap < 512 )) && heap=512
+  (( heap > 8192 )) && heap=8192
+  printf '%s' "--max-old-space-size=$heap"
+}
+
+emit_node() {
+  local shell="${1:-bash}" opts
+  opts="$(node_options)"
+  if [[ "$shell" == "fish" ]]; then
+    printf "set -gx NODE_OPTIONS '%s'\n" "$opts"
+  else
+    printf 'export NODE_OPTIONS=%q\n' "$opts"
+  fi
+}
+
+case "$ACTION" in
+  node)
+    emit_node "${1:-bash}"
+    ;;
+  show)
+    echo "NODE_OPTIONS=$(node_options)"
+    if [[ -f "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ai-vault/credentials.env" ]]; then
+      echo "vault_session=unlocked"
+    else
+      echo "vault_session=locked"
+    fi
+    ;;
+  key)
+    name="${1:?usage: ai-env key <vault-credential-name>}"
+    exec ai-vault get "$name"
+    ;;
+  exec)
+    [[ "${1:-}" == "--" ]] && shift
+    [[ $# -gt 0 ]] || ai_die "usage: ai-env exec -- <command...>"
+    node_opts="$(node_options)"
+    export NODE_OPTIONS="$node_opts"
+    if [[ -f "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ai-vault/credentials.env" ]]; then
+      while IFS='=' read -r name value; do
+        [[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && export "$name=$value"
+      done < "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ai-vault/credentials.env"
+    fi
+    exec "$@"
+    ;;
+  *) ai_die "usage: ai-env {node [bash|fish]|show|key <name>|exec -- <command...>}" ;;
+esac

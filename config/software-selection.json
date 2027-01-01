@@ -39,7 +39,14 @@
     "windows-wine",
     "ai-runtime-core",
     "ai-search-tools",
-    "ai-storage-tools"
+    "ai-storage-tools",
+    "comm-desktop",
+    "docs-extra",
+    "image-viewers-extra",
+    "remote-extra",
+    "sharing-lan",
+    "sharing-bluetooth",
+    "sharing-usb"
   ],
   "disclaimer": "All documentation and code in this project are purely AI-generated."
 }

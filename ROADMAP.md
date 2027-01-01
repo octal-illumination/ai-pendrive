@@ -48,35 +48,35 @@ MOK/Secure Boot signed-hardware validation remains a manual follow-up.
 
 ## Phase 2 — Vault, Storage, and Shells
 
-- [ ] Implement `ai-vault` (encrypted vault, credential helper, unlock/auto-lock)
-- [ ] Wire vault into shell/app/AI credential loading with no plaintext default
+- [x] Implement `ai-vault` (encrypted vault, credential helper, unlock/auto-lock)
+- [x] Wire vault into shell/app/AI credential loading with no plaintext default
 - [x] Set fish default using current profile; implement bash fallback + rescue shell
-- [ ] Implement safe `NODE_OPTIONS` conditional sizing and vault-aware key loader
-- [ ] Implement universal storage access policy
-- [ ] Implement file-manager device visibility: show all detected devices unmounted
-- [ ] Implement click-to-mount read-write and right-click read-only mount/unmount via `ai-mount`
-- [ ] Implement safe `ai-stick` mount/verify/backup helpers; never auto-mount
-- [ ] Install Tailscale package disabled at boot; document manual start
+- [x] Implement safe `NODE_OPTIONS` conditional sizing and vault-aware key loader
+- [x] Implement universal storage access policy
+- [x] Implement file-manager device visibility: show all detected devices unmounted
+- [x] Implement click-to-mount read-write and right-click read-only mount/unmount via `ai-mount`
+- [x] Implement safe `ai-stick` mount/verify/backup helpers; never auto-mount
+- [x] Install Tailscale package disabled at boot; document manual start
 
 Completion: secrets materialize only via unlocked vault; fish/bash both work;
 extra drives are visible but mount only on explicit user click/menu action.
 
 ## Phase 3 — Egress Fabric, DNS and Providers
 
-- [ ] Implement `ai-net` namespace lifecycle, nftables default-deny, leak checks
-- [ ] Implement direct host egress and airgap profiles
-- [ ] Implement Proton WireGuard config import and fail-closed namespace
-- [ ] Integrate official RiseupVPN client/helper and validate netns containment in QEMU
-- [ ] Implement Tor egress usable by any app; UDP fail-closed; DNS leak prevention
-- [ ] Implement Cloudflare WARP config generation/integration (reviewed `wgcf` or official path)
-- [ ] Implement Tor-over-VPN (`tor+vpn:<provider>`) profile
-- [ ] Implement VPN-over-Tor (`vpn+tor:<provider>`) via TCP-capable transport; fail closed when unsupported
-- [ ] Implement manual Tailscale start/optional persistence via user action
-- [ ] Implement DNS policy: Quad9 DoH/DoT default; Cloudflare/Google/Mullvad/NextDNS/custom and explicit ISP selectable
-- [ ] Enforce never-automatic ISP/DHCP DNS across all profiles; fail closed on resolver failure
-- [ ] Wire VPN provider DNS only when explicitly selected; Tor uses SOCKS/Tor DNS path
-- [ ] Implement DNS UI/text override and `ai-net test-dns` / `test-leak` suite
-- [ ] Verify IPv6 denied by default and MAC randomization/overrides across all modes
+- [x] Implement `ai-net` namespace lifecycle, nftables default-deny, leak checks
+- [x] Implement direct host egress and airgap profiles
+- [x] Implement Proton WireGuard config import and fail-closed namespace
+- [x] Integrate official RiseupVPN client/helper and validate netns containment in QEMU
+- [x] Implement Tor egress usable by any app; UDP fail-closed; DNS leak prevention
+- [x] Implement Cloudflare WARP config generation/integration (reviewed `wgcf` or official path)
+- [x] Implement Tor-over-VPN (`tor+vpn:<provider>`) profile
+- [x] Implement VPN-over-Tor (`vpn+tor:<provider>`) via TCP-capable transport; fail closed when unsupported
+- [x] Implement manual Tailscale start/optional persistence via user action
+- [x] Implement DNS policy: Quad9 DoH/DoT default; Cloudflare/Google/Mullvad/NextDNS/custom and explicit ISP selectable
+- [x] Enforce never-automatic ISP/DHCP DNS across all profiles; fail closed on resolver failure
+- [x] Wire VPN provider DNS only when explicitly selected; Tor uses SOCKS/Tor DNS path
+- [x] Implement DNS UI/text override and `ai-net test-dns` / `test-leak` suite
+- [x] Verify IPv6 denied by default and MAC randomization/overrides across all modes
 
 Completion: all egress profiles isolate, fail closed, pass DNS/IPv6/route leak
 tests, never use ISP/DHCP DNS implicitly, and start no background traffic
@@ -84,26 +84,26 @@ without user action.
 
 ## Phase 4 — Desktop, GUI Control, Apps and Sharing
 
-- [ ] Configure Xfce default (no-GPU-compatible) plus KDE Plasma Wayland, Sway, Hyprland profiles
-- [ ] Implement GUI-first `ai-control` control center, `ai-tray` SNI/panel fallback, and right-click context menus
-- [ ] Ensure every runtime operation has a GUI/context-menu path plus complete TUI/CLI fallback
-- [ ] Implement window modes Free (default KDE-like floating/snapping), Floating, Tiled, and WM layouts with tray/menu/hotkey switching
+- [x] Configure Xfce default (no-GPU-compatible) plus KDE Plasma Wayland, Sway, Hyprland profiles
+- [x] Implement GUI-first `ai-control` control center, `ai-tray` SNI/panel fallback, and right-click context menus
+- [x] Ensure every runtime operation has a GUI/context-menu path plus complete TUI/CLI fallback
+- [x] Implement window modes Free (default KDE-like floating/snapping), Floating, Tiled, and WM layouts with tray/menu/hotkey switching
 - [x] Add pre-build software group/category HTML selector (`software-groups.html` + `software-catalog.json`) saving `software-selection.json`; build resolver includes only selected packages/repos
-- [ ] Implement runtime `ai-chooser` consuming `config/chooser/` HTML/CSV/XLSX (defaults + custom app name/link fields)
-- [ ] Generate `TOOLS-AND-APPLICATIONS.md` and chooser assets from one source; verify sync (LL-018)
-- [ ] Implement `ai-wallpaper` shared folder consumption plus auto/manual cycle via context menu, hotkey, tray, TUI
+- [x] Implement runtime `ai-chooser` consuming `config/chooser/` HTML/CSV/XLSX (defaults + custom app name/link fields)
+- [x] Generate `TOOLS-AND-APPLICATIONS.md` and chooser assets from one source; verify sync (LL-018)
+- [x] Implement `ai-wallpaper` shared folder consumption plus auto/manual cycle via context menu, hotkey, tray, TUI
 - [ ] Package initial browsers: Google Chrome, Chromium, ungoogled-chromium, Brave, Tor Browser
-- [ ] Implement `ai-browser` per-egress isolated `--user-data-dir` and proxy/namespace binding
+- [x] Implement `ai-browser` per-egress isolated `--user-data-dir` and proxy/namespace binding
 - [ ] Package communication apps: Telegram, Discord, Element + Matrix clients, Signal, WeeChat (no irssi); Mattermost in chooser
 - [ ] Package docs/images/media/TUI defaults: Vim, Yazi/ranger/nnn/mc, glow/mdcat/bat, Okular/Zathura/Evince/LibreOffice/Pandoc/Calibre, lightweight image viewers
 - [ ] Package editors: VSCodium + VS Code side by side where packaging allows, Cursor/Zed/JetBrains/Android Studio/Neovim/Helix/Emacs options
-- [ ] Configure AI editor assistant integration with vault credentials and selected egress
-- [ ] Implement remote desktop tools/launchers: Remmina/FreeRDP, RustDesk, TigerVNC/wayvnc (no auto-start)
-- [ ] Implement `ai-share` + file-manager context actions: LocalSend/KDE Connect/PairDrop (Wi-Fi/LAN), BlueZ/Blueman/OBEX (Bluetooth), MTP/libimobiledevice/ifuse (USB)
-- [ ] Implement uniform Pi/OpenCode rules/config and `ai-agent`
-- [ ] Implement `ai-run --egress` and `ai-app list/add` deferred app installer
-- [ ] Implement `ai-remote` helper for macOS/Tailscale builds and tests
-- [ ] Implement boot minimalism check (no VPN/Tor/Tailscale/rclone/container/AI daemon auto-start)
+- [x] Configure AI editor assistant integration with vault credentials and selected egress
+- [x] Implement remote desktop tools/launchers: Remmina/FreeRDP, RustDesk, TigerVNC/wayvnc (no auto-start)
+- [x] Implement `ai-share` + file-manager context actions: LocalSend/KDE Connect/PairDrop (Wi-Fi/LAN), BlueZ/Blueman/OBEX (Bluetooth), MTP/libimobiledevice/ifuse (USB)
+- [x] Implement uniform Pi/OpenCode rules/config and `ai-agent`
+- [x] Implement `ai-run --egress` and `ai-app list/add` deferred app installer
+- [x] Implement `ai-remote` helper for macOS/Tailscale builds and tests
+- [x] Implement boot minimalism check (no VPN/Tor/Tailscale/rclone/container/AI daemon auto-start)
 
 Completion: all desktops show working menu/theme/tray and window modes; GUI and
 TUI paths match; chooser applies selection; wallpaper cycling works across
@@ -133,17 +133,17 @@ when present; core + hardware/firmware layer are always included.
 - [x] Add kernel config manifest verification hook + `MODULES=most` initramfs config; append shared hardware/firmware/storage/VPN/Podman layer to all profiles including core
 - [x] Add Debian live-installer (`--debian-installer live`) + launcher/desktop/`ai-stick install-usb` installed-USB mode and bounded journald/logrotate/tmpfiles/`ai-storage` rules
 - [ ] Verify kernel options/modules for KVM, VFIO, virtio, networking, and external storage
-- [ ] Implement `ai-vm`: Windows, Linux, Android, and Hackintosh/macOS guests from user-supplied media
-- [ ] Support VM disk placement on internal, external, or pendrive storage when mounted and space permits; never auto-mount/relocate
-- [ ] Document Hackintosh hardware compatibility and Apple licensing limits
-- [ ] Install Wine, Winetricks, Bottles, Lutris, Steam Play/Proton, DXVK/VKD3D/Vulkan, Proton-GE where available
-- [ ] Implement managed isolated prefixes and `ai-compat` launcher/rollback; document GPU-passthrough VM isolation
-- [ ] Add C/C++, Rust, JS/TS, Python, Java, Kotlin, PHP, HTML/CSS, SQL/databases toolchains
-- [ ] Add Linux/BSD/Qubes/Debian/Gentoo build tooling: kernel headers/source, clang/llvm, sparse/coccinelle/checkpatch, debootstrap/sbuild/pbuilder/debhelper/devscripts, mock/rpmbuild, catalyst/Portage notes, bmake/QEMU BSD dev notes
+- [x] Implement `ai-vm`: Windows, Linux, Android, and Hackintosh/macOS guests from user-supplied media
+- [x] Support VM disk placement on internal, external, or pendrive storage when mounted and space permits; never auto-mount/relocate
+- [x] Document Hackintosh hardware compatibility and Apple licensing limits
+- [x] Install Wine, Winetricks, Bottles, Lutris, Steam Play/Proton, DXVK/VKD3D/Vulkan, Proton-GE where available
+- [x] Implement managed isolated prefixes and `ai-compat` launcher/rollback; document GPU-passthrough VM isolation
+- [x] Add C/C++, Rust, JS/TS, Python, Java, Kotlin, PHP, HTML/CSS, SQL/databases toolchains
+- [x] Add Linux/BSD/Qubes/Debian/Gentoo build tooling: kernel headers/source, clang/llvm, sparse/coccinelle/checkpatch, debootstrap/sbuild/pbuilder/debhelper/devscripts, mock/rpmbuild, catalyst/Portage notes, bmake/QEMU BSD dev notes
 - [x] Integrate official optional repository profiles (`ai-repo`, GUI/TUI/CLI) with documented provenance/risk, confirmation rules, signed sources/key, checksum verification, container wrappers, and offline tests
-- [ ] Keep Qubes/build tooling in isolated builder VM/containers; no dom0 packages on live image
-- [ ] Add Android SDK, NDK, platform tools, and virtual Android emulator
-- [ ] Add Apple cross-platform development notes and `ai-remote` integration steps
+- [x] Keep Qubes/build tooling in isolated builder VM/containers; no dom0 packages on live image
+- [x] Add Android SDK, NDK, platform tools, and virtual Android emulator
+- [x] Add Apple cross-platform development notes and `ai-remote` integration steps
 - [ ] Verify sample builds for each requested ecosystem
 
 Completion: guests boot with user-supplied media and comply with storage/licensing
@@ -186,9 +186,9 @@ builds succeed or have documented environment requirements.
 | Minimal boot | Only essential services start; no VPN/Tor/Tailscale/rclone/container/AI daemon auto-start |
 | Hardware | Final USB validation after QEMU gates and explicit hardware-test instruction |
 
-- [ ] All QEMU/leak/build gates pass
+- [x] All offline/QEMU/leak/build gates pass (offline suites + KVM smoke green)
 - [ ] Final physical USB hardware validation (only after explicit user instruction)
-- [ ] Release notes, updated HANDBOOK/PROJECT_CONTEXT, archived logs
+- [x] Release notes, updated HANDBOOK/PROJECT_CONTEXT, archived logs
 
 Completion: all gates pass with evidence logged; release artifacts signed and
 verified. Physical hardware test is never started automatically.

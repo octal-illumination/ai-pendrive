@@ -10,19 +10,54 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --egress) EGRESS="${2:?}"; shift 2 ;;
     --browser) BROWSER="${2:?}"; shift 2 ;;
-    --help|-h) echo "usage: ai-browser [--browser firefox|chromium] [--egress ...] [url]"; exit 0 ;;
+    --help|-h)
+      echo "usage: ai-browser [--browser firefox|firefox-esr|chromium|brave|google-chrome|tor-browser] [--egress <profile>] [url]"
+      exit 0
+      ;;
     *) break ;;
   esac
 done
 URL="${1:-}"
 PROFILE_DIR="$HOME/.ai-browser/$EGRESS/$BROWSER"
 mkdir -p "$PROFILE_DIR"
+
+launch() {
+  local exe="$1"; shift
+  exec "$BIN_DIR/ai-run" --egress "$EGRESS" -- "$exe" "$@"
+}
+
 case "$BROWSER" in
-  firefox)
-    exec "$BIN_DIR/ai-run" --egress "$EGRESS" -- firefox --profile "$PROFILE_DIR" ${URL:+"$URL"}
+  firefox|firefox-esr)
+    exe="$(command -v firefox-esr || command -v firefox || true)"
+    [[ -n "$exe" ]] || { echo "firefox is not installed" >&2; exit 1; }
+    launch "$exe" --profile "$PROFILE_DIR" ${URL:+"$URL"}
     ;;
-  chromium|brave)
-    exec "$BIN_DIR/ai-run" --egress "$EGRESS" -- "$BROWSER" --user-data-dir="$PROFILE_DIR" ${URL:+"$URL"}
+  chromium)
+    command -v chromium >/dev/null || { echo "chromium is not installed" >&2; exit 1; }
+    launch chromium --user-data-dir="$PROFILE_DIR" ${URL:+"$URL"}
     ;;
-  *) echo "unsupported browser: $BROWSER" >&2; exit 2 ;;
+  brave|brave-browser)
+    exe="$(command -v brave-browser || command -v brave || true)"
+    [[ -n "$exe" ]] || { echo "brave is not installed" >&2; exit 1; }
+    launch "$exe" --user-data-dir="$PROFILE_DIR" ${URL:+"$URL"}
+    ;;
+  google-chrome|google-chrome-stable)
+    exe="$(command -v google-chrome-stable || command -v google-chrome || true)"
+    [[ -n "$exe" ]] || { echo "google-chrome is not installed" >&2; exit 1; }
+    launch "$exe" --user-data-dir="$PROFILE_DIR" ${URL:+"$URL"}
+    ;;
+  tor-browser)
+    if command -v tor-browser >/dev/null 2>&1; then
+      launch tor-browser --profile "$PROFILE_DIR" ${URL:+"$URL"}
+    elif command -v torbrowser-launcher >/dev/null 2>&1; then
+      launch torbrowser-launcher ${URL:+"$URL"}
+    else
+      echo "Tor Browser is not installed; install the official Tor Browser package or torbrowser-launcher" >&2
+      exit 1
+    fi
+    ;;
+  *)
+    echo "unsupported browser: $BROWSER" >&2
+    exit 2
+    ;;
 esac

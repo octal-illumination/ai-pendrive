@@ -774,3 +774,17 @@
 ## 2026-12-30T18:22:28+05:30
 - **Command:** `cd ~/Projects/linux/distros/ai-pendrive && git add -A && git commit -m "logs: record remaining pending work summary" && git push origin main`
 - **Reason:** Commit and push the logs recording the remaining-work summary.
+
+## 2026-12-30T18:46:24+05:30
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && find . -maxdepth 4 ... && wc -l config/includes.chroot/usr/local/bin/ai-* ... && sed -n '49,195p' ROADMAP.md`
+- **Reason:** Inventory existing source files, line counts, and Phase 2-6 roadmap requirements before large multi-phase implementation.
+- **Command:** `find config/includes.chroot -type f ... && for f in config/hooks/live/*; do ...`
+- **Reason:** Inspect runtime config layout and live-build default hooks.
+- **Command:** `... Read Phase 2/3 helpers, tests, package lists, selection catalog, build scripts, chooser generators, boot setup`
+- **Reason:** Understand existing partial implementations and build wiring before extending runtime helpers and package selection.
+- **Command:** `cd ~/Projects/linux/distros/ai-pendrive && grep -RIn ... TOOLS-AND-APPLICATIONS ... && sed -n ... applications.csv TOOLS-AND-APPLICATIONS.md && grep ... SPECIFICATION.md`
+- **Reason:** Identify catalog sync requirements and specification lessons for Phase 4 updates.
+
+## 2027-01-01T20:41:50+05:30
+- **Command:** full CI offline validation (`bash -n`, `py_compile`, `audit-secrets.sh`, all phase/assembly/runtime/repo/selection/QEMU suites, `shellcheck -x -S warning`) and sanctioned doc HTML regeneration
+- **Reason:** Verify all pending Phase 2-5 runtime/chooser work and keep documentation/logs synchronized before commit.

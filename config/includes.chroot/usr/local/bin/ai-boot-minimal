@@ -1,0 +1,57 @@
+#!/bin/bash
+# Note: This code is purely AI-generated.
+# Verify optional services do not auto-start at boot (minimal boot policy).
+
+set -euo pipefail
+COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
+# shellcheck source=/dev/null
+. "$COMMON"
+
+ACTION="${1:-check}"
+shift || true
+
+OPTIONAL_UNITS=(
+  tor.service tailscaled.service tailscaled.socket
+  libvirtd.service libvirtd.socket virtlogd.service virtlogd.socket
+  virtlockd.service virtlockd.socket
+  docker.service docker.socket podman.service podman.socket
+  bluetooth.service smbd.service nmbd.service
+  wg-quick@wg0.service rclone.service ollama.service
+)
+
+unit_enabled() {
+  local unit="$1" state
+  state="$(systemctl is-enabled "$unit" 2>/dev/null || true)"
+  case "$state" in
+    enabled|enabled-runtime|alias) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+case "$ACTION" in
+  check)
+    ai_have systemctl || ai_die "systemctl is required for boot-minimal check"
+    fail=0
+    for unit in "${OPTIONAL_UNITS[@]}"; do
+      if unit_enabled "$unit"; then
+        echo "FAIL: optional service enabled at boot: $unit"
+        fail=1
+      fi
+    done
+    [[ "$fail" -eq 0 ]] && echo "BOOT MINIMAL OK (no optional services auto-start)"
+    exit "$fail"
+    ;;
+  list)
+    printf '%s\n' "${OPTIONAL_UNITS[@]}"
+    ;;
+  disable-optional)
+    ai_have systemctl || ai_die "systemctl is required"
+    for unit in "${OPTIONAL_UNITS[@]}"; do
+      if unit_enabled "$unit"; then
+        sudo systemctl disable "$unit" >/dev/null 2>&1 || true
+        ai_log "disabled optional boot service: $unit"
+      fi
+    done
+    ;;
+  *) ai_die "usage: ai-boot-minimal {check|list|disable-optional}" ;;
+esac

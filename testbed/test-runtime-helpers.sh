@@ -38,7 +38,8 @@ bash "$BIN/ai-vault" list | grep -qx API_KEY || fail "vault list missing key"
 bash "$BIN/ai-vault" remove API_KEY >/dev/null
 bash "$BIN/ai-vault" list | grep -qx API_KEY && fail "vault remove failed" || true
 bash "$BIN/ai-vault" lock >/dev/null
-bash "$BIN/ai-vault" status | grep -qx "session=locked" || fail "vault lock failed"
+status_out="$(bash "$BIN/ai-vault" status)"
+grep -qx "session=locked" <<< "$status_out" || fail "vault lock failed"
 pass "ai-vault init/unlock/add/list/get/remove/lock"
 
 bash "$BIN/ai-dns" print quad9 | grep -q '^DNS=9.9.9.9#dns.quad9.net' || fail "quad9 print failed"
@@ -176,7 +177,8 @@ mkdir -p "$AI_LOG_DIR"
 printf 'old\n' > "$AI_LOG_DIR/old.log"
 touch -d '10 days ago' "$AI_LOG_DIR/old.log"
 printf 'new\n' > "$AI_LOG_DIR/new.log"
-ai-storage status | grep -q 'journal_limits=' || fail "ai-storage status"
+out="$(ai-storage status)"
+grep -q 'journal_limits=' <<< "$out" || fail "ai-storage status"
 ai-storage check | grep -q '^storage ok:' || fail "ai-storage check"
 ai-storage prune >/dev/null 2>&1
 [[ ! -e "$AI_LOG_DIR/old.log" && -e "$AI_LOG_DIR/new.log" ]] || fail "ai-storage prune age rule"

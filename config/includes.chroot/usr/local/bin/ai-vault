@@ -9,6 +9,7 @@ COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 
 DIR="${AI_VAULT_DIR:-$HOME/.ai-vault}"
 ENC="$DIR/credentials.enc"
+AUTOLOCK_FILE="$DIR/autolock"
 RT_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ai-vault"
 PLAIN="$RT_DIR/credentials.env"
 ACTION="${1:-status}"
@@ -24,6 +25,7 @@ get_pass() {
 
 encrypt() {
   local src="$1" pass="$2"
+  mkdir -p "$DIR"; chmod 700 "$DIR"
   printf '%s' "$pass" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
     -pass stdin -in "$src" -out "$ENC"
   chmod 600 "$ENC"
@@ -35,8 +37,49 @@ decrypt() {
   printf '%s' "$pass" | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -salt \
     -pass stdin -in "$ENC" -out "$PLAIN"
   chmod 600 "$PLAIN"
+  touch_session
 }
-need_unlocked() { [[ -f "$PLAIN" ]] || ai_die "vault locked (run: ai-vault unlock)"; }
+touch_session() {
+  mkdir -p "$RT_DIR"; chmod 700 "$RT_DIR"
+  printf '%s\n' "${AI_VAULT_NOW:-$(date +%s)}" > "$RT_DIR/last-used"
+  chmod 600 "$RT_DIR/last-used"
+}
+clear_session() {
+  if [[ -f "$PLAIN" ]]; then
+    shred -u "$PLAIN" 2>/dev/null || rm -f -- "$PLAIN"
+  fi
+  rm -f -- "$RT_DIR/last-used"
+}
+session_expired() {
+  local ttl now last
+  ttl="$(cat "$AUTOLOCK_FILE" 2>/dev/null || printf '900')"
+  [[ "$ttl" =~ ^[0-9]+$ ]] || ttl=900
+  (( ttl == 0 )) && return 1
+  now="${AI_VAULT_NOW:-$(date +%s)}"
+  last="$(cat "$RT_DIR/last-used" 2>/dev/null || printf '0')"
+  [[ "$last" =~ ^[0-9]+$ ]] || last=0
+  (( now - last > ttl ))
+}
+need_unlocked() {
+  [[ -f "$PLAIN" ]] || ai_die "vault locked (run: ai-vault unlock)"
+  if session_expired; then
+    clear_session
+    ai_die "vault auto-locked after idle timeout (run: ai-vault unlock)"
+  fi
+  touch_session
+}
+emit_env() {
+  local shell="${1:-bash}" name value esc
+  while IFS='=' read -r name value; do
+    [[ -n "$name" ]] || continue
+    if [[ "$shell" == "fish" ]]; then
+      esc="${value//\'/\'\\\'\'}"
+      printf "set -gx %s '%s'\n" "$name" "$esc"
+    else
+      printf 'export %s=%q\n' "$name" "$value"
+    fi
+  done < "$PLAIN"
+}
 
 case "$ACTION" in
   init)
@@ -45,6 +88,7 @@ case "$ACTION" in
     pass="$(get_pass)"; [[ -n "$pass" ]] || ai_die "empty passphrase"
     tmp="$(mktemp)"; trap 'rm -f -- "$tmp"' EXIT
     : > "$tmp"; encrypt "$tmp" "$pass"; rm -f -- "$tmp"; trap - EXIT
+    [[ -f "$AUTOLOCK_FILE" ]] || printf '900\n' > "$AUTOLOCK_FILE"
     ai_log "vault initialized: $ENC"
     ;;
   unlock)
@@ -53,14 +97,26 @@ case "$ACTION" in
     ai_log "vault unlocked for session; materialized in $PLAIN"
     ;;
   lock)
-    if [[ -f "$PLAIN" ]]; then
-      shred -u "$PLAIN" 2>/dev/null || rm -f -- "$PLAIN"
-    fi
+    clear_session
     ai_log "vault locked; materialized secrets cleared"
+    ;;
+  touch)
+    need_unlocked; ai_log "vault session activity recorded"
+    ;;
+  autolock)
+    [[ $# -eq 1 ]] || ai_die "usage: ai-vault autolock <seconds|off>"
+    mkdir -p "$DIR"; chmod 700 "$DIR"
+    if [[ "$1" == "off" ]]; then printf '0\n' > "$AUTOLOCK_FILE"; else
+      [[ "$1" =~ ^[0-9]+$ ]] || ai_die "autolock must be non-negative seconds or off"
+      printf '%s\n' "$1" > "$AUTOLOCK_FILE"
+    fi
+    chmod 600 "$AUTOLOCK_FILE"
+    ai_log "vault auto-lock timeout set to $1"
     ;;
   status)
     [[ -e "$ENC" ]] && echo "vault=initialized" || echo "vault=missing"
     [[ -f "$PLAIN" ]] && echo "session=unlocked" || echo "session=locked"
+    echo "autolock=$(cat "$AUTOLOCK_FILE" 2>/dev/null || printf '900')"
     ;;
   list)
     need_unlocked; cut -d= -f1 "$PLAIN" | sed '/^$/d'
@@ -80,6 +136,7 @@ case "$ACTION" in
     pass="$(get_pass)"
     encrypt "$tmp" "$pass"
     install -m 600 "$tmp" "$PLAIN"; rm -f -- "$tmp"; trap - EXIT
+    touch_session
     ai_log "credential stored: $name"
     ;;
   remove)
@@ -88,10 +145,20 @@ case "$ACTION" in
     grep -v "^${name}=" "$PLAIN" > "$tmp" || true
     pass="$(get_pass)"; encrypt "$tmp" "$pass"
     install -m 600 "$tmp" "$PLAIN"; rm -f -- "$tmp"; trap - EXIT
+    touch_session
     ai_log "credential removed: $name"
     ;;
   env)
-    need_unlocked; sed 's/^/export /' "$PLAIN"
+    need_unlocked; emit_env "${1:-bash}"
     ;;
-  *) ai_die "usage: ai-vault {init|unlock|lock|status|list|get|add|remove|env}" ;;
+  exec)
+    need_unlocked
+    [[ "${1:-}" == "--" ]] && shift
+    [[ $# -gt 0 ]] || ai_die "usage: ai-vault exec -- <command...>"
+    while IFS='=' read -r name value; do
+      [[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && export "$name=$value"
+    done < "$PLAIN"
+    exec "$@"
+    ;;
+  *) ai_die "usage: ai-vault {init|unlock|lock|status|touch|autolock|list|get|add|remove|env|exec}" ;;
 esac

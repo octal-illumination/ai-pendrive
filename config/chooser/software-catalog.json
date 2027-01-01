@@ -26,7 +26,18 @@
                 "thunar-archive-plugin",
                 "mousepad",
                 "lightdm",
-                "lightdm-gtk-greeter"
+                "lightdm-gtk-greeter",
+                "zenity",
+                "xfce4-panel",
+                "xfce4-settings",
+                "xfconf",
+                "xfce4-whiskermenu-plugin",
+                "thunar-volman",
+                "xfce4-appfinder",
+                "xfce4-power-manager",
+                "xfce4-pulseaudio-plugin",
+                "network-manager-gnome",
+                "ristretto"
               ],
               "default": true,
               "description": "Default lightweight desktop; works without GPU acceleration."
@@ -38,7 +49,11 @@
                 "kde-plasma-desktop",
                 "sddm",
                 "dolphin",
-                "konsole"
+                "konsole",
+                "kate",
+                "plasma-nm",
+                "plasma-pa",
+                "sddm-theme-debian-breeze"
               ],
               "default": false,
               "description": "Full KDE Plasma Wayland desktop."
@@ -54,7 +69,12 @@
                 "foot",
                 "fuzzel",
                 "grim",
-                "slurp"
+                "slurp",
+                "wofi",
+                "wl-clipboard",
+                "xdg-desktop-portal-wlr",
+                "xdg-desktop-portal-gtk",
+                "qtwayland5"
               ],
               "default": false,
               "description": "Tiling Wayland compositor."
@@ -72,7 +92,10 @@
                 "xdg-desktop-portal-hyprland",
                 "hyprpaper",
                 "xdg-desktop-portal-gtk",
-                "xwayland"
+                "xwayland",
+                "wofi",
+                "wl-clipboard",
+                "qtwayland5"
               ],
               "default": false,
               "description": "Hyprland and matching libhypr* come from official Debian trixie-backports.",
@@ -165,6 +188,27 @@
               ],
               "default": true,
               "description": "Xfce terminal emulator."
+            },
+            {
+              "id": "editor-gui-extra",
+              "name": "GUI editors (chooser)",
+              "packages": [
+                "kate",
+                "geany",
+                "gedit"
+              ],
+              "default": false,
+              "description": "Graphical editors available in Debian main; VS Code/VSCodium/Cursor/Zed/JetBrains/Android Studio are not in Debian main and require a separately approved source."
+            },
+            {
+              "id": "terminal-emulators",
+              "name": "Additional terminal emulators (chooser)",
+              "packages": [
+                "kitty",
+                "alacritty"
+              ],
+              "default": false,
+              "description": "GPU-capable terminal emulators as optional alternatives to Xfce terminal/foot."
             }
           ]
         },
@@ -201,6 +245,17 @@
               ],
               "default": true,
               "description": "Universal Tor egress support."
+            },
+            {
+              "id": "browser-extra",
+              "name": "Additional browsers (chooser)",
+              "packages": [
+                "epiphany-browser",
+                "falkon",
+                "qutebrowser"
+              ],
+              "default": false,
+              "description": "Lightweight/alternative browsers from Debian main; Chrome, Brave, ungoogled-chromium and Tor Browser are not in Debian main and require a separately approved source."
             }
           ]
         },
@@ -228,7 +283,9 @@
                 "zathura",
                 "evince",
                 "calibre",
-                "pandoc"
+                "pandoc",
+                "poppler-utils",
+                "tesseract-ocr"
               ],
               "default": true,
               "description": "Document readers and conversion."
@@ -253,6 +310,30 @@
               ],
               "default": true,
               "description": "Image editing and conversion."
+            },
+            {
+              "id": "docs-extra",
+              "name": "Document and reader tools",
+              "packages": [
+                "poppler-utils",
+                "tesseract-ocr",
+                "chafa",
+                "w3m"
+              ],
+              "default": true,
+              "description": "PDF text extraction, OCR, terminal image preview, and text-mode web reader."
+            },
+            {
+              "id": "image-viewers-extra",
+              "name": "Lightweight image viewers",
+              "packages": [
+                "qimgv",
+                "nomacs",
+                "imv",
+                "nsxiv"
+              ],
+              "default": true,
+              "description": "Fast all-format image viewers usable from desktop and terminal."
             }
           ]
         },
@@ -279,7 +360,11 @@
                 "remmina-plugin-rdp",
                 "remmina-plugin-vnc",
                 "tigervnc-viewer",
-                "filezilla"
+                "filezilla",
+                "freerdp3-x11",
+                "wayvnc",
+                "tigervnc-standalone-server",
+                "tigervnc-scraping-server"
               ],
               "default": true,
               "description": "Remote desktop and file transfer clients; no server daemons auto-start."
@@ -291,10 +376,83 @@
                 "rsync",
                 "rclone",
                 "age",
-                "sshfs"
+                "sshfs",
+                "libmtp-runtime",
+                "usbmuxd",
+                "jmtpfs",
+                "ifuse",
+                "blueman",
+                "bluez",
+                "obexftp",
+                "kdeconnect",
+                "syncthing",
+                "magic-wormhole",
+                "openssh-server",
+                "samba",
+                "nautilus-share"
               ],
               "default": true,
               "description": "Backup, sync, encryption and SSH filesystem."
+            },
+            {
+              "id": "comm-desktop",
+              "name": "Matrix/XMPP desktop clients",
+              "packages": [
+                "nheko",
+                "gajim",
+                "dino-im"
+              ],
+              "default": true,
+              "description": "Open-protocol communication clients available in Debian main; Telegram, Discord, Element and Signal desktop packages are not in Debian main and require a separately approved source."
+            },
+            {
+              "id": "remote-extra",
+              "name": "Remote desktop and VNC extras",
+              "packages": [
+                "freerdp3-x11",
+                "wayvnc",
+                "tigervnc-standalone-server",
+                "tigervnc-scraping-server"
+              ],
+              "default": true,
+              "description": "FreeRDP/VNC clients and servers; server daemons are disabled at boot and started only on explicit user action."
+            },
+            {
+              "id": "sharing-lan",
+              "name": "LAN and cross-device sharing",
+              "packages": [
+                "kdeconnect",
+                "syncthing",
+                "magic-wormhole",
+                "openssh-server",
+                "samba",
+                "nautilus-share"
+              ],
+              "default": true,
+              "description": "Explicit-start LAN transfer/sharing tools; no sharing daemon auto-starts at boot."
+            },
+            {
+              "id": "sharing-bluetooth",
+              "name": "Bluetooth and OBEX sharing",
+              "packages": [
+                "blueman",
+                "bluez",
+                "obexftp"
+              ],
+              "default": true,
+              "description": "Bluetooth management and OBEX file transfer; bluetooth service disabled at boot."
+            },
+            {
+              "id": "sharing-usb",
+              "name": "USB device transfer",
+              "packages": [
+                "libmtp-runtime",
+                "usbmuxd",
+                "jmtpfs",
+                "ifuse"
+              ],
+              "default": true,
+              "description": "MTP and libimobiledevice user-space tools for Android/iPhone USB transfer; never auto-mounts."
             }
           ]
         }
@@ -783,7 +941,13 @@
             {
               "id": "ai-storage-tools",
               "name": "ai-storage log/space limits (always shipped)",
-              "packages": [],
+              "packages": [
+                "gparted",
+                "baobab",
+                "ncdu",
+                "smartmontools",
+                "gnome-disk-utility"
+              ],
               "default": true,
               "description": "Documentation-only option: ai-storage helper, journald caps, logrotate and tmpfiles rules are always installed."
             }

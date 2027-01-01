@@ -1,19 +1,46 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Remote access helper status/launchers.
+# Remote access helper: status checks and explicit egress-aware tool launchers.
 
 set -euo pipefail
 COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 # shellcheck source=/dev/null
 . "$COMMON"
+BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+EGRESS="${AI_EGRESS:-direct}"
+if [[ "${1:-}" == "--egress" ]]; then
+  EGRESS="${2:?--egress requires a profile}"
+  shift 2
+fi
 ACTION="${1:-status}"
+shift || true
+
+launch() {
+  local exe="$1"; shift
+  exec "$BIN_DIR/ai-run" --egress "$EGRESS" -- "$exe" "$@"
+}
+
 case "$ACTION" in
   status)
-    for cmd in rclone ssh remmina vncviewer; do
-      ai_have "$cmd" && echo "$cmd=available" || echo "$cmd=missing"
+    for cmd in rclone ssh scp sshfs remmina xfreerdp xfreerdp3 vncviewer wayvnc \
+               rustdesk tigervncserver Xvnc tailscale; do
+      if ai_have "$cmd"; then echo "$cmd=available"; else echo "$cmd=missing"; fi
     done
     ;;
-  rclone|ssh|remmina|vncviewer)
-    ai_have "$ACTION" || ai_die "$ACTION is not installed"; exec "$ACTION" ;;
-  *) ai_die "usage: ai-remote {status|rclone|ssh|remmina|vncviewer}" ;;
+  rclone|ssh|scp|sshfs|remmina|vncviewer|wayvnc|rustdesk|tailscale)
+    ai_have "$ACTION" || ai_die "$ACTION is not installed"
+    launch "$ACTION" "$@"
+    ;;
+  rdp)
+    exe="$(command -v xfreerdp || command -v xfreerdp3 || true)"
+    [[ -n "$exe" ]] || ai_die "FreeRDP client (xfreerdp) is not installed"
+    launch "$exe" "$@"
+    ;;
+  mac)
+    echo "macOS builds require a user-provided Mac with Xcode and Remote Login enabled."
+    echo "Connect over Tailscale/SSH, then run: ssh <user>@<mac> 'xcodebuild ...'"
+    echo "No Mac credentials are stored or auto-started by this helper."
+    ;;
+  *) ai_die "usage: ai-remote [--egress <profile>] {status|rclone|ssh|scp|sshfs|remmina|rdp [args]|vncviewer|wayvnc|rustdesk|tailscale|mac}" ;;
 esac

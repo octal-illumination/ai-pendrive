@@ -38,6 +38,13 @@ network-manager
 systemd-resolved
 wireless-tools
 rfkill
+nftables
+conntrack
+iptables
+wireguard-tools
+tor
+torsocks
+proxychains4
 usbutils
 pciutils
 firmware-linux-free

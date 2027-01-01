@@ -1,37 +1,108 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Shared wallpaper helper: list and cycle wallpapers via Xfce settings.
+# Shared wallpaper helper: list/set/cycle/random plus manual auto-cycle timer.
 
 set -euo pipefail
 COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 # shellcheck source=/dev/null
 . "$COMMON"
+BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WALL_DIR="${AI_WALLPAPER_DIR:-/usr/share/backgrounds/ai-pendrive}"
+STATE="$HOME/.ai-wallpaper"
+AUTO_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/ai-pendrive/wallpaper-interval"
 ACTION="${1:-list}"
-mapfile -t FILES < <(find "$WALL_DIR" -maxdepth 1 -type f \( -iname '*.svg' -o -iname '*.png' -o -iname '*.jpg' \) 2>/dev/null | sort)
+mapfile -t FILES < <(find "$WALL_DIR" -maxdepth 1 -type f \
+  \( -iname '*.svg' -o -iname '*.png' -o -iname '*.jpg' \) 2>/dev/null | sort)
+
+apply_wallpaper() {
+  local target="$1"
+  if ai_have xfconf-query; then
+    while read -r prop; do
+      xfconf-query -c xfce4-desktop -p "$prop" -s "$target" 2>/dev/null || true
+    done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$' || true)
+  fi
+  if ai_have plasma-apply-wallpaperimage; then
+    plasma-apply-wallpaperimage "$target" >/dev/null 2>&1 || true
+  fi
+  if ai_have swaymsg; then
+    swaymsg "output '*' bg '$target' fill" >/dev/null 2>&1 || true
+  fi
+  if ai_have hyprctl && ai_have hyprpaper; then
+    hyprctl hyprpaper preload "$target" >/dev/null 2>&1 || true
+    hyprctl hyprpaper wallpaper "*, $target" >/dev/null 2>&1 || true
+  fi
+}
+
+set_wallpaper() {
+  local target="$1"
+  [[ "$target" != /* ]] && target="$WALL_DIR/$target"
+  [[ -f "$target" ]] || ai_die "wallpaper not found: $target"
+  apply_wallpaper "$target"
+  printf '%s\n' "$target" > "$STATE" 2>/dev/null || true
+  ai_log "wallpaper set: $target"
+}
+
+configure_auto() {
+  local interval="$1" dir="$HOME/.config/systemd/user"
+  if [[ "$interval" == "off" ]]; then
+    if ai_have systemctl; then
+      systemctl --user disable --now ai-wallpaper.timer >/dev/null 2>&1 || true
+    fi
+    printf 'off\n' > "$AUTO_FILE"
+    ai_log "wallpaper auto-cycle disabled"
+    return
+  fi
+  if [[ ! "$interval" =~ ^[0-9]+$ ]] || (( interval < 30 )); then
+    ai_die "interval must be >=30 seconds or off"
+  fi
+  mkdir -p "$dir"
+  cat > "$dir/ai-wallpaper.service" <<UNIT
+[Unit]
+Description=AI Pendrive wallpaper cycle
+[Service]
+Type=oneshot
+ExecStart=$BIN_DIR/ai-wallpaper cycle
+UNIT
+  cat > "$dir/ai-wallpaper.timer" <<UNIT
+[Unit]
+Description=AI Pendrive wallpaper auto-cycle
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=${interval}s
+Unit=ai-wallpaper.service
+[Install]
+WantedBy=timers.target
+UNIT
+  printf '%s\n' "$interval" > "$AUTO_FILE"
+  if ai_have systemctl; then
+    systemctl --user daemon-reload >/dev/null 2>&1 || true
+    systemctl --user enable --now ai-wallpaper.timer >/dev/null 2>&1 || true
+  fi
+  ai_log "wallpaper auto-cycle set to ${interval}s (user timer, manual enable)"
+}
 
 case "$ACTION" in
   list) printf '%s\n' "${FILES[@]:-}" ;;
-  set)
-    target="${2:-default.svg}"
-    [[ "$target" != /* ]] && target="$WALL_DIR/$target"
-    [[ -f "$target" ]] || ai_die "wallpaper not found: $target"
-    if ai_have xfconf-query; then
-      while read -r prop; do
-        xfconf-query -c xfce4-desktop -p "$prop" -s "$target" 2>/dev/null || true
-      done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$' || true)
-    fi
-    printf '%s\n' "$target" > "$HOME/.ai-wallpaper" 2>/dev/null || true
-    ai_log "wallpaper set: $target"
-    ;;
+  set) set_wallpaper "${2:-default.svg}" ;;
   cycle|next)
     [[ ${#FILES[@]} -gt 0 ]] || ai_die "no wallpapers installed"
-    cur="$(cat "$HOME/.ai-wallpaper" 2>/dev/null || true)"
+    cur="$(cat "$STATE" 2>/dev/null || true)"
     next="${FILES[0]}"
     for i in "${!FILES[@]}"; do
       if [[ "${FILES[$i]}" == "$cur" ]]; then next="${FILES[$(((i + 1) % ${#FILES[@]}))]}"; break; fi
     done
-    "$0" set "$next"
+    set_wallpaper "$next"
     ;;
-  *) ai_die "usage: ai-wallpaper {list|set <file>|cycle}" ;;
+  random)
+    [[ ${#FILES[@]} -gt 0 ]] || ai_die "no wallpapers installed"
+    set_wallpaper "${FILES[RANDOM % ${#FILES[@]}]}"
+    ;;
+  auto)
+    if [[ "${2:-status}" == "status" ]]; then
+      echo "wallpaper_auto=$(cat "$AUTO_FILE" 2>/dev/null || echo off)"
+    else
+      configure_auto "${2:?usage: ai-wallpaper auto <seconds|off|status>}"
+    fi
+    ;;
+  *) ai_die "usage: ai-wallpaper {list|set <file>|cycle|random|auto <seconds|off|status>}" ;;
 esac

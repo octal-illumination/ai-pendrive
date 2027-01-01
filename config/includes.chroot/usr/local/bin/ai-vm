@@ -1,6 +1,6 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Virtual machine helper: QEMU/KVM/libvirt checks and user-supplied media guests.
+# Virtual machine helper: QEMU/KVM checks and user-media guests with explicit storage.
 
 set -euo pipefail
 COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
@@ -11,26 +11,96 @@ shift || true
 VM_DIR="${AI_VM_DIR:-$HOME/.local/share/ai-vm}"
 URI="${AI_VM_URI:-qemu:///session}"
 
+check_tools() {
+  kvm="unavailable"
+  [[ -r /dev/kvm && -w /dev/kvm ]] && kvm="available"
+  echo "kvm=$kvm uri=$URI"
+  for cmd in qemu-system-x86_64 virsh virt-install virt-manager \
+             virt-viewer swtpm; do
+    ai_have "$cmd" && echo "$cmd=available" || echo "$cmd=missing"
+  done
+  for fw in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd; do
+    if [[ -r "$fw" ]]; then echo "firmware=$fw"; break; fi
+  done
+}
+
+create_vm() {
+  local name="" iso="" memory="4096" vcpus="2" disk_size="20G" storage="$VM_DIR/disks"
+  local osinfo="detect=on,require=off" firmware="uefi" tpm=0 net="network=default,model=virtio" type="linux"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --name) name="${2:?}"; shift 2 ;;
+      --iso|--media) iso="${2:?}"; shift 2 ;;
+      --memory) memory="${2:?}"; shift 2 ;;
+      --vcpus) vcpus="${2:?}"; shift 2 ;;
+      --disk-size) disk_size="${2:?}"; shift 2 ;;
+      --dir) storage="${2:?}"; shift 2 ;;
+      --osinfo) osinfo="${2:?}"; shift 2 ;;
+      --firmware) firmware="${2:?}"; shift 2 ;;
+      --tpm) tpm=1; shift ;;
+      --network|--net) net="${2:?}"; shift 2 ;;
+      --type) type="${2:?}"; shift 2 ;;
+      *) ai_die "unknown create argument: $1" ;;
+    esac
+  done
+  [[ -n "$name" && -n "$iso" ]] || ai_die \
+    "usage: ai-vm create --name <vm> --iso <path> [--type windows|linux|android|macos|hackintosh] [--memory 4096] [--vcpus 2] [--disk-size 20G] [--dir <storage>] [--osinfo <id>] [--firmware uefi|bios] [--tpm] [--network <spec>]"
+  [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || ai_die "invalid VM name"
+  if [[ ! "$memory" =~ ^[0-9]+$ ]] || (( memory < 256 )); then
+    ai_die "memory must be >=256 MB"
+  fi
+  if [[ ! "$vcpus" =~ ^[0-9]+$ ]] || (( vcpus < 1 || vcpus > 128 )); then
+    ai_die "vcpus must be 1..128"
+  fi
+  [[ "$disk_size" =~ ^[0-9]+[MGT]$ ]] || ai_die "disk size must look like 20G"
+  [[ "$firmware" == "uefi" || "$firmware" == "bios" ]] || ai_die "firmware must be uefi or bios"
+  case "$type" in windows|linux|android|macos|hackintosh) ;; *) ai_die "invalid VM type: $type" ;; esac
+  [[ -r "$iso" ]] || ai_die "ISO not readable: $iso"
+  ai_have virt-install || ai_die "virt-install is not installed"
+  # Storage is used only where it already is (mounted or user-owned); never auto-mounts.
+  mkdir -p "$storage"
+  local disk="$storage/$name.qcow2"
+  [[ ! -e "$disk" ]] || ai_die "disk already exists: $disk"
+  local args=(--connect "$URI" --name "$name" --memory "$memory" --vcpus "$vcpus"
+    --cdrom "$iso" --disk "path=$disk,size=$disk_size,format=qcow2,bus=virtio"
+    --network "$net" --graphics spice --osinfo "$osinfo" --boot "$firmware"
+    --noautoconsole)
+  if [[ "$tpm" -eq 1 ]]; then
+    args+=(--tpm "backend.type=emulator,backend.version=2.0")
+  fi
+  virt-install "${args[@]}"
+  ai_log "VM created and started from user media: $name (type=$type firmware=$firmware)"
+}
+
+android_vm() {
+  local sub="${1:-status}" emu
+  shift || true
+  emu="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/ai/tools/android-sdk}}/emulator/emulator"
+  [[ -x "$emu" ]] || emu="$HOME/Android/Sdk/emulator/emulator"
+  [[ -x "$emu" ]] || emu="$(command -v emulator 2>/dev/null || true)"
+  case "$sub" in
+    status)
+      kvm="unavailable"
+      [[ -r /dev/kvm && -w /dev/kvm ]] && kvm="available"
+      echo "kvm=$kvm"
+      if [[ -n "$emu" ]]; then "$emu" -list-avds 2>/dev/null || true
+      else echo "android emulator not installed (sudo ai-repo enable google-android; sdkmanager --licenses; sdkmanager emulator system-images;android-36;google_apis;x86_64)"; fi
+      ;;
+    start)
+      [[ -n "$emu" ]] || ai_die "android emulator not installed; enable google-android and install emulator/system image with sdkmanager"
+      local avd="${1:-}"
+      [[ -n "$avd" ]] || ai_die "usage: ai-vm android start <avd>"
+      exec "$emu" -avd "$avd" -enable-kvm
+      ;;
+    *) ai_die "usage: ai-vm android {status|start <avd>}" ;;
+  esac
+}
+
 case "$ACTION" in
-  check)
-    kvm="unavailable"
-    [[ -r /dev/kvm && -w /dev/kvm ]] && kvm="available"
-    echo "kvm=$kvm uri=$URI"
-    for cmd in qemu-system-x86_64 virsh virt-install virt-manager \
-               virt-viewer swtpm; do
-      ai_have "$cmd" && echo "$cmd=available" || echo "$cmd=missing"
-    done
-    for fw in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd; do
-      if [[ -r "$fw" ]]; then echo "firmware=$fw"; break; fi
-    done
-    ;;
+  check) check_tools ;;
   list)
-    if ai_have virsh; then
-      virsh -c "$URI" list --all 2>/dev/null \
-        || echo "libvirt not started (run: ai-vm start)"
-    else
-      echo "virsh not installed"
-    fi
+    if ai_have virsh; then virsh -c "$URI" list --all 2>/dev/null || echo "libvirt not started (run: ai-vm start)"
+    else echo "virsh not installed"; fi
     ;;
   start)
     ai_have systemctl || ai_die "systemctl is required"
@@ -46,60 +116,7 @@ case "$ACTION" in
     ai_have virt-manager || ai_die "virt-manager is not installed"
     exec virt-manager -c "$URI"
     ;;
-  create)
-    NAME=""; ISO=""; MEMORY="4096"; VCPUS="2"; DISK_SIZE="20G"
-    STORAGE="$VM_DIR/disks"
-    while [[ $# -gt 0 ]]; do
-      case "$1" in
-        --name) NAME="${2:?}"; shift 2 ;;
-        --iso) ISO="${2:?}"; shift 2 ;;
-        --memory) MEMORY="${2:?}"; shift 2 ;;
-        --vcpus) VCPUS="${2:?}"; shift 2 ;;
-        --disk-size) DISK_SIZE="${2:?}"; shift 2 ;;
-        --dir) STORAGE="${2:?}"; shift 2 ;;
-        *) ai_die "unknown create argument: $1" ;;
-      esac
-    done
-    [[ -n "$NAME" && -n "$ISO" ]] || ai_die \
-      "usage: ai-vm create --name <vm> --iso <path> [--memory 4096] [--vcpus 2] [--disk-size 20G] [--dir <storage>]"
-    [[ "$NAME" =~ ^[A-Za-z0-9._-]+$ ]] || ai_die "invalid VM name"
-    [[ -r "$ISO" ]] || ai_die "ISO not readable: $ISO"
-    ai_have virt-install || ai_die "virt-install is not installed"
-    # Storage is used only where it already is (mounted or user-owned); never auto-mounts.
-    mkdir -p "$STORAGE"
-    DISK="$STORAGE/$NAME.qcow2"
-    [[ ! -e "$DISK" ]] || ai_die "disk already exists: $DISK"
-    virt-install --connect "$URI" --name "$NAME" --memory "$MEMORY" \
-      --vcpus "$VCPUS" --cdrom "$ISO" \
-      --disk "path=$DISK,size=$DISK_SIZE,format=qcow2,bus=virtio" \
-      --network network=default,model=virtio --graphics spice \
-      --osinfo detect=on,require=off --boot uefi --noautoconsole
-    ai_log "VM created and started from user media: $NAME"
-    ;;
-  android)
-    sub="${1:-status}"
-    emu="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/ai/tools/android-sdk}}/emulator/emulator"
-    [[ -x "$emu" ]] || emu="$HOME/Android/Sdk/emulator/emulator"
-    [[ -x "$emu" ]] || emu="$(command -v emulator 2>/dev/null || true)"
-    case "$sub" in
-      status)
-        kvm="unavailable"
-        [[ -r /dev/kvm && -w /dev/kvm ]] && kvm="available"
-        echo "kvm=$kvm"
-        if [[ -n "$emu" ]]; then
-          "$emu" -list-avds 2>/dev/null || true
-        else
-          echo "android emulator not installed (sudo ai-repo enable google-android; sdkmanager --licenses; sdkmanager emulator system-images;android-36;google_apis;x86_64)"
-        fi
-        ;;
-      start)
-        [[ -n "$emu" ]] || ai_die "android emulator not installed; enable google-android and install emulator/system image with sdkmanager"
-        avd="${2:-}"
-        [[ -n "$avd" ]] || ai_die "usage: ai-vm android start <avd>"
-        exec "$emu" -avd "$avd" -enable-kvm
-        ;;
-      *) ai_die "usage: ai-vm android {status|start <avd>}" ;;
-    esac
-    ;;
+  create) create_vm "$@" ;;
+  android) android_vm "$@" ;;
   *) ai_die "usage: ai-vm {check|list|start|stop|manager|create ...|android ...}" ;;
 esac

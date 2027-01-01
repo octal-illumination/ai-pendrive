@@ -1,22 +1,53 @@
 #!/bin/bash
 # Note: This code is purely AI-generated.
-# Sharing tools status and launchers (LAN/Bluetooth/USB), no auto-start.
+# Sharing tools status and explicit launchers (LAN/Bluetooth/USB), no auto-start.
 
 set -euo pipefail
 COMMON="${AI_PENDRIVE_COMMON:-/usr/lib/ai-pendrive/common.sh}"
 # shellcheck source=/dev/null
 . "$COMMON"
 ACTION="${1:-status}"
+shift || true
 export PATH="$PATH:/usr/sbin:/sbin"
+
+need() { ai_have "$1" || ai_die "$1 is not installed"; }
+
 case "$ACTION" in
   status)
-    for cmd in kdeconnect-cli bluetoothctl jmtpfs ifuse adb; do
+    for cmd in kdeconnect-cli bluetoothctl bluetooth-sendto obexftp jmtpfs \
+               ifuse idevicepair adb localsend warpinator syncthing magic-wormhole croc; do
       if ai_have "$cmd"; then echo "$cmd=available"; else echo "$cmd=missing"; fi
     done
-    if ai_have bluetoothctl; then bluetoothctl show 2>/dev/null | head -8 || true; fi
+    if ai_have bluetoothctl; then bluetoothctl show 2>/dev/null | head -6 || true; fi
     ;;
-  kdeconnect) exec kdeconnect-cli -l ;;
-  bluetooth) exec bluetoothctl ;;
-  mtp) exec jmtpfs "${1:-$HOME/mtp}" ;;
-  *) ai_die "usage: ai-share {status|kdeconnect|bluetooth|mtp}" ;;
+  kdeconnect) need kdeconnect-cli; exec kdeconnect-cli "$@" ;;
+  bluetooth) need bluetoothctl; exec bluetoothctl ;;
+  bluetooth-send)
+    need bluetooth-sendto
+    [[ $# -ge 1 ]] || ai_die "usage: ai-share bluetooth-send <file>..."
+    exec bluetooth-sendto "$@"
+    ;;
+  mtp)
+    need jmtpfs
+    target="${1:-$HOME/mtp}"
+    mkdir -p "$target"
+    exec jmtpfs "$target"
+    ;;
+  ios)
+    need ifuse
+    target="${1:-$HOME/ios}"
+    mkdir -p "$target"
+    exec ifuse "$target"
+    ;;
+  adb) need adb; exec adb "$@" ;;
+  localsend) need localsend; exec localsend "$@" ;;
+  warpinator) need warpinator; exec warpinator "$@" ;;
+  syncthing) need syncthing; exec syncthing "$@" ;;
+  wormhole) need magic-wormhole; exec wormhole "$@" ;;
+  croc) need croc; exec croc "$@" ;;
+  pairdrop)
+    ai_have xdg-open || ai_die "xdg-open is required for the browser fallback"
+    exec xdg-open "https://pairdrop.net/"
+    ;;
+  *) ai_die "usage: ai-share {status|kdeconnect|bluetooth|bluetooth-send <file>|mtp [dir]|ios [dir]|adb [args]|localsend|warpinator|syncthing|wormhole [args]|croc [args]|pairdrop}" ;;
 esac

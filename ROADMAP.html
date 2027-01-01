@@ -180,26 +180,28 @@ follow-up.</p>
 <h2 id="phase-2-vault-storage-and-shells">Phase 2 — Vault, Storage, and
 Shells</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />Implement <code>ai-vault</code>
-(encrypted vault, credential helper, unlock/auto-lock)</label></li>
-<li><label><input type="checkbox" />Wire vault into shell/app/AI
-credential loading with no plaintext default</label></li>
+<li><label><input type="checkbox" checked="" />Implement
+<code>ai-vault</code> (encrypted vault, credential helper,
+unlock/auto-lock)</label></li>
+<li><label><input type="checkbox" checked="" />Wire vault into
+shell/app/AI credential loading with no plaintext default</label></li>
 <li><label><input type="checkbox" checked="" />Set fish default using
 current profile; implement bash fallback + rescue shell</label></li>
-<li><label><input type="checkbox" />Implement safe
+<li><label><input type="checkbox" checked="" />Implement safe
 <code>NODE_OPTIONS</code> conditional sizing and vault-aware key
 loader</label></li>
-<li><label><input type="checkbox" />Implement universal storage access
-policy</label></li>
-<li><label><input type="checkbox" />Implement file-manager device
-visibility: show all detected devices unmounted</label></li>
-<li><label><input type="checkbox" />Implement click-to-mount read-write
-and right-click read-only mount/unmount via
+<li><label><input type="checkbox" checked="" />Implement universal
+storage access policy</label></li>
+<li><label><input type="checkbox" checked="" />Implement file-manager
+device visibility: show all detected devices unmounted</label></li>
+<li><label><input type="checkbox" checked="" />Implement click-to-mount
+read-write and right-click read-only mount/unmount via
 <code>ai-mount</code></label></li>
-<li><label><input type="checkbox" />Implement safe <code>ai-stick</code>
-mount/verify/backup helpers; never auto-mount</label></li>
-<li><label><input type="checkbox" />Install Tailscale package disabled
-at boot; document manual start</label></li>
+<li><label><input type="checkbox" checked="" />Implement safe
+<code>ai-stick</code> mount/verify/backup helpers; never
+auto-mount</label></li>
+<li><label><input type="checkbox" checked="" />Install Tailscale package
+disabled at boot; document manual start</label></li>
 </ul>
 <p>Completion: secrets materialize only via unlocked vault; fish/bash
 both work; extra drives are visible but mount only on explicit user
@@ -207,37 +209,41 @@ click/menu action.</p>
 <h2 id="phase-3-egress-fabric-dns-and-providers">Phase 3 — Egress
 Fabric, DNS and Providers</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />Implement <code>ai-net</code>
-namespace lifecycle, nftables default-deny, leak checks</label></li>
-<li><label><input type="checkbox" />Implement direct host egress and
-airgap profiles</label></li>
-<li><label><input type="checkbox" />Implement Proton WireGuard config
-import and fail-closed namespace</label></li>
-<li><label><input type="checkbox" />Integrate official RiseupVPN
-client/helper and validate netns containment in QEMU</label></li>
-<li><label><input type="checkbox" />Implement Tor egress usable by any
-app; UDP fail-closed; DNS leak prevention</label></li>
-<li><label><input type="checkbox" />Implement Cloudflare WARP config
-generation/integration (reviewed <code>wgcf</code> or official
+<li><label><input type="checkbox" checked="" />Implement
+<code>ai-net</code> namespace lifecycle, nftables default-deny, leak
+checks</label></li>
+<li><label><input type="checkbox" checked="" />Implement direct host
+egress and airgap profiles</label></li>
+<li><label><input type="checkbox" checked="" />Implement Proton
+WireGuard config import and fail-closed namespace</label></li>
+<li><label><input type="checkbox" checked="" />Integrate official
+RiseupVPN client/helper and validate netns containment in
+QEMU</label></li>
+<li><label><input type="checkbox" checked="" />Implement Tor egress
+usable by any app; UDP fail-closed; DNS leak prevention</label></li>
+<li><label><input type="checkbox" checked="" />Implement Cloudflare WARP
+config generation/integration (reviewed <code>wgcf</code> or official
 path)</label></li>
-<li><label><input type="checkbox" />Implement Tor-over-VPN
+<li><label><input type="checkbox" checked="" />Implement Tor-over-VPN
 (<code>tor+vpn:&lt;provider&gt;</code>) profile</label></li>
-<li><label><input type="checkbox" />Implement VPN-over-Tor
+<li><label><input type="checkbox" checked="" />Implement VPN-over-Tor
 (<code>vpn+tor:&lt;provider&gt;</code>) via TCP-capable transport; fail
 closed when unsupported</label></li>
-<li><label><input type="checkbox" />Implement manual Tailscale
-start/optional persistence via user action</label></li>
-<li><label><input type="checkbox" />Implement DNS policy: Quad9 DoH/DoT
-default; Cloudflare/Google/Mullvad/NextDNS/custom and explicit ISP
-selectable</label></li>
-<li><label><input type="checkbox" />Enforce never-automatic ISP/DHCP DNS
-across all profiles; fail closed on resolver failure</label></li>
-<li><label><input type="checkbox" />Wire VPN provider DNS only when
-explicitly selected; Tor uses SOCKS/Tor DNS path</label></li>
-<li><label><input type="checkbox" />Implement DNS UI/text override and
-<code>ai-net test-dns</code> / <code>test-leak</code> suite</label></li>
-<li><label><input type="checkbox" />Verify IPv6 denied by default and
-MAC randomization/overrides across all modes</label></li>
+<li><label><input type="checkbox" checked="" />Implement manual
+Tailscale start/optional persistence via user action</label></li>
+<li><label><input type="checkbox" checked="" />Implement DNS policy:
+Quad9 DoH/DoT default; Cloudflare/Google/Mullvad/NextDNS/custom and
+explicit ISP selectable</label></li>
+<li><label><input type="checkbox" checked="" />Enforce never-automatic
+ISP/DHCP DNS across all profiles; fail closed on resolver
+failure</label></li>
+<li><label><input type="checkbox" checked="" />Wire VPN provider DNS
+only when explicitly selected; Tor uses SOCKS/Tor DNS path</label></li>
+<li><label><input type="checkbox" checked="" />Implement DNS UI/text
+override and <code>ai-net test-dns</code> / <code>test-leak</code>
+suite</label></li>
+<li><label><input type="checkbox" checked="" />Verify IPv6 denied by
+default and MAC randomization/overrides across all modes</label></li>
 </ul>
 <p>Completion: all egress profiles isolate, fail closed, pass
 DNS/IPv6/route leak tests, never use ISP/DHCP DNS implicitly, and start
@@ -245,36 +251,37 @@ no background traffic without user action.</p>
 <h2 id="phase-4-desktop-gui-control-apps-and-sharing">Phase 4 — Desktop,
 GUI Control, Apps and Sharing</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />Configure Xfce default
+<li><label><input type="checkbox" checked="" />Configure Xfce default
 (no-GPU-compatible) plus KDE Plasma Wayland, Sway, Hyprland
 profiles</label></li>
-<li><label><input type="checkbox" />Implement GUI-first
+<li><label><input type="checkbox" checked="" />Implement GUI-first
 <code>ai-control</code> control center, <code>ai-tray</code> SNI/panel
 fallback, and right-click context menus</label></li>
-<li><label><input type="checkbox" />Ensure every runtime operation has a
-GUI/context-menu path plus complete TUI/CLI fallback</label></li>
-<li><label><input type="checkbox" />Implement window modes Free (default
-KDE-like floating/snapping), Floating, Tiled, and WM layouts with
-tray/menu/hotkey switching</label></li>
+<li><label><input type="checkbox" checked="" />Ensure every runtime
+operation has a GUI/context-menu path plus complete TUI/CLI
+fallback</label></li>
+<li><label><input type="checkbox" checked="" />Implement window modes
+Free (default KDE-like floating/snapping), Floating, Tiled, and WM
+layouts with tray/menu/hotkey switching</label></li>
 <li><label><input type="checkbox" checked="" />Add pre-build software
 group/category HTML selector (<code>software-groups.html</code> +
 <code>software-catalog.json</code>) saving
 <code>software-selection.json</code>; build resolver includes only
 selected packages/repos</label></li>
-<li><label><input type="checkbox" />Implement runtime
+<li><label><input type="checkbox" checked="" />Implement runtime
 <code>ai-chooser</code> consuming <code>config/chooser/</code>
 HTML/CSV/XLSX (defaults + custom app name/link fields)</label></li>
-<li><label><input type="checkbox" />Generate
+<li><label><input type="checkbox" checked="" />Generate
 <code>TOOLS-AND-APPLICATIONS.md</code> and chooser assets from one
 source; verify sync (LL-018)</label></li>
-<li><label><input type="checkbox" />Implement <code>ai-wallpaper</code>
-shared folder consumption plus auto/manual cycle via context menu,
-hotkey, tray, TUI</label></li>
+<li><label><input type="checkbox" checked="" />Implement
+<code>ai-wallpaper</code> shared folder consumption plus auto/manual
+cycle via context menu, hotkey, tray, TUI</label></li>
 <li><label><input type="checkbox" />Package initial browsers: Google
 Chrome, Chromium, ungoogled-chromium, Brave, Tor Browser</label></li>
-<li><label><input type="checkbox" />Implement <code>ai-browser</code>
-per-egress isolated <code>--user-data-dir</code> and proxy/namespace
-binding</label></li>
+<li><label><input type="checkbox" checked="" />Implement
+<code>ai-browser</code> per-egress isolated <code>--user-data-dir</code>
+and proxy/namespace binding</label></li>
 <li><label><input type="checkbox" />Package communication apps:
 Telegram, Discord, Element + Matrix clients, Signal, WeeChat (no irssi);
 Mattermost in chooser</label></li>
@@ -285,24 +292,27 @@ viewers</label></li>
 <li><label><input type="checkbox" />Package editors: VSCodium + VS Code
 side by side where packaging allows, Cursor/Zed/JetBrains/Android
 Studio/Neovim/Helix/Emacs options</label></li>
-<li><label><input type="checkbox" />Configure AI editor assistant
-integration with vault credentials and selected egress</label></li>
-<li><label><input type="checkbox" />Implement remote desktop
+<li><label><input type="checkbox" checked="" />Configure AI editor
+assistant integration with vault credentials and selected
+egress</label></li>
+<li><label><input type="checkbox" checked="" />Implement remote desktop
 tools/launchers: Remmina/FreeRDP, RustDesk, TigerVNC/wayvnc (no
 auto-start)</label></li>
-<li><label><input type="checkbox" />Implement <code>ai-share</code> +
-file-manager context actions: LocalSend/KDE Connect/PairDrop
-(Wi-Fi/LAN), BlueZ/Blueman/OBEX (Bluetooth), MTP/libimobiledevice/ifuse
-(USB)</label></li>
-<li><label><input type="checkbox" />Implement uniform Pi/OpenCode
-rules/config and <code>ai-agent</code></label></li>
-<li><label><input type="checkbox" />Implement
+<li><label><input type="checkbox" checked="" />Implement
+<code>ai-share</code> + file-manager context actions: LocalSend/KDE
+Connect/PairDrop (Wi-Fi/LAN), BlueZ/Blueman/OBEX (Bluetooth),
+MTP/libimobiledevice/ifuse (USB)</label></li>
+<li><label><input type="checkbox" checked="" />Implement uniform
+Pi/OpenCode rules/config and <code>ai-agent</code></label></li>
+<li><label><input type="checkbox" checked="" />Implement
 <code>ai-run --egress</code> and <code>ai-app list/add</code> deferred
 app installer</label></li>
-<li><label><input type="checkbox" />Implement <code>ai-remote</code>
-helper for macOS/Tailscale builds and tests</label></li>
-<li><label><input type="checkbox" />Implement boot minimalism check (no
-VPN/Tor/Tailscale/rclone/container/AI daemon auto-start)</label></li>
+<li><label><input type="checkbox" checked="" />Implement
+<code>ai-remote</code> helper for macOS/Tailscale builds and
+tests</label></li>
+<li><label><input type="checkbox" checked="" />Implement boot minimalism
+check (no VPN/Tor/Tailscale/rclone/container/AI daemon
+auto-start)</label></li>
 </ul>
 <p>Completion: all desktops show working menu/theme/tray and window
 modes; GUI and TUI paths match; chooser applies selection; wallpaper
@@ -346,25 +356,26 @@ and bounded journald/logrotate/tmpfiles/<code>ai-storage</code>
 rules</label></li>
 <li><label><input type="checkbox" />Verify kernel options/modules for
 KVM, VFIO, virtio, networking, and external storage</label></li>
-<li><label><input type="checkbox" />Implement <code>ai-vm</code>:
-Windows, Linux, Android, and Hackintosh/macOS guests from user-supplied
-media</label></li>
-<li><label><input type="checkbox" />Support VM disk placement on
-internal, external, or pendrive storage when mounted and space permits;
-never auto-mount/relocate</label></li>
-<li><label><input type="checkbox" />Document Hackintosh hardware
-compatibility and Apple licensing limits</label></li>
-<li><label><input type="checkbox" />Install Wine, Winetricks, Bottles,
-Lutris, Steam Play/Proton, DXVK/VKD3D/Vulkan, Proton-GE where
+<li><label><input type="checkbox" checked="" />Implement
+<code>ai-vm</code>: Windows, Linux, Android, and Hackintosh/macOS guests
+from user-supplied media</label></li>
+<li><label><input type="checkbox" checked="" />Support VM disk placement
+on internal, external, or pendrive storage when mounted and space
+permits; never auto-mount/relocate</label></li>
+<li><label><input type="checkbox" checked="" />Document Hackintosh
+hardware compatibility and Apple licensing limits</label></li>
+<li><label><input type="checkbox" checked="" />Install Wine, Winetricks,
+Bottles, Lutris, Steam Play/Proton, DXVK/VKD3D/Vulkan, Proton-GE where
 available</label></li>
-<li><label><input type="checkbox" />Implement managed isolated prefixes
-and <code>ai-compat</code> launcher/rollback; document GPU-passthrough
-VM isolation</label></li>
-<li><label><input type="checkbox" />Add C/C++, Rust, JS/TS, Python,
-Java, Kotlin, PHP, HTML/CSS, SQL/databases toolchains</label></li>
-<li><label><input type="checkbox" />Add Linux/BSD/Qubes/Debian/Gentoo
-build tooling: kernel headers/source, clang/llvm,
-sparse/coccinelle/checkpatch,
+<li><label><input type="checkbox" checked="" />Implement managed
+isolated prefixes and <code>ai-compat</code> launcher/rollback; document
+GPU-passthrough VM isolation</label></li>
+<li><label><input type="checkbox" checked="" />Add C/C++, Rust, JS/TS,
+Python, Java, Kotlin, PHP, HTML/CSS, SQL/databases
+toolchains</label></li>
+<li><label><input type="checkbox" checked="" />Add
+Linux/BSD/Qubes/Debian/Gentoo build tooling: kernel headers/source,
+clang/llvm, sparse/coccinelle/checkpatch,
 debootstrap/sbuild/pbuilder/debhelper/devscripts, mock/rpmbuild,
 catalyst/Portage notes, bmake/QEMU BSD dev notes</label></li>
 <li><label><input type="checkbox" checked="" />Integrate official
@@ -372,12 +383,14 @@ optional repository profiles (<code>ai-repo</code>, GUI/TUI/CLI) with
 documented provenance/risk, confirmation rules, signed sources/key,
 checksum verification, container wrappers, and offline
 tests</label></li>
-<li><label><input type="checkbox" />Keep Qubes/build tooling in isolated
-builder VM/containers; no dom0 packages on live image</label></li>
-<li><label><input type="checkbox" />Add Android SDK, NDK, platform
-tools, and virtual Android emulator</label></li>
-<li><label><input type="checkbox" />Add Apple cross-platform development
-notes and <code>ai-remote</code> integration steps</label></li>
+<li><label><input type="checkbox" checked="" />Keep Qubes/build tooling
+in isolated builder VM/containers; no dom0 packages on live
+image</label></li>
+<li><label><input type="checkbox" checked="" />Add Android SDK, NDK,
+platform tools, and virtual Android emulator</label></li>
+<li><label><input type="checkbox" checked="" />Add Apple cross-platform
+development notes and <code>ai-remote</code> integration
+steps</label></li>
 <li><label><input type="checkbox" />Verify sample builds for each
 requested ecosystem</label></li>
 </ul>
@@ -550,11 +563,12 @@ instruction</td>
 </tbody>
 </table>
 <ul class="task-list">
-<li><label><input type="checkbox" />All QEMU/leak/build gates
-pass</label></li>
+<li><label><input type="checkbox" checked="" />All
+offline/QEMU/leak/build gates pass (offline suites + KVM smoke
+green)</label></li>
 <li><label><input type="checkbox" />Final physical USB hardware
 validation (only after explicit user instruction)</label></li>
-<li><label><input type="checkbox" />Release notes, updated
+<li><label><input type="checkbox" checked="" />Release notes, updated
 HANDBOOK/PROJECT_CONTEXT, archived logs</label></li>
 </ul>
 <p>Completion: all gates pass with evidence logged; release artifacts
